@@ -49,8 +49,13 @@ build/cmake/psii rom/psii.bin [save.sram]              # play: arrows, Z/X/C = A
 build/cmake/psii_headless rom/psii.bin --frames 1500 --shot build/shots --every 100
 ```
 
-The battery save is `rom/psii.bin.sram` unless a path is given: the game's 8 KB (8 slots of
-1,024 bytes), the same as an emulator's `.sram`. A 16 KB every-byte image is also read.
+The battery save is `$XDG_DATA_HOME/psii-recomp/psii.sram`, or
+`~/.local/share/psii-recomp/psii.sram` when `XDG_DATA_HOME` is unset. A save path
+on the command line is used instead. The file is the game's 8 KB (8 slots of
+1,024 bytes), the same as an emulator's `.sram`, written via a temporary file
+in that directory and then renamed. A 16 KB every-byte image is also read.
+If the new file is not there yet but `<rom>.sram` is, that file is copied once
+and left in place.
 PCM drums are the Z80 program `LoadPCMDrums` copies into sound RAM, run on floooh's `z80.h`
 and mixed through the YM2612 DAC. `psii_headless` takes `--press BTN@FRAME+LEN`,
 `--fuzz SEED FROM_FRAME` and `--wav FILE`; `psii_headless_trace` prints registers at the

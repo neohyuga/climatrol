@@ -1,6 +1,7 @@
 #include "run.h"
 #include "bus.h"
 #include "m68k.h"
+#include "userdir.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -50,9 +51,9 @@ void psii_save_sram(const char *path) {
     if (!path || !bus_sram_dirty) return;
     uint8_t out[BUS_SRAM_SIZE];
     size_t n = bus_sram_export(out);
-    FILE *f = fopen(path, "wb");
-    if (f && fwrite(out, 1, n, f) == n) bus_sram_dirty = 0;
-    if (f) fclose(f);
+    /* 8 KB packed, same bytes bus_sram_export has always produced. */
+    if (psii_write_atomic(path, out, n)) bus_sram_dirty = 0;
+    else fprintf(stderr, "could not write %s\n", path);
 }
 
 void psii_run(void) {

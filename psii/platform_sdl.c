@@ -1,9 +1,10 @@
-/* SDL3 front end: window, keyboard, 60 Hz pacing, battery save next to the ROM. */
+/* SDL3 front end: window, keyboard, 60 Hz pacing, battery save. */
 #include "bus.h"
 #include "diag.h"
 #include "frame.h"
 #include "run.h"
 #include "sound.h"
+#include "userdir.h"
 
 #include <SDL3/SDL.h>
 #include <stdio.h>
@@ -13,7 +14,7 @@
 static SDL_Window *win;
 static SDL_Renderer *ren;
 static SDL_Texture *tex;
-static char sram_path[1024];
+static char sram_path[4096];
 static Uint64 next_tick, freq;
 static Uint64 last_save;
 static SDL_AudioStream *audio;
@@ -78,11 +79,28 @@ void platform_frame(const uint32_t *px, int w, int h) {
     if (SDL_GetTicks() - last_save > 2000) { psii_save_sram(sram_path); last_save = SDL_GetTicks(); }
 }
 
+static void usage(void) {
+    fprintf(stderr, "usage: psii rom.bin [save.sram]\n");
+}
+
 int main(int argc, char **argv) {
-    if (argc < 2) { fprintf(stderr, "usage: psii rom.bin [save.sram]\n"); return 2; }
-    if (argc > 2) snprintf(sram_path, sizeof sram_path, "%s", argv[2]);
-    else snprintf(sram_path, sizeof sram_path, "%s.sram", argv[1]);
-    if (!psii_load(argv[1], sram_path)) return 1;
+    const char *rom = NULL;
+    const char *save_arg = NULL;
+    for (int i = 1; i < argc; i++) {
+        const char *a = argv[i];
+        if (a[0] == '-' && a[1]) {
+            fprintf(stderr, "unknown option %s\n", a);
+            usage();
+            return 2;
+        }
+        if (!rom) rom = a;
+        else if (!save_arg) save_arg = a;
+        else { usage(); return 2; }
+    }
+    if (!rom) { usage(); return 2; }
+    if (!psii_resolve_save_path(save_arg, rom, sram_path, sizeof sram_path)) return 1;
+    fprintf(stderr, "save: %s\n", sram_path);
+    if (!psii_load(rom, sram_path)) return 1;
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     win = SDL_CreateWindow("Phantasy Star II", 960, 672, SDL_WINDOW_RESIZABLE);
     ren = win ? SDL_CreateRenderer(win, NULL) : NULL;

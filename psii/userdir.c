@@ -1,0 +1,134 @@
+#define _DEFAULT_SOURCE
+#include "userdir.h"
+
+#include <errno.h>
+#include <fcntl.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+
+static int mkdir_one(const char *path) {
+    if (mkdir(path, 0755) == 0) return 0;
+    if (errno != EEXIST) return -1;
+    struct stat st;
+    if (stat(path, &st) != 0 || !S_ISDIR(st.st_mode)) return -1;
+    return 0;
+}
+
+static int join_dir(char *out, size_t n, const char *env_name, const char *home_tail) {
+    const char *env = getenv(env_name);
+    int wrote;
+    if (env && env[0]) wrote = snprintf(out, n, "%s/psii-recomp", env);
+    else {
+        const char *home = getenv("HOME");
+        if (!home || !home[0]) return 0;
+        wrote = snprintf(out, n, "%s/%s", home, home_tail);
+    }
+    return wrote > 0 && (size_t)wrote < n;
+}
+
+int psii_data_dir(char *out, size_t n) {
+    return join_dir(out, n, "XDG_DATA_HOME", ".local/share/psii-recomp");
+}
+
+int psii_mkdir_p(const char *path) {
+    char buf[4096];
+    size_t len = strlen(path);
+    if (len == 0 || len >= sizeof buf) return -1;
+    memcpy(buf, path, len + 1);
+    for (char *p = buf + 1; *p; p++) {
+        if (*p != '/') continue;
+        *p = 0;
+        if (mkdir_one(buf) != 0) return -1;
+        *p = '/';
+    }
+    if (mkdir_one(buf) != 0) return -1;
+    return 0;
+}
+
+int psii_write_atomic(const char *path, const void *data, size_t n) {
+    char tmp[4096];
+    char dir[4096];
+    int wrote = snprintf(tmp, sizeof tmp, "%s.XXXXXX", path);
+    if (wrote < 0 || (size_t)wrote >= sizeof tmp) return 0;
+    int fd = mkstemp(tmp);
+    if (fd < 0) return 0;
+    FILE *f = fdopen(fd, "wb");
+    if (!f) { close(fd); unlink(tmp); return 0; }
+    int ok = fwrite(data, 1, n, f) == n;
+    if (ok && fflush(f) != 0) ok = 0;
+    if (ok && fsync(fileno(f)) != 0) ok = 0;
+    if (fclose(f) != 0) ok = 0;
+    if (!ok) { unlink(tmp); return 0; }
+    if (rename(tmp, path) != 0) { unlink(tmp); return 0; }
+
+    /* The new name is only durable once the directory entry itself is. */
+    wrote = snprintf(dir, sizeof dir, "%s", path);
+    if (wrote > 0 && (size_t)wrote < sizeof dir) {
+        char *slash = strrchr(dir, '/');
+        if (slash && slash != dir) *slash = 0;
+        else memcpy(dir, ".", 2);
+        int dfd = open(dir, O_RDONLY | O_DIRECTORY);
+        if (dfd >= 0) { fsync(dfd); close(dfd); }
+    }
+    return 1;
+}
+
+static int copy_save_once(const char *src, const char *dst) {
+    FILE *f = fopen(src, "rb");
+    if (!f) return 0;
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return 0; }
+    long len = ftell(f);
+    if (len != 8192 && len != 16384) {
+        fclose(f);
+        fprintf(stderr, "%s: not an 8 KB or 16 KB save, left where it is\n", src);
+        return 0;
+    }
+    if (fseek(f, 0, SEEK_SET) != 0) { fclose(f); return 0; }
+    uint8_t *buf = malloc((size_t)len);
+    if (!buf || fread(buf, 1, (size_t)len, f) != (size_t)len) {
+        fprintf(stderr, "could not read %s\n", src);
+        free(buf);
+        fclose(f);
+        return 0;
+    }
+    fclose(f);
+    int ok = psii_write_atomic(dst, buf, (size_t)len);
+    free(buf);
+    if (!ok) {
+        fprintf(stderr, "could not copy %s to %s\n", src, dst);
+        return 0;
+    }
+    fprintf(stderr, "copied %s to %s\n", src, dst);
+    return 1;
+}
+
+int psii_resolve_save_path(const char *explicit_path, const char *rom_path, char *out, size_t n) {
+    if (explicit_path && explicit_path[0]) {
+        int wrote = snprintf(out, n, "%s", explicit_path);
+        return wrote > 0 && (size_t)wrote < n;
+    }
+    char dir[4096];
+    char legacy[4096];
+    if (!rom_path) return 0;
+    if (!psii_data_dir(dir, sizeof dir)) {
+        fprintf(stderr, "HOME is not set; saving next to the ROM\n");
+        int wrote = snprintf(out, n, "%s.sram", rom_path);
+        return wrote > 0 && (size_t)wrote < n;
+    }
+    if (psii_mkdir_p(dir) != 0) {
+        fprintf(stderr, "cannot create %s (%s); saving next to the ROM\n", dir, strerror(errno));
+        int wrote = snprintf(out, n, "%s.sram", rom_path);
+        return wrote > 0 && (size_t)wrote < n;
+    }
+    int wrote = snprintf(out, n, "%s/psii.sram", dir);
+    if (wrote < 0 || (size_t)wrote >= n) return 0;
+    if (access(out, F_OK) == 0) return 1;
+    wrote = snprintf(legacy, sizeof legacy, "%s.sram", rom_path);
+    if (wrote > 0 && (size_t)wrote < sizeof legacy && access(legacy, F_OK) == 0)
+        copy_save_once(legacy, out);
+    return 1;
+}
