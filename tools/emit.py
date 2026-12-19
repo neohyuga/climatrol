@@ -1,20 +1,16 @@
 #!/usr/bin/env python3
-"""Recompile Phantasy Star IV's 68000 code to C.
+"""Recompile Phantasy Star II's 68000 code to C.
 
 Reads the function map and indirect-jump targets produced by tools/resolve.py
 (analysis/functions.json, analysis/indirect_targets.json) and writes:
 
-  build/gen/psiv_funcs.h      prototypes
-  build/gen/psiv_NN.c         the functions, split for parallel compiling
-  build/gen/psiv_table.c      sorted address -> function table for indirect calls
+  build/gen/psii_funcs.h      prototypes
+  build/gen/psii_NN.c         the functions, split for parallel compiling
+  build/gen/psii_table.c      sorted address -> function table for indirect calls
 
 Every 68000 function becomes `void F_xxxxxx(void)` operating on the CPU state
 in runtime/m68k.h. Branches inside a function become gotos; jump tables become
 switches; calls push the real return address (see CALL in m68k.h).
-
-PSIV_VERSION=jp (tools/version.py) recompiles the Japanese cartridge instead,
-into build/gen-jp, its functions named J_xxxxxx and its table
-psiv_functions_jp, so both programs link into one port.
 
 Condition codes are only computed where they can be read: a backward liveness
 pass per function, with each function's flags-read-at-entry solved for the
@@ -39,64 +35,23 @@ FILES = 32
 # name the same place in either cartridge; a {Label} in the instruction stands
 # for that label's address in the cartridge being recompiled.
 HOOKS = [
-    # WaitForVInt: `st VInt_Flag` then spins on `tst.b (VInt_Flag).w / bne.s`.
-    # The hook ends the frame: render, present, input, then the VInt handler
-    # clears the flag and the spin exits.
-    ("WaitForVInt", 4, "tst.b\t($FFFFEF12).w", "psiv_wait_vblank"),
-    # Each run of the 68000 sound driver: numbers sound ticks so the chip-write
-    # log can be compared with BizHawk tick by tick, independent of lag.
-    ("UpdateSound", 0, "lea\t($FF5000).l, a6", "psiv_sound_tick"),
-    # Diagonal steps on the field (an option; runtime/walkto.c). FieldObj_Move
-    # begins a party member's step of one cell. The first hook comes before
-    # the leader's collision check, with the pad's directions in d0: it may
-    # choose another direction. The second comes as any step begins: it may
-    # add the other axis. With the option off both return at once.
-    ("FieldObj_Move", 0x26, "bsr.w\t{FieldObj_DoTileCollision}", "psiv_field_step_dir"),
-    ("loc_4785C", 0, "move.b\t#$3, ($FFFFECE5).w", "psiv_field_step_begin"),
-    # More save slots: pages of three (an option; runtime/savepages.c). The
-    # title's menu as it is about to look for saves; each frame its Continue
-    # window, its Erase window and the game's Save window wait for the pad;
-    # and a save as it begins. With the option off each returns at once.
-    ("loc_4335C", 0, "move.w\t#$11, ($FFFFEC28).w", "psiv_savepage_title"),
-    ("loc_435B4", 0, "move.b\t($FFFFEF03).w, d0", "psiv_savepage_pick"),
-    ("loc_43848", 0, "move.b\t($FFFFEF03).w, d0", "psiv_savepage_pick"),
-    ("loc_593D4", 0, "move.w\t#$2, d0", "psiv_savepage_list"),
-    ("TransferToSRAM", 0, "lea\t($FFFFF002).w, a0", "psiv_savepage_store"),
-    # Wave Mode (runtime/wave.c): Battle_SetupEnemyData has chosen a formation
-    # (d0, in the table at a0) and is about to unpack it; a run's battle puts
-    # its own there. Random battles only; with no run on it returns at once.
-    ("loc_7EF0", 0, "lea\t($FFFF0000).l, a1", "psiv_battle_formation"),
+    # WaitForVBlank: `move #$2500,sr`, then spins on `tst.b (vblank_routine).w / bne.s`
+    # until the VBlank handler clears the byte. The hook ends the frame: render,
+    # present, input, then the VBlank handler runs and clears the byte.
+    ("WaitForVBlank", 4, "tst.b\t($FFFFF62A).w", "psii_wait_vblank"),
+    # Each run of the 68000 sound driver (called from the VBlank handler): numbers the
+    # sound ticks.
+    ("SoundDriverInput", 0, "btst\t#$6, ($FFFFF8).l", "psii_sound_tick"),
 ]
 
 # Immediates the runtime supplies instead: (label, byte offset, instruction it
-# must be, C expression used for its immediate operand). The expression must
-# give the original value unless an enhancement is on, so the faithful port
-# is unchanged.
-#
-# Widescreen: the sprite builders keep a sprite piece only if its x (VDP
-# coordinates) minus $41 is below $17F, i.e. screen x -63 to 319. With
-# widescreen on, psiv_sprite_xbase() and psiv_sprite_xlimit() let pieces
-# through from x -96 (wide enough for the left margin) out to x 383 (the
-# VDP's limit), while the sprite table has room (80 entries).
-ESSENTIAL = {"psiv_wait_vblank", "psiv_sound_tick"}   # the hooks any program needs: the frame, the sound's tick
+# must be, C expression). None for PSII yet.
+ESSENTIAL = {"psii_wait_vblank", "psii_sound_tick"}   # the hooks any program needs: the frame, the sound's tick
+IMM_OVERRIDES = []
+OVERRIDE_PROTOTYPES = []
 
-SPRITE_XBASE = "psiv_sprite_xbase()"
-SPRITE_XLIMIT = "psiv_sprite_xlimit(D(6))"
-IMM_OVERRIDES = [
-    ("Battle_FillSpriteAttributes", 0x64, "subi.w\t#$41, d4", SPRITE_XBASE),
-    ("Battle_FillSpriteAttributes", 0x68, "cmpi.w\t#$17F, d4", SPRITE_XLIMIT),
-    ("Field_FillSpriteAttributes", 0x64, "subi.w\t#$41, d4", SPRITE_XBASE),
-    ("Field_FillSpriteAttributes", 0x68, "cmpi.w\t#$17F, d4", SPRITE_XLIMIT),
-    ("loc_44BE0", 0x62, "subi.w\t#$41, d4", SPRITE_XBASE),
-    ("loc_44BE0", 0x66, "cmpi.w\t#$17F, d4", SPRITE_XLIMIT),
-    ("loc_44D02", 0x08, "subi.w\t#$41, d4", SPRITE_XBASE),
-    ("loc_44D02", 0x0C, "cmpi.w\t#$17F, d4", SPRITE_XLIMIT),
-]
-OVERRIDE_PROTOTYPES = ["uint32_t psiv_sprite_xbase(void);", "uint32_t psiv_sprite_xlimit(uint32_t d6);"]
-
-# The names our disassembly gave places the one it came from calls loc_XXXXXX: an edition's own copy of the
-# disassembly may keep the first name
-LABEL_ALIASES = {"Battle_FillSpriteAttributes": ["loc_368B4"]}
+# Alternative names for labels (none in this disassembly)
+LABEL_ALIASES = {}
 
 X, N, Z, V, C = 16, 8, 4, 2, 1
 NZVC, ALL = N | Z | V | C, 31
@@ -774,24 +729,24 @@ def main():
     hdr += ["/* immediates supplied by the runtime (see IMM_OVERRIDES in tools/emit.py) */"]
     hdr += OVERRIDE_PROTOTYPES + [""]
     hdr += [f"void {fname(fn.entry)}(void); /* {fn.name} */" for fn in funcs]
-    (GEN / "psiv_funcs.h").write_text("\n".join(hdr) + "\n")
+    (GEN / "psii_funcs.h").write_text("\n".join(hdr) + "\n")
 
     per = (len(bodies) + FILES - 1) // FILES
     total_lines = 0
     for k in range(FILES):
         chunk = bodies[k * per:(k + 1) * per]
-        text = ["/* generated by tools/emit.py - do not edit */", '#include "psiv_funcs.h"', ""]
+        text = ["/* generated by tools/emit.py - do not edit */", '#include "psii_funcs.h"', ""]
         for fn, lines in chunk:
             text += lines + [""]
         total_lines += len(text)
-        (GEN / f"psiv_{k:02d}.c").write_text("\n".join(text) + "\n")
+        (GEN / f"psii_{k:02d}.c").write_text("\n".join(text) + "\n")
 
     # names come from the disassembly's labels; they are only used in crash reports
-    tab = ["/* generated by tools/emit.py - do not edit */", '#include "psiv_funcs.h"', "",
-           f"const PsivFunction {version.TABLE}[] = {{"]
+    tab = ["/* generated by tools/emit.py - do not edit */", '#include "psii_funcs.h"', "",
+           f"const PsiiFunction {version.TABLE}[] = {{"]
     tab += [f'    {{ 0x{fn.entry:06X}u, {fname(fn.entry)}, "{fn.name}" }},' for fn in funcs]
     tab += ["};", f"const int {version.TABLE.replace('functions', 'function_count')} = {len(funcs)};"]
-    (GEN / "psiv_table.c").write_text("\n".join(tab) + "\n")
+    (GEN / "psii_table.c").write_text("\n".join(tab) + "\n")
     insns = sum(len(f.body) for f in funcs)
     print(f"{version.V['name']}: {len(funcs)} functions, {insns} instructions -> {GEN.relative_to(ROOT)}, "
           f"{FILES} files, {total_lines} lines (flag liveness solved in {rounds} rounds)")

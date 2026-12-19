@@ -1,0 +1,87 @@
+/* SDL3 front end: window, keyboard, 60 Hz pacing, battery save next to the ROM. */
+#include "bus.h"
+#include "diag.h"
+#include "frame.h"
+#include "run.h"
+
+#include <SDL3/SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static SDL_Window *win;
+static SDL_Renderer *ren;
+static SDL_Texture *tex;
+static char sram_path[1024];
+static Uint64 next_tick, freq;
+static Uint64 last_save;
+
+void platform_fatal(const char *report) {
+    fprintf(stderr, "FATAL: %s\n", report);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Phantasy Star II", report, win);
+}
+
+static void quit(void) {
+    psii_save_sram(sram_path);
+    if (tex) SDL_DestroyTexture(tex);
+    if (ren) SDL_DestroyRenderer(ren);
+    if (win) SDL_DestroyWindow(win);
+    SDL_Quit();
+    exit(0);
+}
+
+static uint8_t read_pad(void) {
+    const bool *k = SDL_GetKeyboardState(NULL);
+    uint8_t p = 0;
+    if (k[SDL_SCANCODE_UP]) p |= PAD_UP;
+    if (k[SDL_SCANCODE_DOWN]) p |= PAD_DOWN;
+    if (k[SDL_SCANCODE_LEFT]) p |= PAD_LEFT;
+    if (k[SDL_SCANCODE_RIGHT]) p |= PAD_RIGHT;
+    if (k[SDL_SCANCODE_Z]) p |= PAD_A;
+    if (k[SDL_SCANCODE_X]) p |= PAD_B;
+    if (k[SDL_SCANCODE_C]) p |= PAD_C;
+    if (k[SDL_SCANCODE_RETURN]) p |= PAD_START;
+    return p;
+}
+
+void platform_frame(const uint32_t *px, int w, int h) {
+    SDL_Event e;
+    while (SDL_PollEvent(&e)) {
+        if (e.type == SDL_EVENT_QUIT) quit();
+        if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_ESCAPE) quit();
+        if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F11)
+            SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
+    }
+    SDL_UpdateTexture(tex, NULL, px, VDP_MAX_W * 4);
+    SDL_FRect src = {0, 0, (float)w, (float)h};
+    SDL_SetRenderLogicalPresentation(ren, w, h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    SDL_RenderClear(ren);
+    SDL_RenderTexture(ren, tex, &src, NULL);
+    SDL_RenderPresent(ren);
+    bus_pad[0] = read_pad();
+
+    /* 59.92 frames a second */
+    Uint64 now = SDL_GetPerformanceCounter();
+    if (!next_tick || now > next_tick + freq / 10) next_tick = now;
+    next_tick += (Uint64)((double)freq / 59.92);
+    if (next_tick > now) SDL_DelayPrecise((Uint64)((double)(next_tick - now) * 1e9 / (double)freq));
+
+    if (SDL_GetTicks() - last_save > 2000) { psii_save_sram(sram_path); last_save = SDL_GetTicks(); }
+}
+
+int main(int argc, char **argv) {
+    if (argc < 2) { fprintf(stderr, "usage: psii rom.bin [save.sram]\n"); return 2; }
+    if (argc > 2) snprintf(sram_path, sizeof sram_path, "%s", argv[2]);
+    else snprintf(sram_path, sizeof sram_path, "%s.sram", argv[1]);
+    if (!psii_load(argv[1], sram_path)) return 1;
+    if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+    win = SDL_CreateWindow("Phantasy Star II", 960, 672, SDL_WINDOW_RESIZABLE);
+    ren = win ? SDL_CreateRenderer(win, NULL) : NULL;
+    if (!ren) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+    SDL_SetRenderVSync(ren, 0);
+    tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, VDP_MAX_W, VDP_MAX_H);
+    SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_NEAREST);
+    freq = SDL_GetPerformanceFrequency();
+    psii_run();
+    return 0;
+}

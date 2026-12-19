@@ -1,0 +1,43 @@
+/*
+ * The frame: the game's WaitForVBlank loop is replaced by psii_wait_vblank()
+ * (a hook placed by tools/emit.py). When the game waits, the frame is drawn line
+ * by line, shown, and the VBlank interrupt runs the game's handler, which clears
+ * vblank_routine and ends the wait. PSII's HBlank handler is a bare `rte`, so no
+ * line interrupts are delivered.
+ */
+#include "frame.h"
+#include "m68k.h"
+#include "vdp.h"
+
+#define VBLANK_ROUTINE 0xF62Au         /* vblank_routine = $FFFFF62A */
+#define SPIN_PC 0x6B90u                /* WaitForVBlank's `tst.b`: where the interrupted code resumes */
+
+uint32_t frame_pixels[VDP_MAX_W * VDP_MAX_H];
+uint64_t frame_count;
+
+void frame_run(void) {
+    static VdpLine line;
+    int h = vdp_height(), w = vdp_width();
+    vdp.in_vblank = 0;
+    for (int y = 0; y < h; y++) {
+        vdp.line = y;
+        vdp_render_line(y, &line);
+        vdp_compose_line(&line, &frame_pixels[y * VDP_MAX_W], w);
+    }
+    platform_frame(frame_pixels, w, h);
+    frame_count++;
+
+    vdp.in_vblank = 1;
+    vdp.line = h;
+    if (vdp_vint_enabled()) m68k_interrupt(6, SPIN_PC);
+    vdp.in_vblank = 0;
+}
+
+void psii_wait_vblank(void) {
+    if (m68k_ram[VBLANK_ROUTINE]) frame_run();
+}
+
+void m68k_stop(uint32_t sr) {
+    m68k_set_sr(sr);
+    frame_run();
+}
