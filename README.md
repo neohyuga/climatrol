@@ -1,6 +1,31 @@
+# PSII Recomp
+
+Fork of [PSIVRecomp](https://github.com/MotaviaWorks/PSIVRecomp) for a native
+port of **Phantasy Star II** (Mega Drive / Genesis, USA / Europe, Rev A,
+`GM 00005501-02`). Game-specific paths and the cartridge hash are in
+`game.toml`. The runtime below this note is still the Phantasy Star IV port
+and is unchanged at this stage.
+
+Rebuild the cartridge from a clean checkout plus your own dump. This needs
+Python 3.11+, gcc, and Wine. The disassembly matches Macro Assembler AS
+1.42 Beta build 89 (`asw.exe` in the submodule); a newer `asl` does not.
+
+```
+git submodule update --init
+python tools/build_disasm.py "path/to/Phantasy Star II (USA, Europe) (Rev A).md"
+```
+
+That checks the dump, reassembles with every retranslation option at 0 and the
+original US script, prints the SHA-1, and writes `build/disasm/ps2.lst`.
+`python tools/prepare_rom.py` does only the check-and-copy step.
+
 # PSIV Recomp
 
 <img src="res/psiv.png" alt="The port's icon: a four-point star" width="96" align="right">
+
+The text below is upstream's README, kept so the Phantasy Star IV pipeline it
+describes stays visible. Paths such as `ps4.lst` and `rom/psiv.bin` are not
+this port's stock build.
 
 A native port of **Phantasy Star IV: The End of the Millennium** (Mega Drive /
 Genesis, USA) built by static recompilation. Work in progress: see

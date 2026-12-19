@@ -1,5 +1,6 @@
 # Game data never goes in the repo
 rom/
+roms/
 *.smd
 *.bin
 *.gen

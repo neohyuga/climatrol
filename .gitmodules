@@ -1,4 +1,3 @@
-[submodule "disasm/ps4disasm"]
-	path = disasm/ps4disasm
-	url = https://github.com/squidfeatures/ps4disasm.git
-	ignore = untracked
+[submodule "disasm/ps2-retranslation"]
+	path = disasm/ps2-retranslation
+	url = https://github.com/ExcalZ/ps2-retranslation.git

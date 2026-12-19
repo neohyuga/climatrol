@@ -1,0 +1,27 @@
+# Phantasy Star II, USA / Europe, Rev A (GM 00005501-02, copyright 1990.JAN).
+# Every game-specific path and hash the stock rebuild uses lives here.
+
+title = "Phantasy Star II (USA, Europe) (Rev A)"
+product = "GM 00005501-02"
+
+# Raw cartridge image. tools/prepare_rom.py refuses any other dump.
+size = 786432
+sha1 = "0711080e968490a6b8c5fafbb9db3e62ba597231"
+crc32 = "904FA047"
+
+rom = "rom/psii.bin"
+listing = "build/disasm/ps2.lst"
+built = "build/disasm/psii-built.bin"
+
+# ExcalZ/ps2-retranslation. The disassembly is PSII_Disasm/; tools/ and work/
+# hold the stock-text generator (gentext.py, work/dialogue.json, work/script.json).
+retranslation = "disasm/ps2-retranslation"
+disasm = "PSII_Disasm"
+entry = "ps2.asm"
+options = "ps2.options.asm"
+p2bin_source = "AS/ps2p2bin.c"
+# Macro Assembler AS 1.42 Beta build 89, the Windows binary the disassembly
+# was written against. asl 1.42 build 212 places the Z80 PCM block early
+# (PCMDrums at $BDB8A instead of $BDC2A) and the image no longer matches.
+asw = "AS/win32/asw.exe"
+msg_path = "AS/win32"
