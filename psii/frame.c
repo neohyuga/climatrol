@@ -8,6 +8,7 @@
 #include "frame.h"
 #include "m68k.h"
 #include "vdp.h"
+#include "sound.h"
 
 #define VBLANK_ROUTINE 0xF62Au         /* vblank_routine = $FFFFF62A */
 #define SPIN_PC 0x6B90u                /* WaitForVBlank's `tst.b`: where the interrupted code resumes */
@@ -31,6 +32,10 @@ void frame_run(void) {
     vdp.line = h;
     if (vdp_vint_enabled()) m68k_interrupt(6, SPIN_PC);
     vdp.in_vblank = 0;
+
+    const int16_t *audio;
+    int n = sound_end_frame(&audio);
+    platform_audio(audio, n);
 }
 
 void psii_wait_vblank(void) {

@@ -7,6 +7,7 @@
 #include "diag.h"
 #include "frame.h"
 #include "run.h"
+#include "sound.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,6 +18,28 @@ static const char *shot_dir;
 static const char *sram_file;
 static struct { int bit; long at, len; } presses[64];
 static int npress;
+static long fuzz_seed, fuzz_from;
+
+static FILE *wav;
+static long wav_samples;
+static long peak;
+
+void platform_audio(const int16_t *s, int n) {
+    for (int i = 0; i < 2 * n; i++) { long v = s[i] < 0 ? -s[i] : s[i]; if (v > peak) peak = v; }
+    if (wav) { fwrite(s, 4, (size_t)n, wav); wav_samples += n; }
+}
+
+static void finish_wav(void) {
+    fprintf(stderr, "audio peak %ld\n", peak);
+    if (!wav) return;
+    uint32_t data = (uint32_t)wav_samples * 4, rate = SOUND_RATE, br = SOUND_RATE * 4, riff = 36 + data;
+    uint16_t fmt1 = 1, ch = 2, ba = 4, bits = 16; uint32_t fl = 16;
+    fseek(wav, 0, SEEK_SET);
+    fwrite("RIFF", 1, 4, wav); fwrite(&riff, 4, 1, wav); fwrite("WAVEfmt ", 1, 8, wav); fwrite(&fl, 4, 1, wav);
+    fwrite(&fmt1, 2, 1, wav); fwrite(&ch, 2, 1, wav); fwrite(&rate, 4, 1, wav); fwrite(&br, 4, 1, wav);
+    fwrite(&ba, 2, 1, wav); fwrite(&bits, 2, 1, wav); fwrite("data", 1, 4, wav); fwrite(&data, 4, 1, wav);
+    fclose(wav);
+}
 
 void platform_fatal(const char *report) {
     fprintf(stderr, "FATAL: %s\n", report);
@@ -42,11 +65,22 @@ void platform_frame(const uint32_t *px, int w, int h) {
     if (n + 1 >= max_frames) {
         fprintf(stderr, "stopped after %ld frames\n", max_frames);
         psii_save_sram(sram_file);
+        finish_wav();
         exit(0);
     }
     uint8_t pad = 0;
     for (int i = 0; i < npress; i++)
         if (n + 1 >= presses[i].at && n + 1 < presses[i].at + presses[i].len) pad |= (uint8_t)presses[i].bit;
+    if (fuzz_seed && n + 1 >= fuzz_from) {          /* random buttons, changed every 12 frames */
+        static uint32_t r; static uint8_t held;
+        if (!r) r = (uint32_t)fuzz_seed;
+        if (n % 12 == 0) {
+            r = r * 1664525u + 1013904223u;
+            held = (uint8_t)(1 << (r >> 24 & 7));
+            if ((r >> 20 & 3) == 0) held = 0;
+        }
+        pad |= held;
+    }
     bus_pad[0] = pad;
 }
 
@@ -57,6 +91,8 @@ int main(int argc, char **argv) {
         if (!strcmp(argv[i], "--frames") && i + 1 < argc) max_frames = atol(argv[++i]);
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot_dir = argv[++i];
         else if (!strcmp(argv[i], "--every") && i + 1 < argc) every = atol(argv[++i]);
+        else if (!strcmp(argv[i], "--wav") && i + 1 < argc) { wav = fopen(argv[++i], "wb"); if (wav) { char z[44] = {0}; fwrite(z, 1, 44, wav); } }
+        else if (!strcmp(argv[i], "--fuzz") && i + 2 < argc) { fuzz_seed = atol(argv[++i]); fuzz_from = atol(argv[++i]); }
         else if (!strcmp(argv[i], "--sram") && i + 1 < argc) sram_file = argv[++i];
         else if (!strcmp(argv[i], "--press") && i + 1 < argc && npress < 64) {
             char b[16]; long at, len;

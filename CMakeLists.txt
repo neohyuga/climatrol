@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.20)
-project(psii_recomp C)
+project(psii_recomp C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
@@ -27,10 +29,18 @@ target_include_directories(psii_code_trace PUBLIC psii ${GEN_DIR})
 target_compile_definitions(psii_code_trace PUBLIC PSII_TRACE)
 target_compile_options(psii_code_trace PRIVATE ${WARN})
 
+# Sound chip: ymfm (BSD-3), fetched into third_party/ (see README); built without warnings-as-errors
+set(YMFM_DIR ${CMAKE_SOURCE_DIR}/third_party/ymfm/src)
+if(NOT EXISTS ${YMFM_DIR}/ymfm_opn.cpp)
+  message(FATAL_ERROR "third_party/ymfm is missing: git clone https://github.com/aaronsgiles/ymfm third_party/ymfm")
+endif()
+
 # Hardware: bus, VDP, sound, frame loop
-add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/frame.c psii/run.c)
+add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c
+  psii/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
+target_include_directories(psii_hw PRIVATE ${YMFM_DIR})
 target_include_directories(psii_hw PUBLIC psii)
-target_compile_options(psii_hw PRIVATE ${WARN})
+target_compile_options(psii_hw PRIVATE $<$<COMPILE_LANGUAGE:C>:${WARN}>)
 
 # Headless front end: scripted input, PPM screenshots
 add_executable(psii_headless psii/platform_headless.c)

@@ -3,6 +3,7 @@
 #include "diag.h"
 #include "frame.h"
 #include "run.h"
+#include "sound.h"
 
 #include <SDL3/SDL.h>
 #include <stdio.h>
@@ -15,6 +16,14 @@ static SDL_Texture *tex;
 static char sram_path[1024];
 static Uint64 next_tick, freq;
 static Uint64 last_save;
+static SDL_AudioStream *audio;
+
+void platform_audio(const int16_t *s, int n) {
+    if (!audio) return;
+    /* keep about 4 frames queued: drop what piles up if the window was stalled */
+    if (SDL_GetAudioStreamQueued(audio) > SOUND_RATE * 4 * 6 / 60) SDL_ClearAudioStream(audio);
+    SDL_PutAudioStreamData(audio, s, n * 4);
+}
 
 void platform_fatal(const char *report) {
     fprintf(stderr, "FATAL: %s\n", report);
@@ -74,13 +83,17 @@ int main(int argc, char **argv) {
     if (argc > 2) snprintf(sram_path, sizeof sram_path, "%s", argv[2]);
     else snprintf(sram_path, sizeof sram_path, "%s.sram", argv[1]);
     if (!psii_load(argv[1], sram_path)) return 1;
-    if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     win = SDL_CreateWindow("Phantasy Star II", 960, 672, SDL_WINDOW_RESIZABLE);
     ren = win ? SDL_CreateRenderer(win, NULL) : NULL;
     if (!ren) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     SDL_SetRenderVSync(ren, 0);
     tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, VDP_MAX_W, VDP_MAX_H);
     SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_NEAREST);
+    SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, SOUND_RATE};
+    audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, NULL, NULL);
+    if (audio) SDL_ResumeAudioStreamDevice(audio);
+    else fprintf(stderr, "no audio: %s\n", SDL_GetError());
     freq = SDL_GetPerformanceFrequency();
     psii_run();
     return 0;

@@ -34,6 +34,26 @@ python tools/resolve.py                         # 4. analysis/functions.json, in
 `validate_decoder.py --asm asl` uses `asl` from `PATH` instead; the result is the
 same. Hand-resolved jump sites live in `analysis/manual_targets.toml`.
 
+## Building and running the port (stage 5)
+
+The port is the recompiled game plus a small runtime in `psii/` (68000 core, bus,
+VDP, frame loop, YM2612 through ymfm, a PSG, SDL3 and headless front ends). The
+older `runtime/` directory is PSIV's and is no longer built.
+
+```
+git clone --depth 1 https://github.com/aaronsgiles/ymfm third_party/ymfm   # once; not committed
+python tools/emit.py                                   # 5. recompile to build/gen/psii_*.c
+cmake -S . -B build/cmake -G Ninja && cmake --build build/cmake
+build/cmake/psii rom/psii.bin [save.sram]              # play: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits
+build/cmake/psii_headless rom/psii.bin --frames 1500 --shot build/shots --every 100
+```
+
+The battery save is `rom/psii.bin.sram` unless a path is given: the game's 8 KB (8 slots of
+1,024 bytes), the same as an emulator's `.sram`. A 16 KB every-byte image is also read.
+The Z80 PCM drums are not played. `psii_headless` takes `--press BTN@FRAME+LEN`,
+`--fuzz SEED FROM_FRAME` and `--wav FILE`; `psii_headless_trace` prints registers at the
+blocks named in `PSII_TRACE_PC=hexaddr,...`.
+
 # PSIV Recomp
 
 <img src="res/psiv.png" alt="The port's icon: a four-point star" width="96" align="right">
