@@ -29,18 +29,23 @@ target_include_directories(psii_code_trace PUBLIC psii ${GEN_DIR})
 target_compile_definitions(psii_code_trace PUBLIC PSII_TRACE)
 target_compile_options(psii_code_trace PRIVATE ${WARN})
 
-# Sound chip: ymfm (BSD-3), fetched into third_party/ (see README); built without warnings-as-errors
+# Sound chips, fetched into third_party/ (see README); ymfm is built without warnings-as-errors
 set(YMFM_DIR ${CMAKE_SOURCE_DIR}/third_party/ymfm/src)
 if(NOT EXISTS ${YMFM_DIR}/ymfm_opn.cpp)
   message(FATAL_ERROR "third_party/ymfm is missing: git clone https://github.com/aaronsgiles/ymfm third_party/ymfm")
 endif()
+set(CHIPS_DIR ${CMAKE_SOURCE_DIR}/third_party/chips/chips)
+if(NOT EXISTS ${CHIPS_DIR}/z80.h)
+  message(FATAL_ERROR "third_party/chips is missing: git clone --depth 1 https://github.com/floooh/chips third_party/chips")
+endif()
 
-# Hardware: bus, VDP, sound, frame loop
-add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c
+# Hardware: bus, VDP, sound, frame loop. z80_impl.c is the chips header (zlib); its warnings are not ours.
+add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c psii/z80_impl.c
   psii/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
-target_include_directories(psii_hw PRIVATE ${YMFM_DIR})
+target_include_directories(psii_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
 target_include_directories(psii_hw PUBLIC psii)
 target_compile_options(psii_hw PRIVATE $<$<COMPILE_LANGUAGE:C>:${WARN}>)
+set_source_files_properties(psii/z80_impl.c PROPERTIES COMPILE_OPTIONS "-w")
 
 # Headless front end: scripted input, PPM screenshots
 add_executable(psii_headless psii/platform_headless.c)
