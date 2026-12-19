@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 static SDL_Window *win;
 static SDL_Renderer *ren;
@@ -156,8 +157,91 @@ static void usage(FILE *out) {
         "Window size and fullscreen are kept in\n"
         "$XDG_CONFIG_HOME/psii-recomp/config.ini (or ~/.config/psii-recomp/).\n"
         "\n"
+        "With no ROM path, psii looks for psii.bin in that data directory,\n"
+        "then waits for one to be dropped on the window.\n"
+        "\n"
         "Keys: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits, F11 fullscreen.\n"
         "Pad: D-pad and left stick, west = A, south = B, east = C, Start = Start.\n");
+}
+
+static int ensure_sdl(void) {
+    if (SDL_WasInit(SDL_INIT_VIDEO)) return 1;
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
+        fprintf(stderr, "SDL: %s\n", SDL_GetError());
+        return 0;
+    }
+    return 1;
+}
+
+static void rom_location(char *out, size_t n) {
+    char dir[4096];
+    if (!psii_data_dir(dir, sizeof dir) || snprintf(out, n, "%s/psii.bin", dir) >= (int)n)
+        snprintf(out, n, "%s", "~/.local/share/psii-recomp/psii.bin");
+}
+
+static void rom_message(char *out, size_t n, const char *where) {
+    snprintf(out, n,
+        "No ROM found.\n"
+        "\n"
+        "Put the cartridge image at:\n"
+        "  %s\n"
+        "or pass a path:  psii /path/to/psii.bin\n"
+        "or drag a file onto this window.\n"
+        "\n"
+        "This port expects the byte-identical rebuild of the disassembly\n"
+        "(SHA-1 0711080e968490a6b8c5fafbb9db3e62ba597231, 786432 bytes),\n"
+        "not a raw dump. tools/prepare_rom.py checks a dump and writes\n"
+        "rom/psii.bin. tools/build_disasm.py rebuilds that image and\n"
+        "checks it is byte-identical.\n",
+        where);
+}
+
+static void draw_lines(SDL_Renderer *r, const char *text) {
+    SDL_SetRenderDrawColor(r, 16, 24, 48, 255);
+    SDL_RenderClear(r);
+    SDL_SetRenderDrawColor(r, 232, 226, 208, 255);
+    float y = 16;
+    const char *p = text;
+    char line[96];
+    while (*p && y < 400) {
+        int i = 0;
+        while (*p && *p != '\n' && i < (int)sizeof line - 1) line[i++] = *p++;
+        line[i] = 0;
+        if (*p == '\n') p++;
+        SDL_RenderDebugText(r, 16, y, line[0] ? line : " ");
+        y += 10;
+    }
+    SDL_RenderPresent(r);
+}
+
+/* Small window until a ROM is dropped. 1 if out holds a path, 0 if the user quit. */
+static int wait_for_rom(char *out, size_t n, const char *message) {
+    if (!ensure_sdl()) return 0;
+    SDL_Window *picker = SDL_CreateWindow("psii-recomp", 760, 340, 0);
+    SDL_Renderer *pr = picker ? SDL_CreateRenderer(picker, NULL) : NULL;
+    if (!pr) {
+        fprintf(stderr, "SDL: %s\n", SDL_GetError());
+        if (picker) SDL_DestroyWindow(picker);
+        return 0;
+    }
+    int got = 0;
+    while (!got) {
+        draw_lines(pr, message);
+        SDL_Event e;
+        if (!SDL_WaitEventTimeout(&e, 200)) continue;
+        do {
+            if (e.type == SDL_EVENT_QUIT) goto done;
+            if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_ESCAPE) goto done;
+            if (e.type == SDL_EVENT_DROP_FILE && e.drop.data && e.drop.data[0]) {
+                int wrote = snprintf(out, n, "%s", e.drop.data);
+                got = wrote > 0 && (size_t)wrote < n;
+            }
+        } while (!got && SDL_PollEvent(&e));
+    }
+done:
+    SDL_DestroyRenderer(pr);
+    SDL_DestroyWindow(picker);
+    return got;
 }
 
 int main(int argc, char **argv) {
@@ -189,17 +273,32 @@ int main(int argc, char **argv) {
         else if (!save_arg) save_arg = a;
         else { usage(stderr); return 2; }
     }
-    if (!rom) { usage(stderr); return 2; }
+    char rom_buf[4096];
+    char where[4096];
+    char message[4600];
+    int supplied = rom != NULL;
+    rom_location(where, sizeof where);
+    rom_message(message, sizeof message, where);
+    if (!rom && snprintf(rom_buf, sizeof rom_buf, "%s", where) < (int)sizeof rom_buf && access(rom_buf, F_OK) == 0)
+        rom = rom_buf;
     psii_window_load(&wcfg);
     psii_window_apply(&wcfg, opt_fullscreen, opt_scale);
     fprintf(stderr, "window: %dx%d%s\n", wcfg.width, wcfg.height, wcfg.fullscreen ? " fullscreen" : "");
-    if (!psii_resolve_save_path(save_arg, rom, sram_path, sizeof sram_path)) return 1;
-    fprintf(stderr, "save: %s\n", sram_path);
-    if (!psii_load(rom, sram_path)) return 1;
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
-        fprintf(stderr, "SDL: %s\n", SDL_GetError());
-        return 1;
+    for (;;) {
+        if (!rom) {
+            fprintf(stderr, "%s", message);
+            if (!wait_for_rom(rom_buf, sizeof rom_buf, message)) return 2;
+            rom = rom_buf;
+            supplied = 0;
+        }
+        if (!psii_resolve_save_path(save_arg, rom, sram_path, sizeof sram_path)) return 1;
+        fprintf(stderr, "save: %s\n", sram_path);
+        if (psii_load(rom, sram_path)) break;
+        if (supplied) return 1;
+        fprintf(stderr, "\n%s", message);
+        rom = NULL;
     }
+    if (!ensure_sdl()) return 1;
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
     if (wcfg.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
     win = SDL_CreateWindow("Phantasy Star II", wcfg.width, wcfg.height, flags);

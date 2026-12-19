@@ -71,6 +71,26 @@ with black bars; `integer_scale=1` uses whole multiples of that size.
 `--fullscreen`, `--windowed` and `--scale N` (1 to 8) override the file for
 that run. `--help` prints the options.
 
+With no ROM argument, `psii` uses `psii.bin` in that same data directory if
+the file is there. Otherwise it prints where to put one and opens a small
+window that accepts a dropped file. The image has to be the byte-identical
+rebuild (`tools/prepare_rom.py` writes `rom/psii.bin`; `tools/build_disasm.py`
+rebuilds it and checks the SHA-1), 786,432 bytes, SHA-1
+`0711080e968490a6b8c5fafbb9db3e62ba597231`.
+
+## AppImage
+
+`packaging/build-appimage.sh` writes `dist/*.AppImage`. Run it inside grok-box:
+
+```
+distrobox enter grok-box -- bash packaging/build-appimage.sh
+```
+
+The script downloads linuxdeploy (MIT) into `third_party/linuxdeploy/`, which
+is not committed, and bundles the SDL3 it linked (zlib) plus the libraries
+linuxdeploy copies. The AppImage does not contain a ROM or the generated C.
+`packaging/psii-recomp.png` is an original mark drawn for this port.
+
 PCM drums are the Z80 program `LoadPCMDrums` copies into sound RAM, run on floooh's `z80.h`
 and mixed through the YM2612 DAC. `psii_headless` takes `--press BTN@FRAME+LEN`,
 `--fuzz SEED FROM_FRAME` and `--wav FILE`; `psii_headless_trace` prints registers at the
