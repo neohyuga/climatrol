@@ -71,12 +71,22 @@ add_executable(psii_save_test psii/save_test.c)
 target_link_libraries(psii_save_test PRIVATE psii_hw psii_code psii_hw)
 target_compile_options(psii_save_test PRIVATE ${WARN})
 
-# The game: SDL3 window, input, pacing, saves
+# The game: SDL3 window, input, pacing, saves.
+# Android's SDL activity loads libmain.so and calls SDL_main. Desktop stays an executable.
 find_package(SDL3 CONFIG)
 if(SDL3_FOUND)
-  add_executable(psii psii/platform_sdl.c psii/padmap.c psii/wincfg.c)
-  target_link_libraries(psii PRIVATE psii_hw psii_code psii_hw SDL3::SDL3)
-  target_compile_options(psii PRIVATE ${WARN})
+  set(PSII_SDL_SOURCES psii/platform_sdl.c psii/padmap.c psii/wincfg.c)
+  if(ANDROID)
+    add_library(main SHARED ${PSII_SDL_SOURCES})
+    # ymfm is C++. The NDK only pulls in the static C++ runtime if the link is C++.
+    set_property(TARGET main PROPERTY LINKER_LANGUAGE CXX)
+    target_link_libraries(main PRIVATE psii_hw psii_code psii_hw SDL3::SDL3)
+    target_compile_options(main PRIVATE ${WARN})
+  else()
+    add_executable(psii ${PSII_SDL_SOURCES})
+    target_link_libraries(psii PRIVATE psii_hw psii_code psii_hw SDL3::SDL3)
+    target_compile_options(psii PRIVATE ${WARN})
+  endif()
 else()
   message(WARNING "SDL3 not found: building only the headless front end")
 endif()

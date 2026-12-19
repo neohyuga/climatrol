@@ -9,6 +9,7 @@
 #include "wincfg.h"
 
 #include <SDL3/SDL.h>
+#include <SDL3/SDL_main.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -244,6 +245,9 @@ done:
     return got;
 }
 
+#ifdef __ANDROID__
+__attribute__((visibility("default")))
+#endif
 int main(int argc, char **argv) {
     const char *rom = NULL;
     const char *save_arg = NULL;
