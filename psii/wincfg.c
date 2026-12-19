@@ -27,6 +27,7 @@ void psii_window_default(PsiiWindow *w) {
     w->height = 672;
     w->fullscreen = 0;
     w->integer_scale = 0;
+    w->touch_opacity = 65;
 }
 
 static void apply_key(PsiiWindow *w, const char *key, const char *val) {
@@ -36,6 +37,7 @@ static void apply_key(PsiiWindow *w, const char *key, const char *val) {
     else if (!strcmp(key, "height") && n >= 224 && n <= 4320) w->height = n;
     else if (!strcmp(key, "fullscreen") && (n == 0 || n == 1)) w->fullscreen = n;
     else if (!strcmp(key, "integer_scale") && (n == 0 || n == 1)) w->integer_scale = n;
+    else if (!strcmp(key, "touch_opacity") && n >= 0 && n <= 100) w->touch_opacity = n;
 }
 
 void psii_window_load(PsiiWindow *w) {
@@ -68,8 +70,10 @@ int psii_window_save(const PsiiWindow *w) {
     if (!psii_config_dir(dir, sizeof dir) || psii_mkdir_p(dir) != 0) return 0;
     int wrote = snprintf(path, sizeof path, "%s/config.ini", dir);
     if (wrote < 0 || (size_t)wrote >= sizeof path) return 0;
-    wrote = snprintf(body, sizeof body, "width=%d\nheight=%d\nfullscreen=%d\ninteger_scale=%d\n",
-                     w->width, w->height, w->fullscreen ? 1 : 0, w->integer_scale ? 1 : 0);
+    wrote = snprintf(body, sizeof body,
+                     "width=%d\nheight=%d\nfullscreen=%d\ninteger_scale=%d\ntouch_opacity=%d\n",
+                     w->width, w->height, w->fullscreen ? 1 : 0, w->integer_scale ? 1 : 0,
+                     w->touch_opacity);
     if (wrote < 0 || (size_t)wrote >= sizeof body) return 0;
     return psii_write_atomic(path, body, (size_t)wrote);
 }

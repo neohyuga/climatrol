@@ -5,6 +5,7 @@ typedef struct {
     int width, height;
     int fullscreen;
     int integer_scale;
+    int touch_opacity; /* 0 to 100. The on-screen pad is drawn at this opacity. */
 } PsiiWindow;
 
 void psii_window_default(PsiiWindow *w);

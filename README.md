@@ -63,11 +63,18 @@ the left stick both move; the stick ignores its center 8,000 counts. West is A,
 south is B, east is C and Start is Start, the same places as Z, X, C and Enter.
 C confirms and B cancels. F11 toggles fullscreen.
 
+On a touchscreen, a D-pad and A, B, C and Start are drawn in the black bars
+when the window is wider than 320:224, and over the picture otherwise. They
+show when the touchscreen is the active input, hide while a gamepad is used,
+and hide for four seconds after a physical key. `touch_opacity` in the window
+config is 0 to 100 and defaults to 65.
+
 The window remembers its size and fullscreen state in
 `$XDG_CONFIG_HOME/psii-recomp/config.ini`, or `~/.config/psii-recomp/config.ini`.
-The keys are `width`, `height`, `fullscreen` and `integer_scale`. A missing
-file or a bad value uses 960×672 in a window. The picture stays at 320×224
-with black bars; `integer_scale=1` uses whole multiples of that size.
+The keys are `width`, `height`, `fullscreen`, `integer_scale` and
+`touch_opacity`. A missing file or a bad value uses 960×672 in a window.
+The picture stays at 320×224 with black bars; `integer_scale=1` uses whole
+multiples of that size.
 `--fullscreen`, `--windowed` and `--scale N` (1 to 8) override the file for
 that run. `--help` prints the options.
 

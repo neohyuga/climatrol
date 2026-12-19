@@ -38,6 +38,7 @@ int main(void) {
     expect("default h", w.height, 672);
     expect("default fs", w.fullscreen, 0);
     expect("default int", w.integer_scale, 0);
+    expect("default opacity", w.touch_opacity, 65);
 
     if (!write_cfg(tmpl, "this is junk\nwidth=nope\nheight=\nfullscreen=2\ninteger_scale=maybe\nwidth=319\n"))
         return 1;
@@ -46,14 +47,16 @@ int main(void) {
     expect("junk h", w.height, 672);
     expect("junk fs", w.fullscreen, 0);
     expect("junk int", w.integer_scale, 0);
+    expect("junk opacity", w.touch_opacity, 65);
 
-    if (!write_cfg(tmpl, "# note\nwidth = 640\nheight=448\nfullscreen=1\ninteger_scale=1\nextra=9\n"))
+    if (!write_cfg(tmpl, "# note\nwidth = 640\nheight=448\nfullscreen=1\ninteger_scale=1\nextra=9\ntouch_opacity=40\n"))
         return 1;
     psii_window_load(&w);
     expect("file w", w.width, 640);
     expect("file h", w.height, 448);
     expect("file fs", w.fullscreen, 1);
     expect("file int", w.integer_scale, 1);
+    expect("file opacity", w.touch_opacity, 40);
 
     psii_window_apply(&w, 0, 4);
     expect("flag w", w.width, 1280);
@@ -71,11 +74,13 @@ int main(void) {
     expect("round h", again.height, 896);
     expect("round fs", again.fullscreen, 0);
     expect("round int", again.integer_scale, 1);
+    expect("round opacity", again.touch_opacity, 40);
 
     if (!write_cfg(tmpl, "fullscreen=1\n")) return 1;
     psii_window_load(&w);
     expect("only fs w", w.width, 960);
     expect("only fs", w.fullscreen, 1);
+    expect("only fs opacity", w.touch_opacity, 65);
 
     if (fails) return 1;
     fprintf(stderr, "window config ok\n");

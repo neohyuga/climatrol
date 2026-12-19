@@ -5,6 +5,7 @@
 #include "padmap.h"
 #include "run.h"
 #include "sound.h"
+#include "touch.h"
 #include "userdir.h"
 #include "wincfg.h"
 #ifdef __ANDROID__
@@ -27,6 +28,21 @@ static Uint64 last_save;
 static SDL_AudioStream *audio;
 static SDL_Gamepad *pad;
 static PsiiWindow wcfg;
+
+#define PSII_TOUCH_SLOTS 8
+static struct {
+    SDL_FingerID id;
+    float x, y;
+    int down;
+} touch_slots[PSII_TOUCH_SLOTS];
+static PsiiTouchPoint touch_pts[PSII_TOUCH_SLOTS];
+static int touch_n;
+static int touch_is_active;
+static int pad_used;
+static int had_physical_key;
+static Uint64 last_key_ms;
+static SDL_FRect game_out;
+static int out_w, out_h;
 
 void platform_audio(const int16_t *s, int n) {
     if (!audio) return;
@@ -119,8 +135,161 @@ static uint8_t read_gamepad(void) {
     return psii_map_pad(&in);
 }
 
+static void touch_slot(SDL_FingerID id, float x, float y, int down) {
+    int free_i = -1;
+    for (int i = 0; i < PSII_TOUCH_SLOTS; i++) {
+        if (touch_slots[i].down && touch_slots[i].id == id) {
+            if (down) {
+                touch_slots[i].x = x;
+                touch_slots[i].y = y;
+            } else {
+                touch_slots[i].down = 0;
+            }
+            return;
+        }
+        if (!touch_slots[i].down && free_i < 0) free_i = i;
+    }
+    if (down && free_i >= 0) {
+        touch_slots[free_i].id = id;
+        touch_slots[free_i].x = x;
+        touch_slots[free_i].y = y;
+        touch_slots[free_i].down = 1;
+    }
+}
+
+static int touchscreen_present(void) {
+    int n = 0;
+    SDL_TouchID *ids = SDL_GetTouchDevices(&n);
+    if (ids) SDL_free(ids);
+    return n > 0;
+}
+
+/* A phone with only a touchscreen shows the pad at once. A connected gamepad
+ * or a physical key hides it until the next finger. */
+static int touch_controls_visible(void) {
+    if (pad_used) return 0;
+    if (had_physical_key && SDL_GetTicks() - last_key_ms < 4000) return 0;
+    if (!touchscreen_present()) return 0;
+    if (pad && !touch_is_active) return 0;
+    return 1;
+}
+
+/* Normalized finger positions become output pixels. Logical presentation maps
+ * a letterbox touch outside the picture; convert, then undo that map. */
+static int finger_to_output(float nx, float ny, float *ox, float *oy) {
+    SDL_Event ev;
+    memset(&ev, 0, sizeof ev);
+    ev.type = SDL_EVENT_FINGER_MOTION;
+    ev.tfinger.x = nx;
+    ev.tfinger.y = ny;
+    if (!SDL_ConvertEventToRenderCoordinates(ren, &ev)) return 0;
+    int lw = 0, lh = 0;
+    SDL_RendererLogicalPresentation mode = SDL_LOGICAL_PRESENTATION_DISABLED;
+    SDL_GetRenderLogicalPresentation(ren, &lw, &lh, &mode);
+    if (mode != SDL_LOGICAL_PRESENTATION_DISABLED && lw > 0 && lh > 0) {
+        SDL_FRect pres;
+        if (!SDL_GetRenderLogicalPresentationRect(ren, &pres)) return 0;
+        *ox = pres.x + ev.tfinger.x * pres.w / (float)lw;
+        *oy = pres.y + ev.tfinger.y * pres.h / (float)lh;
+        return 1;
+    }
+    *ox = ev.tfinger.x;
+    *oy = ev.tfinger.y;
+    return 1;
+}
+
+static void touch_points_from_fingers(void) {
+    touch_n = 0;
+    for (int i = 0; i < PSII_TOUCH_SLOTS; i++) {
+        if (!touch_slots[i].down) continue;
+        float ox, oy;
+        if (!finger_to_output(touch_slots[i].x, touch_slots[i].y, &ox, &oy)) continue;
+        touch_pts[touch_n].x = ox;
+        touch_pts[touch_n].y = oy;
+        touch_n++;
+    }
+}
+
+static void touch_label(const PsiiTouchRect *r, const char *text, int alpha) {
+    int len = (int)strlen(text);
+    if (len < 1 || r->w < 8.f || r->h < 8.f) return;
+    float scale = r->h / (SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE * 2.2f);
+    float fit = r->w / ((float)len * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE);
+    if (scale > fit) scale = fit;
+    if (scale < 1.f) scale = 1.f;
+    if (scale > 6.f) scale = 6.f;
+    float tw = (float)len * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE * scale;
+    float th = (float)SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE * scale;
+    if (tw > r->w) {
+        scale *= r->w / tw;
+        tw = (float)len * SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE * scale;
+        th = (float)SDL_DEBUG_TEXT_FONT_CHARACTER_SIZE * scale;
+    }
+    SDL_SetRenderScale(ren, scale, scale);
+    SDL_SetRenderDrawColor(ren, 240, 236, 220, (Uint8)alpha);
+    SDL_RenderDebugText(ren,
+                        (r->x + (r->w - tw) * 0.5f) / scale,
+                        (r->y + (r->h - th) * 0.5f) / scale,
+                        text);
+    SDL_SetRenderScale(ren, 1.f, 1.f);
+}
+
+static void touch_button(const PsiiTouchRect *r, const char *label, int alpha) {
+    SDL_FRect fr = {r->x, r->y, r->w, r->h};
+    SDL_SetRenderDrawColor(ren, 16, 20, 28, (Uint8)alpha);
+    SDL_RenderFillRect(ren, &fr);
+    SDL_SetRenderDrawColor(ren, 212, 175, 55, (Uint8)alpha);
+    SDL_RenderRect(ren, &fr);
+    touch_label(r, label, alpha);
+}
+
+static void draw_touch_controls(void) {
+    if (!touch_controls_visible() || out_w < 1 || out_h < 1) return;
+    int lw = 0, lh = 0;
+    SDL_RendererLogicalPresentation mode = SDL_LOGICAL_PRESENTATION_DISABLED;
+    SDL_GetRenderLogicalPresentation(ren, &lw, &lh, &mode);
+    SDL_BlendMode blend = SDL_BLENDMODE_NONE;
+    SDL_GetRenderDrawBlendMode(ren, &blend);
+    Uint8 cr = 0, cg = 0, cb = 0, ca = 255;
+    SDL_GetRenderDrawColor(ren, &cr, &cg, &cb, &ca);
+    float sx = 1.f, sy = 1.f;
+    SDL_GetRenderScale(ren, &sx, &sy);
+
+    SDL_SetRenderLogicalPresentation(ren, out_w, out_h, SDL_LOGICAL_PRESENTATION_DISABLED);
+    SDL_SetRenderScale(ren, 1.f, 1.f);
+    SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+
+    PsiiTouchLayout lay;
+    psii_touch_layout(&lay, 0.f, 0.f, (float)out_w, (float)out_h,
+                      game_out.x, game_out.y, game_out.w, game_out.h);
+    int alpha = (int)(psii_touch_opacity() * 255.f + 0.5f);
+    if (alpha < 0) alpha = 0;
+    if (alpha > 255) alpha = 255;
+    const PsiiTouchRect *rects[] = {
+        &lay.up, &lay.down, &lay.left, &lay.right, &lay.a, &lay.b, &lay.c, &lay.start
+    };
+    const char *labels[] = {"^", "v", "<", ">", "A", "B", "C", "Start"};
+    for (int i = 0; i < 8; i++) touch_button(rects[i], labels[i], alpha);
+
+    SDL_SetRenderScale(ren, sx, sy);
+    SDL_SetRenderDrawBlendMode(ren, blend);
+    SDL_SetRenderDrawColor(ren, cr, cg, cb, ca);
+    if (mode == SDL_LOGICAL_PRESENTATION_DISABLED)
+        SDL_SetRenderLogicalPresentation(ren, out_w, out_h, SDL_LOGICAL_PRESENTATION_DISABLED);
+    else
+        SDL_SetRenderLogicalPresentation(ren, lw, lh, mode);
+}
+
+static uint8_t read_touch(void) {
+    if (!touch_controls_visible() || touch_n <= 0 || out_w < 1 || out_h < 1) return 0;
+    PsiiTouchLayout lay;
+    psii_touch_layout(&lay, 0.f, 0.f, (float)out_w, (float)out_h,
+                      game_out.x, game_out.y, game_out.w, game_out.h);
+    return psii_touch_bits(&lay, touch_pts, touch_n);
+}
+
 static uint8_t read_pad(void) {
-    return (uint8_t)(read_keyboard() | read_gamepad());
+    return (uint8_t)(read_keyboard() | read_gamepad() | read_touch());
 }
 
 #ifdef __ANDROID__
@@ -163,16 +332,20 @@ static SDL_Rect safe_output_pixels(int ow, int oh) {
     return area;
 }
 
-/* Letterbox or integer-scale the frame inside the safe area, then present.
+/* Letterbox or integer-scale the frame inside the safe area.
  * SDL's logical presentation uses the whole render target, so the picture is
  * drawn into a texture the size of the safe area and that texture is blitted
- * there. Controls added later may use the rest of the window. */
+ * there. game_out is the picture in output pixels. The caller draws touch
+ * controls over the rest of the window and presents once. */
 static void present_android(const SDL_FRect *src, int frame_w, int frame_h) {
     int ow = 0, oh = 0;
     if (!SDL_GetRenderOutputSize(ren, &ow, &oh) || ow < 1 || oh < 1) {
-        SDL_RenderPresent(ren);
+        out_w = 0;
+        out_h = 0;
         return;
     }
+    out_w = ow;
+    out_h = oh;
     SDL_Rect area = safe_output_pixels(ow, oh);
     SDL_RendererLogicalPresentation mode = wcfg.integer_scale
         ? SDL_LOGICAL_PRESENTATION_INTEGER_SCALE : SDL_LOGICAL_PRESENTATION_LETTERBOX;
@@ -189,6 +362,13 @@ static void present_android(const SDL_FRect *src, int frame_w, int frame_h) {
         SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
         SDL_RenderClear(ren);
         SDL_RenderTexture(ren, tex, src, NULL);
+        SDL_FRect inner;
+        if (!SDL_GetRenderLogicalPresentationRect(ren, &inner))
+            inner = (SDL_FRect){0.f, 0.f, (float)area.w, (float)area.h};
+        game_out.x = (float)area.x + inner.x;
+        game_out.y = (float)area.y + inner.y;
+        game_out.w = inner.w;
+        game_out.h = inner.h;
         SDL_SetRenderTarget(ren, NULL);
         drew = 1;
     }
@@ -202,8 +382,9 @@ static void present_android(const SDL_FRect *src, int frame_w, int frame_h) {
         SDL_SetRenderLogicalPresentation(ren, frame_w, frame_h, mode);
         SDL_RenderClear(ren);
         SDL_RenderTexture(ren, tex, src, NULL);
+        if (!SDL_GetRenderLogicalPresentationRect(ren, &game_out))
+            game_out = (SDL_FRect){0.f, 0.f, (float)ow, (float)oh};
     }
-    SDL_RenderPresent(ren);
 }
 #endif
 
@@ -238,6 +419,27 @@ void platform_frame(const uint32_t *px, int w, int h) {
             SDL_CloseGamepad(pad);
             pad = NULL;
             scan_pads();
+            if (!pad) pad_used = 0;
+        }
+        if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode != SDL_SCANCODE_AC_BACK) {
+            had_physical_key = 1;
+            last_key_ms = SDL_GetTicks();
+            touch_is_active = 0;
+        }
+        if (e.type == SDL_EVENT_FINGER_DOWN) {
+            touch_is_active = 1;
+            pad_used = 0;
+            touch_slot(e.tfinger.fingerID, e.tfinger.x, e.tfinger.y, 1);
+        } else if (e.type == SDL_EVENT_FINGER_MOTION) {
+            touch_slot(e.tfinger.fingerID, e.tfinger.x, e.tfinger.y, 1);
+        } else if (e.type == SDL_EVENT_FINGER_UP || e.type == SDL_EVENT_FINGER_CANCELED) {
+            touch_slot(e.tfinger.fingerID, e.tfinger.x, e.tfinger.y, 0);
+        }
+        if (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ||
+            (e.type == SDL_EVENT_GAMEPAD_AXIS_MOTION &&
+             (e.gaxis.value > PSII_PAD_DEADZONE || e.gaxis.value < -PSII_PAD_DEADZONE))) {
+            pad_used = 1;
+            touch_is_active = 0;
         }
     }
     SDL_UpdateTexture(tex, NULL, px, VDP_MAX_W * 4);
@@ -250,8 +452,16 @@ void platform_frame(const uint32_t *px, int w, int h) {
     SDL_SetRenderLogicalPresentation(ren, w, h, mode);
     SDL_RenderClear(ren);
     SDL_RenderTexture(ren, tex, &src, NULL);
-    SDL_RenderPresent(ren);
+    if (!SDL_GetRenderOutputSize(ren, &out_w, &out_h) || out_w < 1 || out_h < 1) {
+        out_w = 0;
+        out_h = 0;
+    } else if (!SDL_GetRenderLogicalPresentationRect(ren, &game_out)) {
+        game_out = (SDL_FRect){0.f, 0.f, (float)out_w, (float)out_h};
+    }
 #endif
+    touch_points_from_fingers();
+    draw_touch_controls();
+    SDL_RenderPresent(ren);
     bus_pad[0] = read_pad();
 
     /* 59.92 frames a second */
@@ -511,6 +721,7 @@ static int android_main(void) {
     rom_location(where, sizeof where);
     rom_message_android(message, sizeof message, where);
     psii_window_load(&wcfg);
+    psii_touch_set_opacity(wcfg.touch_opacity / 100.f);
     wcfg.fullscreen = 1;
     fprintf(stderr, "window: fullscreen%s\n", wcfg.integer_scale ? " integer" : "");
     if (!create_game_window()) return 1;
@@ -572,6 +783,7 @@ int main(int argc, char **argv) {
     if (!rom && snprintf(rom_buf, sizeof rom_buf, "%s", where) < (int)sizeof rom_buf && access(rom_buf, F_OK) == 0)
         rom = rom_buf;
     psii_window_load(&wcfg);
+    psii_touch_set_opacity(wcfg.touch_opacity / 100.f);
     psii_window_apply(&wcfg, opt_fullscreen, opt_scale);
     fprintf(stderr, "window: %dx%d%s\n", wcfg.width, wcfg.height, wcfg.fullscreen ? " fullscreen" : "");
     for (;;) {

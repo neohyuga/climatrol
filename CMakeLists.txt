@@ -66,6 +66,11 @@ add_executable(psii_padmap_test psii/padmap_test.c psii/padmap.c)
 target_include_directories(psii_padmap_test PRIVATE psii)
 target_compile_options(psii_padmap_test PRIVATE ${WARN})
 
+# On-screen pad map, no SDL and no touchscreen.
+add_executable(psii_touch_test psii/touch_test.c psii/touch.c)
+target_include_directories(psii_touch_test PRIVATE psii)
+target_compile_options(psii_touch_test PRIVATE ${WARN})
+
 # Save-path and in-game save check (no window). psii_save_test rom.bin save.sram
 add_executable(psii_save_test psii/save_test.c)
 target_link_libraries(psii_save_test PRIVATE psii_hw psii_code psii_hw)
@@ -75,7 +80,7 @@ target_compile_options(psii_save_test PRIVATE ${WARN})
 # Android's SDL activity loads libmain.so and calls SDL_main. Desktop stays an executable.
 find_package(SDL3 CONFIG)
 if(SDL3_FOUND)
-  set(PSII_SDL_SOURCES psii/platform_sdl.c psii/padmap.c psii/wincfg.c)
+  set(PSII_SDL_SOURCES psii/platform_sdl.c psii/padmap.c psii/wincfg.c psii/touch.c)
   if(ANDROID)
     list(APPEND PSII_SDL_SOURCES psii/platform_android.c)
   endif()
