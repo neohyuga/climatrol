@@ -61,7 +61,15 @@ Keys are the arrows, Z/X/C for A/B/C, Enter for Start, Esc to quit. A gamepad
 is read at the same time, and one plugged in later is picked up. The D-pad and
 the left stick both move; the stick ignores its center 8,000 counts. West is A,
 south is B, east is C and Start is Start, the same places as Z, X, C and Enter.
-C confirms and B cancels.
+C confirms and B cancels. F11 toggles fullscreen.
+
+The window remembers its size and fullscreen state in
+`$XDG_CONFIG_HOME/psii-recomp/config.ini`, or `~/.config/psii-recomp/config.ini`.
+The keys are `width`, `height`, `fullscreen` and `integer_scale`. A missing
+file or a bad value uses 960×672 in a window. The picture stays at 320×224
+with black bars; `integer_scale=1` uses whole multiples of that size.
+`--fullscreen`, `--windowed` and `--scale N` (1 to 8) override the file for
+that run. `--help` prints the options.
 
 PCM drums are the Z80 program `LoadPCMDrums` copies into sound RAM, run on floooh's `z80.h`
 and mixed through the YM2612 DAC. `psii_headless` takes `--press BTN@FRAME+LEN`,

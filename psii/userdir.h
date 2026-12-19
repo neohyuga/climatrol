@@ -6,6 +6,9 @@
  * XDG_DATA_HOME nor HOME is set, or the path does not fit in out. */
 int psii_data_dir(char *out, size_t n);
 
+/* $XDG_CONFIG_HOME/psii-recomp, or ~/.config/psii-recomp. 0 if neither is set. */
+int psii_config_dir(char *out, size_t n);
+
 /* mkdir -p. 0 on success, including when the directory already exists. */
 int psii_mkdir_p(const char *path);
 

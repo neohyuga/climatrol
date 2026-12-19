@@ -34,6 +34,10 @@ int psii_data_dir(char *out, size_t n) {
     return join_dir(out, n, "XDG_DATA_HOME", ".local/share/psii-recomp");
 }
 
+int psii_config_dir(char *out, size_t n) {
+    return join_dir(out, n, "XDG_CONFIG_HOME", ".config/psii-recomp");
+}
+
 int psii_mkdir_p(const char *path) {
     char buf[4096];
     size_t len = strlen(path);

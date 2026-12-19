@@ -6,6 +6,7 @@
 #include "run.h"
 #include "sound.h"
 #include "userdir.h"
+#include "wincfg.h"
 
 #include <SDL3/SDL.h>
 #include <stdio.h>
@@ -20,6 +21,7 @@ static Uint64 next_tick, freq;
 static Uint64 last_save;
 static SDL_AudioStream *audio;
 static SDL_Gamepad *pad;
+static PsiiWindow wcfg;
 
 void platform_audio(const int16_t *s, int n) {
     if (!audio) return;
@@ -45,7 +47,19 @@ static void scan_pads(void) {
     SDL_free(ids);
 }
 
+static void remember_size(void) {
+    if (!win || (SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN)) return;
+    int w = 0, h = 0;
+    SDL_GetWindowSize(win, &w, &h);
+    if (w >= 320 && w <= 7680 && h >= 224 && h <= 4320) {
+        wcfg.width = w;
+        wcfg.height = h;
+    }
+}
+
 static void quit(void) {
+    remember_size();
+    psii_window_save(&wcfg);
     psii_save_sram(sram_path);
     if (pad) SDL_CloseGamepad(pad);
     if (tex) SDL_DestroyTexture(tex);
@@ -94,8 +108,12 @@ void platform_frame(const uint32_t *px, int w, int h) {
     while (SDL_PollEvent(&e)) {
         if (e.type == SDL_EVENT_QUIT) quit();
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_ESCAPE) quit();
-        if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F11)
-            SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
+        if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F11) {
+            int fs = !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN);
+            SDL_SetWindowFullscreen(win, fs);
+            wcfg.fullscreen = fs;
+        }
+        if (e.type == SDL_EVENT_WINDOW_RESIZED) remember_size();
         if (e.type == SDL_EVENT_GAMEPAD_ADDED) open_pad(e.gdevice.which);
         if (e.type == SDL_EVENT_GAMEPAD_REMOVED && pad && SDL_GetGamepadID(pad) == e.gdevice.which) {
             SDL_CloseGamepad(pad);
@@ -105,7 +123,9 @@ void platform_frame(const uint32_t *px, int w, int h) {
     }
     SDL_UpdateTexture(tex, NULL, px, VDP_MAX_W * 4);
     SDL_FRect src = {0, 0, (float)w, (float)h};
-    SDL_SetRenderLogicalPresentation(ren, w, h, SDL_LOGICAL_PRESENTATION_LETTERBOX);
+    SDL_RendererLogicalPresentation mode = wcfg.integer_scale
+        ? SDL_LOGICAL_PRESENTATION_INTEGER_SCALE : SDL_LOGICAL_PRESENTATION_LETTERBOX;
+    SDL_SetRenderLogicalPresentation(ren, w, h, mode);
     SDL_RenderClear(ren);
     SDL_RenderTexture(ren, tex, &src, NULL);
     SDL_RenderPresent(ren);
@@ -120,8 +140,24 @@ void platform_frame(const uint32_t *px, int w, int h) {
     if (SDL_GetTicks() - last_save > 2000) { psii_save_sram(sram_path); last_save = SDL_GetTicks(); }
 }
 
-static void usage(void) {
-    fprintf(stderr, "usage: psii rom.bin [save.sram]\n");
+static int opt_fullscreen = -1;
+static int opt_scale;
+
+static void usage(FILE *out) {
+    fprintf(out,
+        "usage: psii [options] rom.bin [save.sram]\n"
+        "  --fullscreen     start fullscreen\n"
+        "  --windowed       start in a window\n"
+        "  --scale N        window is N times 320x224 (N is 1 to 8)\n"
+        "  --help           show this text\n"
+        "\n"
+        "The save file defaults to $XDG_DATA_HOME/psii-recomp/psii.sram\n"
+        "(or ~/.local/share/psii-recomp/psii.sram). A save path overrides it.\n"
+        "Window size and fullscreen are kept in\n"
+        "$XDG_CONFIG_HOME/psii-recomp/config.ini (or ~/.config/psii-recomp/).\n"
+        "\n"
+        "Keys: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits, F11 fullscreen.\n"
+        "Pad: D-pad and left stick, west = A, south = B, east = C, Start = Start.\n");
 }
 
 int main(int argc, char **argv) {
@@ -129,16 +165,34 @@ int main(int argc, char **argv) {
     const char *save_arg = NULL;
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
+        if (!strcmp(a, "--help")) { usage(stdout); return 0; }
+        if (!strcmp(a, "--fullscreen")) { opt_fullscreen = 1; continue; }
+        if (!strcmp(a, "--windowed")) { opt_fullscreen = 0; continue; }
+        if (!strcmp(a, "--scale")) {
+            if (i + 1 >= argc) { fprintf(stderr, "scale needs a number\n"); usage(stderr); return 2; }
+            char *end = NULL;
+            long n = strtol(argv[++i], &end, 10);
+            if (!end || *end || n < 1 || n > 8) {
+                fprintf(stderr, "scale must be 1 to 8\n");
+                usage(stderr);
+                return 2;
+            }
+            opt_scale = (int)n;
+            continue;
+        }
         if (a[0] == '-' && a[1]) {
             fprintf(stderr, "unknown option %s\n", a);
-            usage();
+            usage(stderr);
             return 2;
         }
         if (!rom) rom = a;
         else if (!save_arg) save_arg = a;
-        else { usage(); return 2; }
+        else { usage(stderr); return 2; }
     }
-    if (!rom) { usage(); return 2; }
+    if (!rom) { usage(stderr); return 2; }
+    psii_window_load(&wcfg);
+    psii_window_apply(&wcfg, opt_fullscreen, opt_scale);
+    fprintf(stderr, "window: %dx%d%s\n", wcfg.width, wcfg.height, wcfg.fullscreen ? " fullscreen" : "");
     if (!psii_resolve_save_path(save_arg, rom, sram_path, sizeof sram_path)) return 1;
     fprintf(stderr, "save: %s\n", sram_path);
     if (!psii_load(rom, sram_path)) return 1;
@@ -146,7 +200,9 @@ int main(int argc, char **argv) {
         fprintf(stderr, "SDL: %s\n", SDL_GetError());
         return 1;
     }
-    win = SDL_CreateWindow("Phantasy Star II", 960, 672, SDL_WINDOW_RESIZABLE);
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
+    if (wcfg.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
+    win = SDL_CreateWindow("Phantasy Star II", wcfg.width, wcfg.height, flags);
     ren = win ? SDL_CreateRenderer(win, NULL) : NULL;
     if (!ren) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     SDL_SetRenderVSync(ren, 0);

@@ -56,7 +56,12 @@ add_executable(psii_headless_trace psii/platform_headless.c)
 target_link_libraries(psii_headless_trace PRIVATE psii_hw psii_code_trace psii_hw)
 target_compile_options(psii_headless_trace PRIVATE ${WARN})
 
-# Gamepad map, no SDL and no pad.
+# Window config file, no SDL.
+add_executable(psii_wincfg_test psii/wincfg_test.c psii/wincfg.c psii/userdir.c)
+target_include_directories(psii_wincfg_test PRIVATE psii)
+target_compile_options(psii_wincfg_test PRIVATE ${WARN})
+
+# Gamepad map, no SDL and no pad. 
 add_executable(psii_padmap_test psii/padmap_test.c psii/padmap.c)
 target_include_directories(psii_padmap_test PRIVATE psii)
 target_compile_options(psii_padmap_test PRIVATE ${WARN})
@@ -69,7 +74,7 @@ target_compile_options(psii_save_test PRIVATE ${WARN})
 # The game: SDL3 window, input, pacing, saves
 find_package(SDL3 CONFIG)
 if(SDL3_FOUND)
-  add_executable(psii psii/platform_sdl.c psii/padmap.c)
+  add_executable(psii psii/platform_sdl.c psii/padmap.c psii/wincfg.c)
   target_link_libraries(psii PRIVATE psii_hw psii_code psii_hw SDL3::SDL3)
   target_compile_options(psii PRIVATE ${WARN})
 else()
