@@ -92,7 +92,7 @@ def parse(path: Path):
                 cpu = saved.pop()
             continue
         lm = LABEL_RE.match(src)
-        if lm and not fld:
+        if lm:                            # label alone, or label and instruction on one line
             name = lm.group(1)
             labels[name.lower()] = addr
             label_name.setdefault(addr, name)

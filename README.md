@@ -19,6 +19,21 @@ That checks the dump, reassembles with every retranslation option at 0 and the
 original US script, prints the SHA-1, and writes `build/disasm/ps2.lst`.
 `python tools/prepare_rom.py` does only the check-and-copy step.
 
+## Analysis pipeline (stages 3-4)
+
+From the same checkout, with `rom/psii.bin` in place (run the commands inside a
+container that has Wine; each step reads `game.toml`):
+
+```
+python tools/prepare_rom.py "path/to/dump.md"   # 1. check the dump, write rom/psii.bin
+python tools/build_disasm.py                    # 2. rebuild byte-identical, write build/disasm/ps2.lst
+python tools/validate_decoder.py                # 3. 68000 decoder round trip (asw.exe under Wine)
+python tools/resolve.py                         # 4. analysis/functions.json, indirect_targets.{json,md}
+```
+
+`validate_decoder.py --asm asl` uses `asl` from `PATH` instead; the result is the
+same. Hand-resolved jump sites live in `analysis/manual_targets.toml`.
+
 # PSIV Recomp
 
 <img src="res/psiv.png" alt="The port's icon: a four-point star" width="96" align="right">

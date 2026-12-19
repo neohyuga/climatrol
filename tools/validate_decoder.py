@@ -18,14 +18,16 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import game
 import listing
 from m68k import Decoder, DecodeError
 
-ROOT = Path(__file__).resolve().parent.parent
-DIS = ROOT / "disasm" / "ps4disasm"
-LST = ROOT / "build" / "disasm" / "ps4.lst"
-ROM = ROOT / "rom" / "psiv.bin"
-WORK = ROOT / "build" / "decoder"
+ROOT = game.ROOT
+DIS = game.rel("retranslation") / game.GAME["disasm"]     # vendored asw.exe / p2bin.exe live here
+LST = game.rel("listing")
+ROM = game.rel("rom")
+WORK = game.rel("decoder_work")
+ROM_SIZE = game.GAME["size"]
 
 DATA = re.compile(r"^(dc|ds|dcb)(\.|$)|^(binclude|align|even|cnop)$")
 
@@ -98,15 +100,27 @@ def main() -> int:
     (WORK / "roundtrip.asm").write_text("\n".join(asm) + "\n")
     for f in ("roundtrip.p", "roundtrip.log", "roundtrip.bin"):
         (WORK / f).unlink(missing_ok=True)
-    if os.name == "nt":
-        env = dict(os.environ, AS_MSGPATH=str(DIS / "AS/win32"), USEANSI="n")
-        asm_cmd = [str(DIS / "AS/win32/asw.exe"), "-xx", "-c", "-E", "-q", "roundtrip.asm"]
-        p2bin = [str(DIS / "AS/win32/p2bin.exe")]
+    # Default: the disassembly's own asw.exe / p2bin.exe under Wine (the assembler that
+    # built the ROM, nothing extra to install). --asm asl: asl on PATH instead; it gives
+    # the same result here, since the round trip is 68000-only and asl's mismatch is in
+    # Z80 section layout.
+    use_asw = not ("--asm=asl" in sys.argv or ("--asm" in sys.argv and sys.argv[sys.argv.index("--asm") + 1] == "asl"))
+    win = DIS / game.GAME["msg_path"]
+    if use_asw:
+        wine = [] if os.name == "nt" else [shutil.which("wine") or "wine"]
+        env = dict(os.environ, AS_MSGPATH=str(win), USEANSI="n", WINEDEBUG="-all")
+        asm_cmd = wine + [str(win / "asw.exe"), "-xx", "-c", "-E", "-q", "roundtrip.asm"]
+        p2bin = wine + [str(win / "p2bin.exe")]
     else:
         env = None
         asm_cmd = [shutil.which("asl") or str(Path.home() / ".local/bin/asl"),
                    "-xx", "-c", "-E", "-q", "roundtrip.asm"]
-        p2bin = [shutil.which("p2bin") or str(Path.home() / ".local/bin/p2bin")]
+        native = shutil.which("p2bin")
+        # No native p2bin: the .p container is the same for both assemblers, so the
+        # disassembly's p2bin.exe under Wine converts it.
+        p2bin = [native] if native else [shutil.which("wine") or "wine", str(win / "p2bin.exe")]
+        env = env or dict(os.environ, WINEDEBUG="-all")
+    print("assembler:", " ".join(asm_cmd[:-5]))
     subprocess.run(asm_cmd, cwd=WORK, env=env, capture_output=True, text=True)
     log = WORK / "roundtrip.log"
     if log.exists() and log.read_text(errors="replace").strip():
@@ -118,7 +132,7 @@ def main() -> int:
     if not (WORK / "roundtrip.p").exists():
         print("roundtrip assembly produced no output")
         return 1
-    r = subprocess.run(p2bin + ["-r", "$0-$2FFFFF", "-l", "0", "roundtrip.p", "roundtrip.bin"],
+    r = subprocess.run(p2bin + ["-r", f"$0-${ROM_SIZE - 1:X}", "-l", "0", "roundtrip.p", "roundtrip.bin"],
                        cwd=WORK, env=env, capture_output=True, text=True)
     out = (WORK / "roundtrip.bin").read_bytes() if (WORK / "roundtrip.bin").exists() else b""
     if not out:

@@ -25,3 +25,12 @@ p2bin_source = "AS/ps2p2bin.c"
 # (PCMDrums at $BDB8A instead of $BDC2A) and the image no longer matches.
 asw = "AS/win32/asw.exe"
 msg_path = "AS/win32"
+
+# --- stage 3-4 (decoder check, function map) ---
+analysis = "analysis"
+gen = "build/gen"
+function_prefix = "F"
+function_table = "psii_functions_us"
+# 68000 decoder round trip. asw build 89 under Wine is the same assembler the
+# stock build uses; see HANDOFF-REPORT-stage3.md for why asl was not enough.
+decoder_work = "build/decoder"

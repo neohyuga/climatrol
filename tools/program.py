@@ -26,7 +26,7 @@ import version
 from m68k import Decoder, DecodeError, Insn, Op
 
 ROOT = version.ROOT
-LST = version.LST                   # build/disasm/ps4.lst (build/disasm-jp for PSIV_VERSION=jp)
+LST = version.LST                   # build/disasm/ps2.lst (game.toml)
 ROM = version.ROM
 
 DIRECT_EA = ("absw", "absl", "pcdisp")
@@ -120,8 +120,9 @@ class Program:
         return [self.long(4 * v) & 0xFFFFFF for v in range(1, 64)]
 
     def ram_vectors(self):
-        """Vectors pointing into RAM. PSIV's HInt vector is $FFECB0 (HInt_Jump): the
-        game writes `jmp xxx` there, with the target at vector+2 (HInt_Addr)."""
+        """Vectors pointing into RAM (a `jmp` trampoline the game writes, target at vector+2).
+        PSII has none: every vector is in ROM (reset $206, HBlank $5C6A, VBlank $5A90,
+        everything else ErrorTrap $200), so this is empty."""
         return sorted({self.long(4 * v) for v in range(1, 64) if self.long(4 * v) & 0xFFFFFF >= len(self.rom)})
 
     def flow(self, i):
