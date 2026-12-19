@@ -60,3 +60,8 @@ psiv-dialogue*.csv
 # Your mods (a folder each, beside the saves; never committed)
 /mods/
 *.sram
+
+# Android packages and signing material. The keystore lives outside the repo.
+*.apk
+*.jks
+*.pass

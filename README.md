@@ -92,6 +92,35 @@ is refused and the picker is offered again. Back saves and moves the app to
 the background. The picture stays 320×224, letterboxed, or integer-scaled
 when `integer_scale` is 1, and is kept inside the display's safe area.
 
+## Android
+
+`packaging/build-apk.sh` writes `dist/psii-recomp-arm64.apk`. It is a local
+side-load for arm64, package `local.psii.recomp`, minSdk 24, targetSdk 35.
+The activity is debuggable so the save can be copied with
+`adb exec-out run-as local.psii.recomp cat files/psii.sram`.
+
+```
+bash packaging/build-apk.sh third_party/SDL3-3.4.22
+adb install -r dist/psii-recomp-arm64.apk
+```
+
+The SDK default is `~/android-sdk` (platform `android-35`, build-tools
+`35.0.1`, an NDK). If `java` is not on `PATH`, the script uses
+`/usr/lib/jvm/java-17-openjdk` when that tree exists. The first run creates
+`~/.psii-keys/psii.jks` and `~/.psii-keys/psii.pass`. Keep both: an update
+installs only over the same key.
+
+The APK does not contain a ROM, a save, or the generated C sources. What it
+bundles, with the licence text in the assets:
+
+- this port, GPL-3.0 (`LICENSE`)
+- SDL 3.4.22 as `libSDL3.so`, zlib
+- Andre Weissflog's chips (`z80.h`), zlib
+- Aaron Giles's ymfm, BSD-3-Clause
+
+Launcher icons are scaled from `packaging/psii-recomp.png`. The Noto fonts
+are not included.
+
 ## AppImage
 
 `packaging/build-appimage.sh` writes `dist/*.AppImage`. Run it inside grok-box:
