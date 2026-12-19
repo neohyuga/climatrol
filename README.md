@@ -56,6 +56,13 @@ on the command line is used instead. The file is the game's 8 KB (8 slots of
 in that directory and then renamed. A 16 KB every-byte image is also read.
 If the new file is not there yet but `<rom>.sram` is, that file is copied once
 and left in place.
+
+Keys are the arrows, Z/X/C for A/B/C, Enter for Start, Esc to quit. A gamepad
+is read at the same time, and one plugged in later is picked up. The D-pad and
+the left stick both move; the stick ignores its center 8,000 counts. West is A,
+south is B, east is C and Start is Start, the same places as Z, X, C and Enter.
+C confirms and B cancels.
+
 PCM drums are the Z80 program `LoadPCMDrums` copies into sound RAM, run on floooh's `z80.h`
 and mixed through the YM2612 DAC. `psii_headless` takes `--press BTN@FRAME+LEN`,
 `--fuzz SEED FROM_FRAME` and `--wav FILE`; `psii_headless_trace` prints registers at the

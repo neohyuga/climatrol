@@ -2,6 +2,7 @@
 #include "bus.h"
 #include "diag.h"
 #include "frame.h"
+#include "padmap.h"
 #include "run.h"
 #include "sound.h"
 #include "userdir.h"
@@ -18,6 +19,7 @@ static char sram_path[4096];
 static Uint64 next_tick, freq;
 static Uint64 last_save;
 static SDL_AudioStream *audio;
+static SDL_Gamepad *pad;
 
 void platform_audio(const int16_t *s, int n) {
     if (!audio) return;
@@ -31,8 +33,21 @@ void platform_fatal(const char *report) {
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Phantasy Star II", report, win);
 }
 
+static void open_pad(SDL_JoystickID id) {
+    if (!pad) pad = SDL_OpenGamepad(id);
+}
+
+static void scan_pads(void) {
+    int n = 0;
+    SDL_JoystickID *ids = SDL_GetGamepads(&n);
+    if (!ids) return;
+    for (int i = 0; i < n && !pad; i++) open_pad(ids[i]);
+    SDL_free(ids);
+}
+
 static void quit(void) {
     psii_save_sram(sram_path);
+    if (pad) SDL_CloseGamepad(pad);
     if (tex) SDL_DestroyTexture(tex);
     if (ren) SDL_DestroyRenderer(ren);
     if (win) SDL_DestroyWindow(win);
@@ -40,7 +55,7 @@ static void quit(void) {
     exit(0);
 }
 
-static uint8_t read_pad(void) {
+static uint8_t read_keyboard(void) {
     const bool *k = SDL_GetKeyboardState(NULL);
     uint8_t p = 0;
     if (k[SDL_SCANCODE_UP]) p |= PAD_UP;
@@ -54,6 +69,26 @@ static uint8_t read_pad(void) {
     return p;
 }
 
+static uint8_t read_gamepad(void) {
+    if (!pad) return 0;
+    PsiiPad in = {0};
+    in.west = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_WEST);
+    in.south = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_SOUTH);
+    in.east = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_EAST);
+    in.start = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_START);
+    in.up = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP);
+    in.down = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
+    in.left = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
+    in.right = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
+    in.axis_x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX);
+    in.axis_y = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
+    return psii_map_pad(&in);
+}
+
+static uint8_t read_pad(void) {
+    return (uint8_t)(read_keyboard() | read_gamepad());
+}
+
 void platform_frame(const uint32_t *px, int w, int h) {
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
@@ -61,6 +96,12 @@ void platform_frame(const uint32_t *px, int w, int h) {
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_ESCAPE) quit();
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F11)
             SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
+        if (e.type == SDL_EVENT_GAMEPAD_ADDED) open_pad(e.gdevice.which);
+        if (e.type == SDL_EVENT_GAMEPAD_REMOVED && pad && SDL_GetGamepadID(pad) == e.gdevice.which) {
+            SDL_CloseGamepad(pad);
+            pad = NULL;
+            scan_pads();
+        }
     }
     SDL_UpdateTexture(tex, NULL, px, VDP_MAX_W * 4);
     SDL_FRect src = {0, 0, (float)w, (float)h};
@@ -101,7 +142,10 @@ int main(int argc, char **argv) {
     if (!psii_resolve_save_path(save_arg, rom, sram_path, sizeof sram_path)) return 1;
     fprintf(stderr, "save: %s\n", sram_path);
     if (!psii_load(rom, sram_path)) return 1;
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
+        fprintf(stderr, "SDL: %s\n", SDL_GetError());
+        return 1;
+    }
     win = SDL_CreateWindow("Phantasy Star II", 960, 672, SDL_WINDOW_RESIZABLE);
     ren = win ? SDL_CreateRenderer(win, NULL) : NULL;
     if (!ren) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
@@ -113,6 +157,7 @@ int main(int argc, char **argv) {
     if (audio) SDL_ResumeAudioStreamDevice(audio);
     else fprintf(stderr, "no audio: %s\n", SDL_GetError());
     freq = SDL_GetPerformanceFrequency();
+    scan_pads();
     psii_run();
     return 0;
 }

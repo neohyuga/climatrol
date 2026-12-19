@@ -56,6 +56,11 @@ add_executable(psii_headless_trace psii/platform_headless.c)
 target_link_libraries(psii_headless_trace PRIVATE psii_hw psii_code_trace psii_hw)
 target_compile_options(psii_headless_trace PRIVATE ${WARN})
 
+# Gamepad map, no SDL and no pad.
+add_executable(psii_padmap_test psii/padmap_test.c psii/padmap.c)
+target_include_directories(psii_padmap_test PRIVATE psii)
+target_compile_options(psii_padmap_test PRIVATE ${WARN})
+
 # Save-path and in-game save check (no window). psii_save_test rom.bin save.sram
 add_executable(psii_save_test psii/save_test.c)
 target_link_libraries(psii_save_test PRIVATE psii_hw psii_code psii_hw)
@@ -64,7 +69,7 @@ target_compile_options(psii_save_test PRIVATE ${WARN})
 # The game: SDL3 window, input, pacing, saves
 find_package(SDL3 CONFIG)
 if(SDL3_FOUND)
-  add_executable(psii psii/platform_sdl.c)
+  add_executable(psii psii/platform_sdl.c psii/padmap.c)
   target_link_libraries(psii PRIVATE psii_hw psii_code psii_hw SDL3::SDL3)
   target_compile_options(psii PRIVATE ${WARN})
 else()
