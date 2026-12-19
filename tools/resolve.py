@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve every indirect jump/call in Phantasy Star IV by tracing register values.
+"""Resolve every indirect jump/call in Phantasy Star II by tracing register values.
 
 Works on decoded instructions (tools/m68k.py) and the control-flow model
 (tools/program.py). For each `jmp`/`jsr` through a register or a table it
@@ -15,10 +15,12 @@ resolution alternate until nothing changes, since newly reached code can hold
 more indirect jumps.
 
 Outputs analysis/indirect_targets.json and analysis/indirect_targets.md
-(analysis/jp/ for PSIV_VERSION=jp: tools/version.py).
+(directory from game.toml: tools/version.py).
 """
 import json
+import re
 import struct
+import tomllib
 import sys
 from bisect import bisect_right
 from collections import Counter, defaultdict, deque
@@ -79,6 +81,14 @@ class Resolver:
     def __init__(self, P: Program):
         self.P = P
         self.label_addrs = sorted(set(P.labels.values()))
+        self.manual = {}                    # site -> entry of manual_targets.toml
+        self.manual_limit = {}              # site -> table entry cap
+        mf = version.ANALYSIS / "manual_targets.toml"
+        if mf.is_file():
+            for m in tomllib.loads(mf.read_text(encoding="utf-8")).get("site", []):
+                self.manual[m["addr"]] = m
+                if "limit" in m:
+                    self.manual_limit[m["addr"]] = m["limit"]
 
     # ---------------------------------------------------------------- setup
     def build(self, extra):
@@ -344,11 +354,19 @@ class Resolver:
         k = bisect_right(self.label_addrs, t)
         return self.label_addrs[k] if k < len(self.label_addrs) else len(self.P.rom)
 
-    def branch_table(self, t):
-        """Entry addresses of a table of bra/jmp/rts instructions starting at t."""
-        P, end, out, a = self.P, self.next_label(t), [], t
+    def branch_table(self, t, limit=None):
+        """Entry addresses of a table of bra/jmp/rts instructions starting at t.
+
+        PSII labels every entry (PtrScreen_Sega:, PtrObj_...:), so the next label
+        says nothing about where the table ends. The table is the unbroken run of
+        bra/jmp/rts instructions, all short or all long (an `rts` fits either), with
+        `nop` padding after an entry allowed (the 8-byte `jmp (abs).l` + `nop` slots).
+        `limit` (from analysis/manual_targets.toml) caps the entry count where the run
+        goes on into the next table.
+        """
+        P, out, a = self.P, [], t
         first = None
-        while a < end:
+        while a in P.listed_code and (limit is None or len(out) < limit):
             i = P.insn(a)
             short = i.mnem in ("rts",) or i.size == "s"
             if i.mnem not in ("bra", "jmp", "rts"):
@@ -359,6 +377,8 @@ class Resolver:
                 break
             out.append(a)
             a += i.length
+            while a in P.listed_code and P.insn(a).mnem == "nop":
+                a += 2
         return out
 
     def raw_offsets(self, t):
@@ -388,12 +408,69 @@ class Resolver:
             a += step
         return out
 
+    def mask_bound(self, a, xreg):
+        """Largest index the code allows: the `andi.w #M, dN` just before the jump (None if absent)."""
+        P, k, steps = self.P, a, 0
+        for p in sorted((x for x in self.reached if a - 40 <= x < a), reverse=True):
+            i = P.insn(p)
+            if i.mnem == "andi" and i.ops[-1].kind == "dn" and f"d{i.ops[-1].reg}" == xreg \
+                    and i.ops[0].kind == "imm":
+                return i.ops[0].val
+            if xreg in writes(i):
+                return None
+        return None
+
+    def pc_table(self, a, i, t, xreg, site):
+        """Targets of `jmp/jsr T(pc,dN)` into a table of bra/jmp/rts entries.
+
+        T is often "Table-4" with a 1-based index, so T itself can be the jump (or the
+        middle of an instruction before the table): the table proper starts at the first
+        entry at or after T that is clear of the site's own bytes. The index mask
+        (`andi.w #M, dN`) caps the entries at T+M; the run of branch instructions caps
+        them otherwise."""
+        P = self.P
+        def entry(x):
+            return (not a <= x < a + i.length and x in P.listed_code
+                    and P.insn(x).mnem in ("bra", "jmp", "rts"))
+        start = t
+        back = re.search(r"-\s*(\d+)\s*\(\s*pc\b", P.listed[a].ops, re.I)   # "Table-4(pc,d1.w)": index starts at 1
+        if back:
+            start = t + int(back.group(1))
+        if not entry(start):
+            return []
+        if start != t:
+            site["notes"].append(f"entry 0 (${t:X}) is not a table entry; table starts at ${start:X}")
+        run = self.branch_table(start, self.manual_limit.get(a))
+        bound = self.mask_bound(a, xreg)
+        if bound is not None:
+            kept = [x for x in run if x <= t + bound]
+            site["notes"].append(f"index mask ${bound:X}: {len(kept)} of {len(run)} run entries in range")
+            run = kept
+        else:
+            site["notes"].append("no index mask; bounded by the run of branch instructions")
+        return run
+
+    def manual_site(self, site, m):
+        """An entry of analysis/manual_targets.toml: a table base and entry count, or explicit targets."""
+        site["manual"] = m.get("class", "manual")
+        site["notes"].append(f"manual: {m.get('evidence', m.get('reason', ''))}")
+        if "table" in m:
+            site["kind"] = "manual_table"
+            site["targets"] = self.branch_table(m["table"], m.get("entries"))
+        else:
+            site["kind"] = "manual"
+            site["targets"] = list(m.get("targets", []))
+        site["confidence"] = "high" if site["targets"] else "none"
+        return site
+
     # ---------------------------------------------------------------- sites
     def resolve_site(self, a):
         P = self.P
         i = P.insn(a)
         o = i.ops[0]
         site = dict(addr=a, insn=i.text(), kind=None, targets=[], confidence="none", notes=[])
+        if a in self.manual:
+            return self.manual_site(site, self.manual[a])
         if o.kind == "pcidx":
             t = o.val
             idx = self.value(o.xreg, a)
@@ -407,7 +484,7 @@ class Resolver:
                     site["targets"] = sorted(t + c for c in consts)
                 else:
                     site["kind"] = "pc_branch_table"
-                    site["targets"] = self.branch_table(t)
+                    site["targets"] = self.pc_table(a, i, t, o.xreg, site)
             site["confidence"] = "high" if site["targets"] else "none"
             return site
 
@@ -475,6 +552,46 @@ class Resolver:
             if i.mnem in ("jmp", "jsr") and i.ops[0].kind not in DIRECT_EA:
                 out.append(a)
         return out
+
+
+def near(P, a):
+    """Name of the nearest label at or before a, with the offset when it is not exact."""
+    addrs = sorted(P.label_name)
+    k = bisect_right(addrs, a) - 1
+    if k < 0:
+        return f"${a:X}"
+    b = addrs[k]
+    return P.label_name[b] if b == a else f"{P.label_name[b]}+${a - b:X}"
+
+
+def site_class(s):
+    """static: one constant target. table: a jump table bounded by its index mask or run.
+    manual: an entry of manual_targets.toml. dynamic: only the runtime knows (none in PSII)."""
+    if s.get("manual"):
+        return s["manual"]
+    if not s["targets"]:
+        return "unknown"
+    return "static" if s["kind"] in ("constant", "table_const_index", "pc_table_const_index") else "table"
+
+
+def coverage(P, R, live, lc):
+    """Share of the listing's 68000 code bytes the function map reaches, and why the rest is not."""
+    size = lambda a: P.insn(a).length
+    code_bytes = sum(size(a) for a in lc)
+    live_bytes = sum(size(a) for a in live & lc)
+    in_funcs = set()
+    for f in R.funcs.values():
+        in_funcs |= f.body
+    func_bytes = sum(size(a) for a in in_funcs & lc)
+    unreached = []
+    for name, a in sorted(P.labels.items(), key=lambda kv: kv[1]):
+        if a in lc and a not in live:
+            unreached.append((P.label_name.get(a, name), a))
+    unreached = [(n, a) for n, a in unreached if P.label_name.get(a) == n or n.lower() == P.label_name.get(a, "").lower()]
+    return dict(code_bytes=code_bytes, code_insns=len(lc), reached_bytes=live_bytes,
+                reached_insns=len(live & lc), function_map_bytes=func_bytes,
+                function_map_insns=len(in_funcs & lc),
+                unreached_labels=[dict(addr=f"${a:X}", label=n) for n, a in unreached])
 
 
 def follow(P, a):
@@ -570,10 +687,13 @@ def main():
         rounds=rounds, reached=len(live), listed_code=len(lc),
         reached_listed=live_listed, unreferenced_runs=len(dead), functions=len(R.funcs),
         sites=[dict(addr=f"${s['addr']:X}", func=P.name(func_of.get(s["addr"], s["addr"])),
-                    insn=s["insn"], kind=s["kind"], confidence=s["confidence"], notes=s["notes"],
+                    label=near(P, s["addr"]),
+                    insn=s["insn"], kind=s["kind"], klass=site_class(s), confidence=s["confidence"],
+                    notes=s["notes"],
                     targets=[dict(addr=f"${t:X}", label=P.name(t), final=(
                         "rts" if follow(P, t) == "rts" else f"${follow(P, t):X}")) for t in s["targets"]])
                for s in sites.values()],
+        coverage=coverage(P, R, live, lc),
         ram_vectors={f"${v & 0xFFFFFFFF:X}": [dict(addr=f"${t:X}", label=P.name(t)) for t in ts]
                      for v, ts in R.ram_vector_targets.items()},
         trap2_sites=[dict(addr=f"${t['addr']:X}", confidence=t["confidence"],
@@ -586,7 +706,7 @@ def main():
     conf = Counter(s["confidence"] for s in sites.values())
     kinds = Counter(s["kind"] for s in sites.values())
     vias = Counter(v for f in funcs for v in f["via"])
-    md = ["# PSIV indirect jumps (resolve.py)\n",
+    md = ["# PSII indirect jumps (resolve.py)\n",
           f"{len(sites)} indirect sites, {len(traps)} `trap #2` callers; "
           f"{live_listed}/{len(lc)} listed instructions reachable from the vectors; "
           f"{len(dead)} unreferenced code runs ({len(lc) - live_listed} instructions) compiled anyway; "
@@ -605,8 +725,28 @@ def main():
         if s["confidence"] != "high":
             md.append(f"| {s['addr']} | {s['func']} | `{s['insn']}` | {s['kind']} | {s['confidence']} | "
                       f"{len(s['targets'])} | {'; '.join(s['notes'])} |")
+    classes = Counter(x["klass"] for x in report["sites"])
+    cov = report["coverage"]
+    md += ["", "## Classification", "", "| class | sites |", "|---|---|"]
+    md += [f"| {k} | {v} |" for k, v in classes.most_common()]
+    md += ["", "## Coverage", "",
+           f"68000 code in the listing: {cov['code_insns']} instructions, {cov['code_bytes']} bytes.",
+           f"Reached from the vectors: {cov['reached_insns']} instructions, {cov['reached_bytes']} bytes "
+           f"({100 * cov['reached_bytes'] / cov['code_bytes']:.2f}%).",
+           f"In the function map (reached plus unreferenced runs compiled anyway): "
+           f"{cov['function_map_insns']} instructions, {cov['function_map_bytes']} bytes "
+           f"({100 * cov['function_map_bytes'] / cov['code_bytes']:.2f}%).", "",
+           "Code labels not reached: " + (", ".join(f"{u['label']} ({u['addr']})" for u in cov["unreached_labels"])
+                                          or "none"), "",
+           "## Every indirect site", "",
+           "| addr | in | insn | pattern | class | targets | notes |", "|---|---|---|---|---|---|---|"]
+    for x in report["sites"]:
+        t = x["targets"]
+        span = f"{len(t)}: {t[0]['label']} .. {t[-1]['label']}" if len(t) > 1 else (t[0]["label"] if t else "none")
+        md.append(f"| {x['addr']} | {x['label']} | `{x['insn']}` | {x['kind']} | {x['klass']} | {span} | "
+                  f"{'; '.join(x['notes'])} |")
     (OUT / "indirect_targets.md").write_text("\n".join(md) + "\n")
-    print("\n".join(md[:22]))
+    print("\n".join(md[:26]))
     return 0
 
 

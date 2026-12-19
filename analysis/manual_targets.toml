@@ -1,0 +1,39 @@
+# Indirect jump sites the tracer cannot bound by itself. Every entry names the
+# listing address and label it came from and says why the targets are right.
+# Read by tools/resolve.py; addresses are ROM addresses of the jmp/jsr.
+#
+#   table   = base address of a run of bra/jmp entries
+#   entries = how many entries to take from it (omit: the whole run)
+#   targets = explicit list instead of a table
+#   class   = "manual" (default) or "dynamic"
+
+# RunObject ($318): lea (ObjectTable-4).l,a1 / lsl.w #2,d0 / jsr (a1,d0.w).
+# Object id 0 means "no object" and returns at $31A, so ids start at 1: the table
+# proper is ObjectTable ($682). Its 69 bra.w entries (ids $01-$45, the comments in
+# the source run to "$45") end at loc_796.
+[[site]]
+addr = 0x326
+table = 0x682
+entries = 69
+evidence = "RunObject: ObjectTable-4 base, id 0 returns early, ids $01-$45 run to loc_796"
+
+# loc_25FA ($25FA): jmp (a2,d0.w) after andi.w #$1FC,d0. a2 is ItemUsedIndex-$38
+# or ItemUsedIndex-$5C (lea at $2588 and $2594, both branch to loc_25FA); both are
+# offsets into the 14 bra.w entries of ItemUsedIndex ($2604-$2638), which end at
+# the moveq at $263C. Higher item ids are tested one by one before ($259E-$25D8)
+# and items outside the table are guarded by the usable bit tested at $2582.
+[[site]]
+addr = 0x2600
+table = 0x2604
+entries = 14
+evidence = "ItemUsedIndex table, lea at $2588/$2594, run of 14 bra.w ends at $263C"
+
+# NemDec_Run ($6136): jmp (a3). a3 is one of the four write routines:
+# lea NemDec_WriteAndStay at $60B0 (to VRAM) or NemDec_WriteAndAdvance at $60C2
+# (to RAM, "doesn't seem to be used"), plus NemDec_WriteAndStay_XOR-NemDec_WriteAndStay
+# added at $60D2 when the stream's XOR flag is set. The tracer found two of the
+# four; the Advance pair is entered only from the unused RAM entry at $60BE.
+[[site]]
+addr = 0x6136
+targets = [0x616E, 0x6178, 0x6184, 0x618E]
+evidence = "NemDec_WriteAndStay $616E, _XOR $6178, WriteAndAdvance $6184, _XOR $618E (labels in ps2.lst)"
