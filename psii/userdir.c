@@ -18,6 +18,7 @@ static int mkdir_one(const char *path) {
     return 0;
 }
 
+#ifndef __ANDROID__
 static int join_dir(char *out, size_t n, const char *env_name, const char *home_tail) {
     const char *env = getenv(env_name);
     int wrote;
@@ -29,7 +30,27 @@ static int join_dir(char *out, size_t n, const char *env_name, const char *home_
     }
     return wrote > 0 && (size_t)wrote < n;
 }
+#endif
 
+#ifdef __ANDROID__
+static char storage_root[4096];
+
+void psii_set_storage_root(const char *path) {
+    storage_root[0] = 0;
+    if (!path || !path[0]) return;
+    int wrote = snprintf(storage_root, sizeof storage_root, "%s", path);
+    if (wrote < 0 || (size_t)wrote >= sizeof storage_root) storage_root[0] = 0;
+}
+
+static int android_dir(char *out, size_t n) {
+    if (!storage_root[0]) return 0;
+    int wrote = snprintf(out, n, "%s", storage_root);
+    return wrote > 0 && (size_t)wrote < n;
+}
+
+int psii_data_dir(char *out, size_t n) { return android_dir(out, n); }
+int psii_config_dir(char *out, size_t n) { return android_dir(out, n); }
+#else
 int psii_data_dir(char *out, size_t n) {
     return join_dir(out, n, "XDG_DATA_HOME", ".local/share/psii-recomp");
 }
@@ -37,6 +58,7 @@ int psii_data_dir(char *out, size_t n) {
 int psii_config_dir(char *out, size_t n) {
     return join_dir(out, n, "XDG_CONFIG_HOME", ".config/psii-recomp");
 }
+#endif
 
 int psii_mkdir_p(const char *path) {
     char buf[4096];
@@ -119,7 +141,11 @@ int psii_resolve_save_path(const char *explicit_path, const char *rom_path, char
     char legacy[4096];
     if (!rom_path) return 0;
     if (!psii_data_dir(dir, sizeof dir)) {
+#ifdef __ANDROID__
+        fprintf(stderr, "no app storage directory; saving next to the ROM\n");
+#else
         fprintf(stderr, "HOME is not set; saving next to the ROM\n");
+#endif
         int wrote = snprintf(out, n, "%s.sram", rom_path);
         return wrote > 0 && (size_t)wrote < n;
     }

@@ -78,6 +78,13 @@ rebuild (`tools/prepare_rom.py` writes `rom/psii.bin`; `tools/build_disasm.py`
 rebuilds it and checks the SHA-1), 786,432 bytes, SHA-1
 `0711080e968490a6b8c5fafbb9db3e62ba597231`.
 
+On Android those three files (`psii.bin`, `psii.sram`, `config.ini`) live in
+the app's private files directory instead of `$HOME`. The first launch asks
+for the image with the system file picker and copies it there. A wrong file
+is refused and the picker is offered again. Back saves and moves the app to
+the background. The picture stays 320×224, letterboxed, or integer-scaled
+when `integer_scale` is 1, and is kept inside the display's safe area.
+
 ## AppImage
 
 `packaging/build-appimage.sh` writes `dist/*.AppImage`. Run it inside grok-box:

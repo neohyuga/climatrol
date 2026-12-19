@@ -9,6 +9,12 @@ int psii_data_dir(char *out, size_t n);
 /* $XDG_CONFIG_HOME/psii-recomp, or ~/.config/psii-recomp. 0 if neither is set. */
 int psii_config_dir(char *out, size_t n);
 
+#ifdef __ANDROID__
+/* The activity's files directory. Data and config both use it.
+ * Call this before psii_data_dir. A null or empty path clears it. */
+void psii_set_storage_root(const char *path);
+#endif
+
 /* mkdir -p. 0 on success, including when the directory already exists. */
 int psii_mkdir_p(const char *path);
 
