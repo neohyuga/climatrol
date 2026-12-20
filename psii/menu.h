@@ -1,7 +1,9 @@
 #ifndef PSII_MENU_H
 #define PSII_MENU_H
 
+#include "mods.h"
 #include "settings.h"
+#include "slots.h"
 
 /* Launcher pages and rows. No SDL: the window code draws whatever this builds. */
 
@@ -12,7 +14,9 @@ enum {
     PSII_PAGE_DISPLAY,
     PSII_PAGE_CHEATS,
     PSII_PAGE_ABOUT,
-    PSII_PAGE_COPY
+    PSII_PAGE_COPY,
+    PSII_PAGE_MODS,
+    PSII_PAGE_SAVES
 };
 
 enum {
@@ -33,7 +37,19 @@ enum {
     PSII_ROW_EXP,
     PSII_ROW_MST,
     PSII_ROW_YES,
-    PSII_ROW_NO
+    PSII_ROW_NO,
+    PSII_ROW_MODS,
+    PSII_ROW_SAVES,
+    PSII_ROW_MUSIC_ON,
+    PSII_ROW_MUSIC_PACK,
+    PSII_ROW_MUSIC_ADD,
+    PSII_ROW_XLAT_ON,
+    PSII_ROW_XLAT_PACK,
+    PSII_ROW_XLAT_ADD,
+    PSII_ROW_SLOT1,
+    PSII_ROW_SLOT2,
+    PSII_ROW_SLOT3,
+    PSII_ROW_SLOT4
 };
 
 enum {
@@ -46,8 +62,12 @@ enum {
     PSII_ACT_PICK_DIR,
     PSII_ACT_EXPORT,
     PSII_ACT_COPY_YES,
-    PSII_ACT_COPY_NO
+    PSII_ACT_COPY_NO,
+    PSII_ACT_PICK_MUSIC,
+    PSII_ACT_PICK_XLAT
 };
+
+#define PSII_MENU_PACKS 8
 
 #define PSII_MENU_ROWS 12
 
@@ -57,6 +77,7 @@ typedef struct {
     char value[160];
     int enabled;          /* 0: confirm does nothing, but the row can stay focused */
     int info;             /* 1: not focusable, confirm does nothing */
+    int green;            /* 1: draw the row in green (the newest dated save) */
 } PsiiMenuRow;
 
 typedef struct {
@@ -83,6 +104,11 @@ typedef struct {
     char config_path[160];
     char copy_note[384];
     char status[192];
+    char music_name[PSII_MENU_PACKS][PSII_MOD_NAME];
+    int nmusic;
+    char xlat_name[PSII_MENU_PACKS][PSII_MOD_NAME];
+    int nxlat;
+    PsiiSlotView slot[4];
 } PsiiMenuFacts;
 
 /* focus_id is a PSII_ROW_* to land on, or -1 for the first selectable row. */

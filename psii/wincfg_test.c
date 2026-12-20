@@ -175,6 +175,25 @@ int main(void) {
     expect_str("kept rom", cfg.rom_path, "/games/psii.bin");
     expect("kept exp", cfg.exp_mult, 4);
 
+    cfg.music_on = 1;
+    cfg.xlat_on = 1;
+    snprintf(cfg.music_pack, sizeof cfg.music_pack, "town");
+    snprintf(cfg.xlat_patch, sizeof cfg.xlat_patch, "story.ips");
+    if (!psii_launcher_cfg_save(&cfg)) { fprintf(stderr, "FAIL mod cfg save\n"); return 1; }
+    psii_launcher_cfg_load(&back);
+    expect("music on", back.music_on, 1);
+    expect("xlat on", back.xlat_on, 1);
+    expect_str("music pack", back.music_pack, "town");
+    expect_str("xlat patch", back.xlat_patch, "story.ips");
+    back.win.width = 1100;
+    if (!psii_window_save(&back.win)) { fprintf(stderr, "FAIL window keeps mods\n"); return 1; }
+    psii_launcher_cfg_load(&cfg);
+    expect("mods kept w", cfg.win.width, 1100);
+    expect("mods kept music", cfg.music_on, 1);
+    expect_str("mods kept pack", cfg.music_pack, "town");
+    expect_str("mods kept patch", cfg.xlat_patch, "story.ips");
+    expect("mods kept exp", cfg.exp_mult, 4);
+
     char data_tmpl[] = "/tmp/psii-data-XXXXXX";
     char rom_tmpl[] = "/tmp/psii-rom-XXXXXX";
     char custom_tmpl[] = "/tmp/psii-custom-XXXXXX";

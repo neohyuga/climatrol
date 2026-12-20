@@ -7,9 +7,11 @@
  */
 #include <stddef.h>
 
+#include "bus.h"
 #include "cheats.h"
 #include "frame.h"
 #include "m68k.h"
+#include "slots.h"
 #include "sound.h"
 #include "vdp.h"
 #include "wide.h"
@@ -66,6 +68,7 @@ void frame_run(void) {
     int n = sound_end_frame(&audio);
     platform_audio(audio, n);
     psii_cheat_apply();
+    psii_slots_after_frame(bus_sram_dirty, bus_sram);
 }
 
 void psii_wait_vblank(void) {

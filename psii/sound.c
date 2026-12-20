@@ -15,6 +15,7 @@
  * bus release and for whatever is left of the frame when the audio is made.
  * DAC writes land on the sample they fall between.
  */
+#include "music.h"
 #include "sound.h"
 #include "z80.h"
 
@@ -35,6 +36,7 @@ static double frame_pos;            /* Z80 cycles already run this frame */
 static double sample_phase;
 static int32_t raw_l[MAX_SAMPLES], raw_r[MAX_SAMPLES], raw_p[MAX_SAMPLES];
 static int nsamples;
+static uint8_t ym_reg;
 
 uint64_t sound_ticks;
 
@@ -47,7 +49,18 @@ static uint8_t z80_mem_read(uint16_t a) {
 
 static void z80_mem_write(uint16_t a, uint8_t v) {
     if (a < 0x4000) { z80_ram[a & 0x1FFF] = v; return; }
-    if (a < 0x6000) { ym_write(a & 3, v); return; }         /* $4000/$4001: register $2A/$2B */
+    if (a < 0x6000) {
+        unsigned port = a & 3;
+        if ((port & 1) == 0) {
+            ym_reg = v;
+            ym_write(port, v);
+            return;
+        }
+        /* A music file owns the drums: drop DAC data ($2A) and the DAC enable ($2B). */
+        if (psii_music_hold_dac() && (ym_reg == 0x2A || ym_reg == 0x2B)) return;
+        ym_write(port, v);
+        return;
+    }
     if ((a & 0xFFF1) == 0x7F11) psg_write(v);
 }
 
@@ -137,11 +150,15 @@ void sound_reset_write(uint16_t v) {
 }
 
 void sound_psg_write(uint8_t v) { psg_write(v); }
-void psii_sound_tick(void) { sound_ticks++; }
+void psii_sound_tick(void) {
+    sound_ticks++;
+    psii_music_on_tick();
+}
 
 int sound_end_frame(const int16_t **out) {
     static int16_t buf[2 * MAX_SAMPLES];
     static double xl, yl, xr, yr;
+    psii_music_before_mix();
     if (frame_pos < FRAME_CYCLES) advance(FRAME_CYCLES - frame_pos);
     frame_pos -= FRAME_CYCLES;
     int n = nsamples;
@@ -154,6 +171,7 @@ int sound_end_frame(const int16_t **out) {
         buf[2 * i] = (int16_t)(a > 32767 ? 32767 : a < -32768 ? -32768 : a);
         buf[2 * i + 1] = (int16_t)(b > 32767 ? 32767 : b < -32768 ? -32768 : b);
     }
+    psii_music_mix(buf, n);
     nsamples = 0;
     *out = buf;
     return n;

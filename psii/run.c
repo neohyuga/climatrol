@@ -3,6 +3,10 @@
 #include "cheats.h"
 #include "frame.h"
 #include "m68k.h"
+#include "mods.h"
+#include "music.h"
+#include "patch.h"
+#include "slots.h"
 #include "userdir.h"
 
 #include <stdio.h>
@@ -12,6 +16,21 @@
 #define ROM_SIZE 786432u
 
 static uint8_t *rom;
+static char patch_path[4096];
+static char load_error[192];
+
+static void load_fail(const char *s) {
+    snprintf(load_error, sizeof load_error, "%s", s ? s : "");
+    if (s && s[0]) fprintf(stderr, "%s\n", s);
+}
+
+void psii_load_set_patch(const char *path) {
+    patch_path[0] = 0;
+    if (!path || !path[0]) return;
+    snprintf(patch_path, sizeof patch_path, "%s", path);
+}
+
+const char *psii_load_error(void) { return load_error; }
 
 static uint8_t *read_file(const char *path, size_t *n) {
     FILE *f = fopen(path, "rb");
@@ -59,21 +78,42 @@ int psii_rom_check(const char *path, char *why, size_t why_n) {
 }
 
 int psii_load(const char *rom_path, const char *sram_path) {
+    load_error[0] = 0;
     size_t n;
     uint8_t *fresh = read_file(rom_path, &n);
-    if (!fresh) { fprintf(stderr, "cannot read %s\n", rom_path); return 0; }
+    if (!fresh) {
+        load_fail("cannot read the ROM");
+        return 0;
+    }
     if (n != ROM_SIZE) {
-        fprintf(stderr, "%s: %zu bytes; Phantasy Star II (Rev A) is %u\n", rom_path, n, ROM_SIZE);
+        char msg[192];
+        snprintf(msg, sizeof msg, "%s: %zu bytes; Phantasy Star II (Rev A) is %u", rom_path, n, ROM_SIZE);
+        load_fail(msg);
         free(fresh);
         return 0;
     }
     if (!rom_ok(fresh, n)) {
-        fprintf(stderr, "%s: not the USA / Europe Rev A cartridge (header checksum)\n", rom_path);
+        load_fail("not the USA / Europe Rev A cartridge (header checksum)");
         free(fresh);
         return 0;
     }
+    uint8_t *image = fresh;
+    uint32_t image_n = (uint32_t)n;
+    if (patch_path[0]) {
+        uint8_t *patched = NULL;
+        char err[192];
+        err[0] = 0;
+        if (!psii_patch_file(rom_path, patch_path, &patched, err, sizeof err)) {
+            load_fail(err[0] ? err : "The patch could not be applied.");
+            free(fresh);
+            return 0;
+        }
+        free(fresh);
+        image = patched;
+        image_n = PSII_ROM_BYTES;
+    }
     free(rom);
-    rom = fresh;
+    rom = image;
     memset(&m68k, 0, sizeof m68k);
     m68k_last_ret = 0;
     frame_count = 0;
@@ -81,7 +121,8 @@ int psii_load(const char *rom_path, const char *sram_path) {
     bus_sram_dirty = 0;
     bus_pad[0] = bus_pad[1] = 0;
     psii_cheat_reset();
-    bus_init(rom, (uint32_t)n);
+    psii_music_reset();
+    bus_init(rom, image_n);
     if (sram_path) {
         size_t m;
         uint8_t *s = read_file(sram_path, &m);
@@ -89,6 +130,60 @@ int psii_load(const char *rom_path, const char *sram_path) {
             if (!bus_sram_import(s, m)) fprintf(stderr, "%s: not an 8 KB or 16 KB save, ignored\n", sram_path);
             free(s);
         }
+    }
+    psii_slots_bind(sram_path, bus_sram);
+    return 1;
+}
+
+int psii_choose_save(const char *explicit, const char *rom, const char *save_dir,
+                     int xlat_on, const char *xlat_id, char *out, size_t n) {
+    if (!psii_resolve_save_path_in(explicit, rom, save_dir, out, n)) return 0;
+    if (explicit && explicit[0]) return 1;
+    if (!xlat_on || !xlat_id || !xlat_id[0]) return 1;
+    char patch[4096];
+    if (!psii_mods_xlat_path(xlat_id, patch, sizeof patch)) return 1;
+    char edition[4096];
+    if (!psii_edition_save_path(out, patch, edition, sizeof edition)) return 0;
+    if (strlen(edition) + 1 > n) return 0;
+    memcpy(out, edition, strlen(edition) + 1);
+    return 1;
+}
+
+int psii_boot_prepare(const char *rom, const char *save_explicit, const char *save_dir,
+                      int music_on, const char *music_id, int xlat_on, const char *xlat_id,
+                      char *save_out, size_t save_n, char *err, size_t err_n) {
+    if (err && err_n) err[0] = 0;
+    if (music_on && music_id && music_id[0]) {
+        char dir[4096];
+        if (psii_mods_music_path(music_id, dir, sizeof dir)) psii_music_set_folder(dir);
+        else psii_music_set_folder(NULL);
+    } else {
+        psii_music_set_folder(NULL);
+    }
+    if (xlat_on && xlat_id && xlat_id[0]) {
+        char patch[4096];
+        char why[192];
+        why[0] = 0;
+        if (!psii_mods_xlat_path(xlat_id, patch, sizeof patch)) {
+            psii_load_set_patch(NULL);
+            if (err && err_n) snprintf(err, err_n, "That translation is not installed.");
+            return 0;
+        }
+        uint8_t *img = NULL;
+        if (!rom || !psii_patch_file(rom, patch, &img, why, sizeof why)) {
+            psii_load_set_patch(NULL);
+            if (err && err_n) snprintf(err, err_n, "%s", why[0] ? why : "The patch could not be applied.");
+            return 0;
+        }
+        free(img);
+        psii_load_set_patch(patch);
+    } else {
+        psii_load_set_patch(NULL);
+    }
+    if (!save_out || !save_n ||
+        !psii_choose_save(save_explicit, rom, save_dir, xlat_on, xlat_id, save_out, save_n)) {
+        if (err && err_n) snprintf(err, err_n, "Could not choose a save file.");
+        return 0;
     }
     return 1;
 }

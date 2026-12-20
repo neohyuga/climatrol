@@ -46,6 +46,10 @@ int main(void) {
     }
 
     psii_menu_move(&m, +1);
+    expect("mods row", row_id(&m), PSII_ROW_MODS);
+    psii_menu_move(&m, +1);
+    expect("saves row", row_id(&m), PSII_ROW_SAVES);
+    psii_menu_move(&m, +1);
     expect("settings row", row_id(&m), PSII_ROW_SETTINGS);
     expect("open settings", psii_menu_activate(&m, &cfg, &f), PSII_ACT_NONE);
     expect("settings page", m.page, PSII_PAGE_SETTINGS);
@@ -117,6 +121,63 @@ int main(void) {
     expect("about confirm", psii_menu_activate(&m, &cfg, &f), PSII_ACT_NONE);
     expect("about back", psii_menu_back(&m, &cfg, &f), PSII_ACT_NONE);
     expect("back on about row", row_id(&m), PSII_ROW_TO_ABOUT);
+
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_MAIN, PSII_ROW_MODS);
+    expect("open mods", psii_menu_activate(&m, &cfg, &f), PSII_ACT_NONE);
+    expect("mods page", m.page, PSII_PAGE_MODS);
+    expect("music switch", row_id(&m), PSII_ROW_MUSIC_ON);
+    expect("music was off", cfg.music_on, 0);
+    expect("toggle music", psii_menu_activate(&m, &cfg, &f), PSII_ACT_APPLY);
+    expect("music on", cfg.music_on, 1);
+    snprintf(f.music_name[0], PSII_MOD_NAME, "town");
+    snprintf(f.music_name[1], PSII_MOD_NAME, "battle");
+    f.nmusic = 2;
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_MODS, PSII_ROW_MUSIC_PACK);
+    expect("pack row", row_id(&m), PSII_ROW_MUSIC_PACK);
+    expect("cycle pack", psii_menu_adjust(&m, &cfg, &f, +1), PSII_ACT_APPLY);
+    if (strcmp(cfg.music_pack, "town") && strcmp(cfg.music_pack, "battle")) {
+        fprintf(stderr, "FAIL pack name %s\n", cfg.music_pack);
+        fails++;
+    }
+    psii_menu_move(&m, +1);
+    expect("add music", psii_menu_activate(&m, &cfg, &f), PSII_ACT_PICK_MUSIC);
+    psii_menu_move(&m, +1);
+    expect("xlat switch", row_id(&m), PSII_ROW_XLAT_ON);
+    f.nxlat = 0;
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_MODS, PSII_ROW_XLAT_PACK);
+    expect("no patches", m.rows[m.focus].enabled, 0);
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_MODS, PSII_ROW_XLAT_ADD);
+    expect("pick translation", psii_menu_activate(&m, &cfg, &f), PSII_ACT_PICK_XLAT);
+    expect("back from mods", psii_menu_back(&m, &cfg, &f), PSII_ACT_NONE);
+    expect("focus mods", row_id(&m), PSII_ROW_MODS);
+
+    snprintf(f.slot[0].title, sizeof f.slot[0].title, "ROLF  Lv 1  Motavia");
+    snprintf(f.slot[0].when, sizeof f.slot[0].when, "2026-12-20 15:04");
+    f.slot[0].present = 1;
+    f.slot[0].dated = 1;
+    f.slot[0].newest = 1;
+    snprintf(f.slot[1].title, sizeof f.slot[1].title, "empty");
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_SAVES, -1);
+    expect("saves page", m.page, PSII_PAGE_SAVES);
+    expect("slot 1", row_id(&m), PSII_ROW_SLOT1);
+    expect("newest green", m.rows[m.focus].green, 1);
+    if (!strstr(m.rows[m.focus].value, "2026-12-20 15:04") || !strstr(m.rows[m.focus].value, "ROLF")) {
+        fprintf(stderr, "FAIL slot text %s\n", m.rows[m.focus].value);
+        fails++;
+    }
+    expect("slot confirm", psii_menu_activate(&m, &cfg, &f), PSII_ACT_NONE);
+    if (!strstr(m.note, "green")) {
+        fprintf(stderr, "FAIL saves note\n");
+        fails++;
+    }
+    psii_menu_move(&m, +1);
+    expect("slot 2 empty", row_id(&m), PSII_ROW_SLOT2);
+    if (strcmp(m.rows[m.focus].value, "empty")) {
+        fprintf(stderr, "FAIL empty slot %s\n", m.rows[m.focus].value);
+        fails++;
+    }
+    expect("back from saves", psii_menu_back(&m, &cfg, &f), PSII_ACT_NONE);
+    expect("focus saves", row_id(&m), PSII_ROW_SAVES);
 
     if (fails) return 1;
     fprintf(stderr, "menu ok\n");

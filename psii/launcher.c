@@ -240,11 +240,14 @@ static void refresh_facts(PsiiMenuFacts *f, PsiiLauncherCfg *cfg, PsiiLauncherHo
     }
     char save[4096];
     save[0] = 0;
-    if (!psii_resolve_save_path_in(NULL, rom[0] ? rom : NULL,
-                                  host->android ? NULL : cfg->save_dir, save, sizeof save))
+    if (!psii_choose_save(NULL, rom[0] ? rom : NULL, host->android ? NULL : cfg->save_dir,
+                          cfg->xlat_on, cfg->xlat_patch, save, sizeof save))
         save[0] = 0;
     show_tail(f->save_shown, sizeof f->save_shown, save);
     f->save_exists = psii_save_file_ok(save);
+    psii_slots_describe(save[0] ? save : NULL, f->slot);
+    f->nmusic = psii_mods_list(0, f->music_name, PSII_MENU_PACKS);
+    f->nxlat = psii_mods_list(1, f->xlat_name, PSII_MENU_PACKS);
     if (host->status[0]) copy_text(f->status, sizeof f->status, host->status);
 }
 
@@ -254,6 +257,7 @@ static void apply_locked_save(PsiiMenuFacts *f, const char *locked) {
     show_tail(f->save_shown, sizeof f->save_shown, locked);
     f->save_exists = psii_save_file_ok(locked);
     f->save_locked = 1;
+    psii_slots_describe(locked, f->slot);
 }
 
 static SDL_AtomicInt dialog_state;
@@ -270,6 +274,16 @@ static void SDLCALL on_dialog(void *userdata, const char * const *filelist, int 
 
 static const SDL_DialogFileFilter rom_filters[] = {
     {"Cartridge image", "bin;md"},
+    {"All files", "*"},
+};
+
+static const SDL_DialogFileFilter music_filters[] = {
+    {"Music pack", "zip;wav"},
+    {"All files", "*"},
+};
+
+static const SDL_DialogFileFilter xlat_filters[] = {
+    {"Translation", "ips;bps"},
     {"All files", "*"},
 };
 
@@ -290,8 +304,12 @@ static int begin_start(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, const PsiiM
     const char *explicit = NULL;
     if (host->save_locked && save_out && save_out[0]) explicit = save_out;
     char save[4096];
-    if (!psii_resolve_save_path_in(explicit, rom, cfg->save_dir, save, sizeof save)) {
-        copy_text(host->status, sizeof host->status, "Could not choose a save file.");
+    char err[192];
+    err[0] = 0;
+    if (!psii_boot_prepare(rom, explicit, host->android ? NULL : cfg->save_dir,
+                           cfg->music_on, cfg->music_pack, cfg->xlat_on, cfg->xlat_patch,
+                           save, sizeof save, err, sizeof err)) {
+        copy_text(host->status, sizeof host->status, err[0] ? err : "Could not start.");
         return 0;
     }
     if (save_out && snprintf(save_out, save_n, "%s", save) >= (int)save_n) return 0;
@@ -311,6 +329,7 @@ typedef struct {
     SDL_FRect rows[PSII_MENU_ROWS];
     SDL_FRect back;
     int back_on;
+    int back_hover;                   /* the mouse is over Back */
     SDL_Rect area;
     int row_h;
 } Draw;
@@ -379,9 +398,9 @@ static void paint(Draw *d) {
             SDL_SetRenderDrawColor(ren, 212, 175, 55, 255);
             SDL_RenderFillRect(ren, &bar);
         }
-        int cr = r->enabled ? 232 : 140;
-        int cg = r->enabled ? 226 : 136;
-        int cb = r->enabled ? 208 : 120;
+        int cr = r->green ? 88 : r->enabled ? 232 : 140;
+        int cg = r->green ? 196 : r->enabled ? 226 : 136;
+        int cb = r->green ? 120 : r->enabled ? 208 : 120;
         float tx = box.x + 18.f;
         float ty = box.y + (box.h - FONT_PX * d->scale) * 0.5f;
         if (ty < box.y) ty = box.y;
@@ -391,16 +410,24 @@ static void paint(Draw *d) {
             float vx = box.x + box.w - vw - 12.f;
             if (vx < tx + text_width(r->label, d->scale) + 16.f)
                 vx = tx + text_width(r->label, d->scale) + 16.f;
-            draw_text(ren, vx, ty, d->scale, r->value, 212, 175, 55);
+            int vr = r->green ? 88 : 212;
+            int vg = r->green ? 196 : 175;
+            int vb = r->green ? 120 : 55;
+            draw_text(ren, vx, ty, d->scale, r->value, vr, vg, vb);
         }
     }
     if (note_h) draw_note(d, (float)d->area.x, (float)(d->area.y + d->area.h - note_h - back_h), (float)d->area.w, d->scale * 0.85f);
     d->back_on = back_h > 0;
     if (d->back_on) {
         d->back = (SDL_FRect){(float)d->area.x, (float)(d->area.y + d->area.h - back_h + 4), 160.f, (float)back_h - 8.f};
-        SDL_SetRenderDrawColor(ren, 28, 40, 72, 255);
+        if (d->back_hover) SDL_SetRenderDrawColor(ren, 64, 88, 150, 255);
+        else SDL_SetRenderDrawColor(ren, 28, 40, 72, 255);
         SDL_RenderFillRect(ren, &d->back);
+#ifdef __ANDROID__
         draw_text(ren, d->back.x + 16.f, d->back.y + 4.f, d->scale, "Back", 232, 226, 208);
+#else
+        draw_text(ren, d->back.x + 16.f, d->back.y + 4.f, d->scale, "Back (Esc)", 232, 226, 208);
+#endif
     }
     SDL_RenderPresent(ren);
 }
@@ -568,6 +595,36 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
                     psii_menu_open(&menu, cfg, &facts, PSII_PAGE_GAME, PSII_ROW_ROM);
                 }
             }
+            if ((e.type == SDL_EVENT_MOUSE_MOTION || e.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
+                 e.type == SDL_EVENT_MOUSE_WHEEL) && !finger) {
+                /* the mouse: hover lights the row or Back, a left click is a tap, the wheel moves the focus
+                 * (a touch screen's own mouse copies are skipped: its fingers are handled below) */
+                SDL_MouseID who = e.type == SDL_EVENT_MOUSE_MOTION ? e.motion.which
+                                : e.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? e.button.which : e.wheel.which;
+                if (who != SDL_TOUCH_MOUSEID && SDL_ConvertEventToRenderCoordinates(host->ren, &e)) {
+                    if (e.type == SDL_EVENT_MOUSE_WHEEL) {
+                        if (e.wheel.y != 0.f) psii_menu_move(&menu, e.wheel.y > 0.f ? -1 : +1);   /* (the list follows the focus) */
+                    } else {
+                        float x = e.type == SDL_EVENT_MOUSE_MOTION ? e.motion.x : e.button.x;
+                        float y = e.type == SDL_EVENT_MOUSE_MOTION ? e.motion.y : e.button.y;
+                        int on_back = d.back_on && x >= d.back.x && y >= d.back.y && x < d.back.x + d.back.w &&
+                                      y < d.back.y + d.back.h;
+                        int row = on_back ? -1 : hit_row(&d, x, y);
+                        if (e.type == SDL_EVENT_MOUSE_MOTION) {
+                            d.back_hover = on_back;
+                            if (row >= 0 && !menu.rows[row].info) menu.focus = row;
+                        } else if (e.button.button == SDL_BUTTON_LEFT) {
+                            if (on_back) acted = psii_menu_back(&menu, cfg, &facts);
+                            else if (row >= 0 && !menu.rows[row].info) {
+                                menu.focus = row;
+                                acted = psii_menu_activate(&menu, cfg, &facts);
+                            }
+                        } else if (e.button.button == SDL_BUTTON_RIGHT) {
+                            acted = psii_menu_back(&menu, cfg, &facts);
+                        }
+                    }
+                }
+            }
             if (e.type == SDL_EVENT_FINGER_DOWN) {
                 float x, y;
                 if (event_xy(host->ren, &e, &x, &y)) {
@@ -729,6 +786,72 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
             if (locked[0]) apply_locked_save(&facts, locked);
             if (host->status[0]) copy_text(facts.status, sizeof facts.status, host->status);
             psii_menu_open(&menu, cfg, &facts, PSII_PAGE_GAME, PSII_ROW_SAVE);
+        } else if (acted == PSII_ACT_PICK_MUSIC || acted == PSII_ACT_PICK_XLAT) {
+            int music = acted == PSII_ACT_PICK_MUSIC;
+            dialog_path[0] = 0;
+            SDL_SetAtomicInt(&dialog_state, 1);
+            SDL_ShowOpenFileDialog(on_dialog, NULL, host->win,
+                                   music ? music_filters : xlat_filters, 2, NULL, false);
+            int st = pump_dialog(host->ren, NULL, NULL);
+            if (st < 0) return 0;
+            if (st == 2) {
+                char local[4096];
+                int drop = 0;
+                int copied = 0;
+                local[0] = 0;
+#ifdef __ANDROID__
+                char root[4096];
+                if (psii_data_dir(root, sizeof root) &&
+                    snprintf(local, sizeof local, "%s/import.tmp", root) < (int)sizeof local &&
+                    psii_android_copy_uri(dialog_path, local)) {
+                    drop = 1;
+                    copied = 1;
+                } else {
+                    if (local[0]) remove(local);
+                    copy_text(host->status, sizeof host->status, "That file could not be copied.");
+                }
+#else
+                copied = snprintf(local, sizeof local, "%s", dialog_path) > 0 &&
+                         (size_t)strlen(dialog_path) < sizeof local;
+                if (!copied) copy_text(host->status, sizeof host->status, "That path is too long.");
+#endif
+                if (copied) {
+                    char id[PSII_MOD_NAME];
+                    char err[192];
+                    id[0] = 0;
+                    err[0] = 0;
+                    int ok;
+                    if (music) {
+                        ok = psii_mods_install_music(local, id, sizeof id, err, sizeof err);
+                    } else {
+                        char rom[4096];
+                        rom[0] = 0;
+                        current_rom(cfg, host, rom, sizeof rom);
+                        ok = psii_mods_install_xlat(local, rom, id, sizeof id, err, sizeof err);
+                    }
+                    if (drop) remove(local);
+                    if (!ok)
+                        copy_text(host->status, sizeof host->status,
+                                  err[0] ? err : "That file could not be installed.");
+                    else if (music) {
+                        copy_text(cfg->music_pack, sizeof cfg->music_pack, id);
+                        copy_text(host->status, sizeof host->status,
+                                  "Installed. Name song files by id, such as 81.wav. PSII_MUSIC_LOG=1 prints each song.");
+                        psii_launcher_cfg_save(cfg);
+                    } else {
+                        copy_text(cfg->xlat_patch, sizeof cfg->xlat_patch, id);
+                        host->status[0] = 0;
+                        psii_launcher_cfg_save(cfg);
+                    }
+                }
+            } else if (st == 4) {
+                copy_text(host->status, sizeof host->status, "The file dialog failed.");
+            }
+            refresh_facts(&facts, cfg, host);
+            if (locked[0]) apply_locked_save(&facts, locked);
+            if (host->status[0]) copy_text(facts.status, sizeof facts.status, host->status);
+            psii_menu_open(&menu, cfg, &facts, PSII_PAGE_MODS,
+                           music ? PSII_ROW_MUSIC_ADD : PSII_ROW_XLAT_ADD);
         } else if (acted == PSII_ACT_EXPORT) {
 #ifdef __ANDROID__
             char save[4096];

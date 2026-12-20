@@ -78,6 +78,21 @@ static void apply_key(PsiiLauncherCfg *c, const char *key, const char *val) {
         }
         return;
     }
+    if (!strcmp(key, "music_on") || !strcmp(key, "xlat_on")) {
+        if (parse_int(val, &n) && (n == 0 || n == 1)) {
+            if (!strcmp(key, "music_on")) c->music_on = n;
+            else c->xlat_on = n;
+        }
+        return;
+    }
+    if (!strcmp(key, "music_pack")) {
+        if (path_ok(val)) snprintf(c->music_pack, sizeof c->music_pack, "%s", val);
+        return;
+    }
+    if (!strcmp(key, "xlat_patch")) {
+        if (path_ok(val)) snprintf(c->xlat_patch, sizeof c->xlat_patch, "%s", val);
+        return;
+    }
     if (!parse_int(val, &n)) return;
     if (!strcmp(key, "width") && n >= 320 && n <= 7680) c->win.width = n;
     else if (!strcmp(key, "height") && n >= 224 && n <= 4320) c->win.height = n;
@@ -113,7 +128,7 @@ void psii_launcher_cfg_load(PsiiLauncherCfg *c) {
 
 int psii_launcher_cfg_save(const PsiiLauncherCfg *c) {
     char dir[4096], path[4096];
-    char body[PSII_CFG_PATH * 2 + 512];
+    char body[PSII_CFG_PATH * 4 + 1024];
     const char *wide = psii_wide_name(c->widescreen);
     if (!wide) wide = "off";
     int exp = psii_mult_ok(c->exp_mult) ? c->exp_mult : 1;
@@ -123,10 +138,12 @@ int psii_launcher_cfg_save(const PsiiLauncherCfg *c) {
     if (wrote < 0 || (size_t)wrote >= sizeof path) return 0;
     wrote = snprintf(body, sizeof body,
                      "width=%d\nheight=%d\nfullscreen=%d\ninteger_scale=%d\ntouch_opacity=%d\n"
-                     "widescreen=%s\nrom_path=%s\nsave_dir=%s\nexp_mult=%d\nmst_mult=%d\n",
+                     "widescreen=%s\nrom_path=%s\nsave_dir=%s\nexp_mult=%d\nmst_mult=%d\n"
+                     "music_on=%d\nmusic_pack=%s\nxlat_on=%d\nxlat_patch=%s\n",
                      c->win.width, c->win.height, c->win.fullscreen ? 1 : 0,
                      c->win.integer_scale ? 1 : 0, c->win.touch_opacity,
-                     wide, c->rom_path, c->save_dir, exp, mst);
+                     wide, c->rom_path, c->save_dir, exp, mst,
+                     c->music_on ? 1 : 0, c->music_pack, c->xlat_on ? 1 : 0, c->xlat_patch);
     if (wrote < 0 || (size_t)wrote >= sizeof body) return 0;
     return psii_write_atomic(path, body, (size_t)wrote);
 }

@@ -81,9 +81,11 @@ unless widescreen is on, as below.
 that run. `--help` prints the options.
 
 `config.ini` also holds `widescreen` (`off`, `16:9`, or `21:9`), `rom_path`,
-`save_dir`, `exp_mult`, and `mst_mult`. A missing file or a value this port
-does not accept keeps that field at its default. An empty `rom_path` means
-`psii.bin` in the data directory. An empty `save_dir` means `psii.sram` there.
+`save_dir`, `exp_mult`, `mst_mult`, `music_on`, `music_pack`, `xlat_on`, and
+`xlat_patch`. A missing file or a value this port does not accept keeps that
+field at its default. Music and translation default to off, and the pack and
+patch names default to empty. An empty `rom_path` means `psii.bin` in the
+data directory. An empty `save_dir` means `psii.sram` there.
 
 ## Launcher
 
@@ -98,10 +100,10 @@ bytes and the header checksum matches the byte-identical rebuild
 (`tools/prepare_rom.py` writes `rom/psii.bin`; `tools/build_disasm.py` rebuilds
 it and checks the SHA-1 `0711080e968490a6b8c5fafbb9db3e62ba597231`).
 
-Main has Start game, Settings, and Quit. Settings has Game, Display, Cheats,
-and About. Game chooses the ROM and the save folder. Display chooses
-widescreen, integer scale, fullscreen on the desktop, and touch opacity when
-a touchscreen is present. Arrows move. Enter or C confirms. Esc or X goes
+Main has Start game, Mods, Saves, Settings, and Quit. Settings has Game,
+Display, Cheats, and About. Game chooses the ROM and the save folder.
+Display chooses widescreen, integer scale, fullscreen on the desktop, and
+touch opacity when a touchscreen is present. Arrows move. Enter or C confirms. Esc or X goes
 back. A pad uses the same faces as the game: south goes back, east confirms.
 A tap selects a row. Back from a sub-page goes up one level. Back from Main
 quits on the desktop. On Android it saves and moves the app to the background.
@@ -114,6 +116,31 @@ a save folder never moves or deletes the old save. If the new folder has no
 row says which file will be used. A save path on the command line locks that
 row for the run. On Android the save folder is the app's files directory and
 cannot be chosen. Copy save writes `psii.sram` through the system save dialog.
+
+Mods has Music and Translations. Music is a switch, the installed pack, and
+Add from file. Add from file takes one `.wav` or a `.zip` of WAVs (16, 24, or
+32-bit PCM, or 32-bit float, any rate, mono or stereo). The pack is stored
+under the data directory as `mods/music/<name>/`. Song files are named by the
+hex id, such as `81.wav`. `music.ini` in that folder can set the file name,
+loop, start, and gain. A WAV `smpl` loop is used when the ini does not set
+one. The file starts, fades, pauses, and stops with the game's song. Sound
+effects stay on the chips. `PSII_MUSIC_LOG=1` prints each song id and its
+name. The chips play the file only while the switch is on.
+
+Translations is a switch, the installed patch, and Add translation. Add
+translation takes an `.ips` or `.bps` file, checks it against the chosen ROM,
+and keeps it under `mods/xlat/` when every changed byte is data. A patch that
+writes a byte the recompiler lifted as code is refused with "This patch
+changes the game's code and needs its own build". A patch that changes the
+ROM's size is refused with "This patch changes the ROM's size and needs its
+own build". While the switch is on, that patch is applied in memory after the
+Rev A check, and the save file name gains an 8-hex id of the patch so it does
+not share the English save. A save path on the command line is used as given.
+
+Saves lists the four cartridge slots. A present slot shows the party, a level,
+the planet, and a date. The date is written to a `<save>.times` file beside
+the save when that slot's bytes change. A slot with no record says unknown.
+The newest dated slot is green. Choosing a slot does not load it.
 
 Dropping a ROM on the desktop window selects it. After a game, the launcher
 opens on Main.
@@ -156,7 +183,9 @@ while a cheat is on is a normal save. Nothing in the file says a cheat was used.
 
 `psii_headless` takes `--cheat exp=N` and `--cheat mst=N`, with N one of those
 five numbers. `--sram` is unchanged. `--wide off`, `--wide 16:9`, and
-`--wide 21:9` select the same presentation as the config key.
+`--wide 21:9` select the same presentation as the config key. `--music DIR`
+plays a pack from that folder. `--patch FILE` applies a data-only IPS or BPS
+in memory. `--mods off` ignores both, even when they are also passed.
 
 On Android the ROM, the save, and `config.ini` live in the app's private
 files directory instead of `$HOME`. The desktop `rom_path` and `save_dir` are
@@ -213,8 +242,8 @@ binary. The AppImage does not contain a ROM or the generated C.
 
 PCM drums are the Z80 program `LoadPCMDrums` copies into sound RAM, run on floooh's `z80.h`
 and mixed through the YM2612 DAC. `psii_headless` takes `--press BTN@FRAME+LEN`,
-`--fuzz SEED FROM_FRAME` and `--wav FILE`; `psii_headless_trace` prints registers at the
-blocks named in `PSII_TRACE_PC=hexaddr,...`.
+`--fuzz SEED FROM_FRAME`, `--wav FILE`, `--music DIR`, `--patch FILE`, and `--mods off`.
+`psii_headless_trace` prints registers at the blocks named in `PSII_TRACE_PC=hexaddr,...`.
 
 # PSIV Recomp
 

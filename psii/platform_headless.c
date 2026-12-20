@@ -3,12 +3,16 @@
  *   psii_headless rom.bin [--sram file] [--frames N] [--shot DIR] [--every K]
  *                 [--wide off|16:9|21:9]
  *                 [--cheat exp=N] [--cheat mst=N]   N is 1, 2, 3, 4, or 8
+ *                 [--music DIR] [--patch FILE] [--mods off]
  *                 [--press BTN@FRAME+LEN ...]      BTN: up down left right a b c start
+ *
+ * --mods off ignores --music and --patch. --sram is still the only save flag.
  */
 #include "bus.h"
 #include "cheats.h"
 #include "diag.h"
 #include "frame.h"
+#include "music.h"
 #include "run.h"
 #include "sound.h"
 #include "wide.h"
@@ -20,6 +24,9 @@
 static long max_frames = 600, every = 0;
 static const char *shot_dir;
 static const char *sram_file;
+static const char *music_dir;
+static const char *patch_file;
+static int mods_off;
 static struct { int bit; long at, len; } presses[64];
 static int npress;
 static long fuzz_seed, fuzz_from;
@@ -98,6 +105,16 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--wav") && i + 1 < argc) { wav = fopen(argv[++i], "wb"); if (wav) { char z[44] = {0}; fwrite(z, 1, 44, wav); } }
         else if (!strcmp(argv[i], "--fuzz") && i + 2 < argc) { fuzz_seed = atol(argv[++i]); fuzz_from = atol(argv[++i]); }
         else if (!strcmp(argv[i], "--sram") && i + 1 < argc) sram_file = argv[++i];
+        else if (!strcmp(argv[i], "--music") && i + 1 < argc) music_dir = argv[++i];
+        else if (!strcmp(argv[i], "--patch") && i + 1 < argc) patch_file = argv[++i];
+        else if (!strcmp(argv[i], "--mods") && i + 1 < argc) {
+            const char *s = argv[++i];
+            if (strcmp(s, "off")) {
+                fprintf(stderr, "mods is off\n");
+                return 2;
+            }
+            mods_off = 1;
+        }
         else if (!strcmp(argv[i], "--cheat") && i + 1 < argc) {
             const char *s = argv[++i];
             char *end = NULL;
@@ -131,8 +148,15 @@ int main(int argc, char **argv) {
         } else rom = argv[i];
     }
     if (!rom) {
-        fprintf(stderr, "usage: psii_headless rom.bin [--wide off|16:9|21:9] [--cheat exp=N] [--cheat mst=N] [options]\n");
+        fprintf(stderr, "usage: psii_headless rom.bin [--wide off|16:9|21:9] [--cheat exp=N] [--cheat mst=N] [--music DIR] [--patch FILE] [--mods off] [options]\n");
         return 2;
+    }
+    if (mods_off) {
+        psii_music_set_folder(NULL);
+        psii_load_set_patch(NULL);
+    } else {
+        psii_music_set_folder(music_dir);
+        psii_load_set_patch(patch_file);
     }
     if (!psii_load(rom, sram_file)) return 1;
     psii_run();

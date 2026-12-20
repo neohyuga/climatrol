@@ -592,6 +592,8 @@ PSII_DESKTOP_ONLY static void usage(FILE *out) {
         "(or ~/.config/psii-recomp/).\n"
         "\n"
         "Launcher: arrows, Enter or C confirms, Esc or X goes back.\n"
+        "Mods installs a music pack or a data-only translation. Saves lists\n"
+        "each slot with the date it last changed.\n"
         "Game: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits, F10 returns\n"
         "to the launcher, F11 fullscreen. Hold Start on a pad for 1.5 seconds\n"
         "to return to the launcher.\n"
@@ -607,17 +609,31 @@ static int ensure_sdl(void) {
     return 1;
 }
 
+static char boot_note[192];
+
 static int boot_game(const char *rom, const char *save_explicit) {
     if (!rom || !rom[0]) return 0;
-    if (!psii_resolve_save_path_in(save_explicit, rom, cfg.save_dir, sram_path, sizeof sram_path))
+    char err[192];
+    err[0] = 0;
+    if (!psii_boot_prepare(rom, save_explicit, cfg.save_dir, cfg.music_on, cfg.music_pack,
+                           cfg.xlat_on, cfg.xlat_patch, sram_path, sizeof sram_path, err, sizeof err)) {
+        fprintf(stderr, "%s\n", err[0] ? err : "could not start");
+        snprintf(boot_note, sizeof boot_note, "%s", err[0] ? err : "could not start");
         return 0;
+    }
     fprintf(stderr, "save: %s\n", sram_path);
     wcfg = cfg.win;
     psii_wide_set(cfg.widescreen);
     psii_touch_set_opacity(wcfg.touch_opacity / 100.f);
     psii_cheat_set_exp(cfg.exp_mult);
     psii_cheat_set_mst(cfg.mst_mult);
-    return psii_load(rom, sram_path);
+    if (!psii_load(rom, sram_path)) {
+        const char *why = psii_load_error();
+        snprintf(boot_note, sizeof boot_note, "%s", why && why[0] ? why : "could not start");
+        return 0;
+    }
+    boot_note[0] = 0;
+    return 1;
 }
 
 static void play_game(void) {
@@ -692,6 +708,10 @@ static int android_main(void) {
         host.open_page = PSII_PAGE_MAIN;
         host.auto_start = cycle_on;
         host.pad = &pad;
+        if (boot_note[0]) {
+            snprintf(host.status, sizeof host.status, "%s", boot_note);
+            boot_note[0] = 0;
+        }
         int rc = psii_launcher_run(&cfg, &host, save_buf, sizeof save_buf);
         wcfg = cfg.win;
         if (!rc) quit();
@@ -813,6 +833,10 @@ int main(int argc, char **argv) {
         host.open_page = open_page;
         host.auto_start = cycle_on;
         host.pad = &pad;
+        if (boot_note[0]) {
+            snprintf(host.status, sizeof host.status, "%s", boot_note);
+            boot_note[0] = 0;
+        }
         int rc = psii_launcher_run(&cfg, &host, save_buf, sizeof save_buf);
         wcfg = cfg.win;
         open_page = PSII_PAGE_MAIN;

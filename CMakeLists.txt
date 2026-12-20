@@ -40,10 +40,15 @@ if(NOT EXISTS ${CHIPS_DIR}/z80.h)
 endif()
 
 # Hardware: bus, VDP, sound, frame loop. z80_impl.c is the chips header (zlib); its warnings are not ours.
+find_package(Threads REQUIRED)
+find_package(ZLIB REQUIRED)
+
 add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c psii/userdir.c psii/wide.c psii/widemap.c psii/cheats.c psii/z80_impl.c
+  psii/music.c psii/patch.c psii/slots.c psii/mods.c
   psii/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
 target_include_directories(psii_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
 target_include_directories(psii_hw PUBLIC psii)
+target_link_libraries(psii_hw PUBLIC Threads::Threads ZLIB::ZLIB m)
 target_compile_options(psii_hw PRIVATE $<$<COMPILE_LANGUAGE:C>:${WARN}>)
 set_source_files_properties(psii/z80_impl.c PROPERTIES COMPILE_OPTIONS "-w")
 
@@ -94,6 +99,16 @@ target_compile_options(psii_save_test PRIVATE ${WARN})
 add_executable(psii_cheat_test psii/cheat_test.c psii/cheats.c)
 target_include_directories(psii_cheat_test PRIVATE psii)
 target_compile_options(psii_cheat_test PRIVATE ${WARN})
+
+# IPS and BPS against a fake Rev A image. No SDL and no ROM file.
+add_executable(psii_patch_test psii/patch_test.c psii/patch.c)
+target_include_directories(psii_patch_test PRIVATE psii)
+target_compile_options(psii_patch_test PRIVATE ${WARN})
+
+# Save-slot dates. No SDL and no bus. psii_slots_test
+add_executable(psii_slots_test psii/slots_test.c psii/slots.c psii/userdir.c)
+target_include_directories(psii_slots_test PRIVATE psii)
+target_compile_options(psii_slots_test PRIVATE ${WARN})
 
 # Ten start-and-return trips, no window. psii_cycle_test rom.bin save.sram
 add_executable(psii_cycle_test psii/cycle_test.c)

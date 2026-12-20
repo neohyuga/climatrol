@@ -14,6 +14,10 @@ typedef struct {
     char save_dir[PSII_CFG_PATH];   /* empty: the XDG data directory, or the app files directory */
     int exp_mult;                   /* 1, 2, 3, 4, or 8 */
     int mst_mult;
+    int music_on;                   /* 0 or 1. Off applies no pack, even if one is chosen. */
+    char music_pack[PSII_CFG_PATH]; /* installed pack id, not a full path */
+    int xlat_on;
+    char xlat_patch[PSII_CFG_PATH]; /* installed patch file name */
 } PsiiLauncherCfg;
 
 void psii_launcher_cfg_default(PsiiLauncherCfg *c);

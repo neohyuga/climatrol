@@ -25,6 +25,8 @@ void ym_reset(void);
 void ym_write(unsigned port, uint8_t v);
 uint8_t ym_read(void);
 void ym_generate(int32_t *left, int32_t *right, int n);
+/* Silence one FM channel (0-5). Used while a music file replaces that channel. */
+void ym_quiet_channel(int ch);
 void psg_reset(void);
 void psg_write(uint8_t v);
 void psg_generate(int32_t *out, int n, int rate);     /* mono, added into out */
