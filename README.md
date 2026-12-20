@@ -57,11 +57,13 @@ in that directory and then renamed. A 16 KB every-byte image is also read.
 If the new file is not there yet but `<rom>.sram` is, that file is copied once
 and left in place.
 
-Keys are the arrows, Z/X/C for A/B/C, Enter for Start, Esc to quit. A gamepad
-is read at the same time, and one plugged in later is picked up. The D-pad and
-the left stick both move; the stick ignores its center 8,000 counts. West is A,
-south is B, east is C and Start is Start, the same places as Z, X, C and Enter.
-C confirms and B cancels. F11 toggles fullscreen.
+Keys in the game are the arrows, Z/X/C for A/B/C, Enter for Start, Esc to quit,
+and F10 to return to the launcher. A gamepad is read at the same time, and one
+plugged in later is picked up. The D-pad and the left stick both move; the
+stick ignores its center 8,000 counts. West is A, south is B, east is C and
+Start is Start, the same places as Z, X, C and Enter. C confirms and B cancels.
+Hold Start for 1.5 seconds to return to the launcher. F11 toggles fullscreen.
+When the touch buttons are showing, MENU in the corner returns to the launcher.
 
 On a touchscreen, a D-pad and A, B, C and Start are drawn in the black bars
 when the window is wider than 320:224, and over the picture otherwise. They
@@ -73,24 +75,84 @@ The window remembers its size and fullscreen state in
 `$XDG_CONFIG_HOME/psii-recomp/config.ini`, or `~/.config/psii-recomp/config.ini`.
 The keys are `width`, `height`, `fullscreen`, `integer_scale` and
 `touch_opacity`. A missing file or a bad value uses 960×672 in a window.
-The picture stays at 320×224 with black bars; `integer_scale=1` uses whole
-multiples of that size.
+`integer_scale=1` uses whole multiples of the frame. The frame is 320×224
+unless widescreen is on, as below.
 `--fullscreen`, `--windowed` and `--scale N` (1 to 8) override the file for
 that run. `--help` prints the options.
 
-With no ROM argument, `psii` uses `psii.bin` in that same data directory if
-the file is there. Otherwise it prints where to put one and opens a small
-window that accepts a dropped file. The image has to be the byte-identical
-rebuild (`tools/prepare_rom.py` writes `rom/psii.bin`; `tools/build_disasm.py`
-rebuilds it and checks the SHA-1), 786,432 bytes, SHA-1
-`0711080e968490a6b8c5fafbb9db3e62ba597231`.
+`config.ini` also holds `widescreen` (`off`, `16:9`, or `21:9`), `rom_path`,
+`save_dir`, `exp_mult`, and `mst_mult`. A missing file or a value this port
+does not accept keeps that field at its default. An empty `rom_path` means
+`psii.bin` in the data directory. An empty `save_dir` means `psii.sram` there.
 
-On Android those three files (`psii.bin`, `psii.sram`, `config.ini`) live in
-the app's private files directory instead of `$HOME`. The first launch asks
-for the image with the system file picker and copies it there. A wrong file
-is refused and the picker is offered again. Back saves and moves the app to
-the background. The picture stays 320×224, letterboxed, or integer-scaled
-when `integer_scale` is 1, and is kept inside the display's safe area.
+## Launcher
+
+`psii` with no ROM argument opens the launcher. `psii ROM [SAVE]` starts the
+game, which is what the tests use. `--launcher` opens the launcher even when
+a ROM is given. `--play` skips it when the configured ROM is valid.
+`--launcher` wins over `--play`. On Android the launcher always opens, with
+Start game focused.
+
+Start game stays disabled, with a one-line reason, until the ROM is 786,432
+bytes and the header checksum matches the byte-identical rebuild
+(`tools/prepare_rom.py` writes `rom/psii.bin`; `tools/build_disasm.py` rebuilds
+it and checks the SHA-1 `0711080e968490a6b8c5fafbb9db3e62ba597231`).
+
+Main has Start game, Settings, and Quit. Settings has Game, Display, Cheats,
+and About. Game chooses the ROM and the save folder. Display chooses
+widescreen, integer scale, fullscreen on the desktop, and touch opacity when
+a touchscreen is present. Arrows move. Enter or C confirms. Esc or X goes
+back. A pad uses the same faces as the game: south goes back, east confirms.
+A tap selects a row. Back from a sub-page goes up one level. Back from Main
+quits on the desktop. On Android it saves and moves the app to the background.
+
+Choosing a ROM on the desktop stores the path and does not copy the file. On
+Android the file is copied into the app's files directory as `psii.bin` after
+it checks out. A bad file is removed and the previous choice stays. Choosing
+a save folder never moves or deletes the old save. If the new folder has no
+`psii.sram` and the old one does, the launcher asks before copying, and the
+row says which file will be used. A save path on the command line locks that
+row for the run. On Android the save folder is the app's files directory and
+cannot be chosen. Copy save writes `psii.sram` through the system save dialog.
+
+Dropping a ROM on the desktop window selects it. After a game, the launcher
+opens on Main.
+
+## Widescreen
+
+`off` is the old 320-wide picture. `16:9` presents 400 pixels and `21:9`
+presents 532. Only the logical frame changes. Sprites stay inside the centre
+320, and a 256-wide mode does not widen.
+
+Level and building screens copy the scrolled name table into the side bars,
+and only while no window, the pause flag, or a scripted scene is up. The
+title, battles, menus, and cutscenes stay 320 wide, centred, with a
+backdrop-coloured border. The bars are that name table, so an edge can wrap,
+repeat, or be stale. They are not a separate map.
+
+## Cheats
+
+The Cheats page has an EXP multiplier and a meseta multiplier. Each is 1, 2,
+3, 4, or 8. 1 changes nothing and does not write RAM. On a won battle, at the
+end of the frame before the victory routine reads them, those two totals are
+multiplied once. The game then splits the EXP among the living characters,
+shows its own message, levels up, and applies its own per-character cap of
+9,999,999. Fleeing, losing, and Neifirst's loss path award nothing. Meseta is
+clamped so the money owned plus the gain does not pass 99,999,999 and does
+not wrap the 32-bit add. EXP is also kept inside the game's 16-bit divide, so
+a large multiplier cannot pay a quotient the CPU would reject. A save written
+while a cheat is on is a normal save. Nothing in the file says a cheat was used.
+
+`psii_headless` takes `--cheat exp=N` and `--cheat mst=N`, with N one of those
+five numbers. `--sram` is unchanged. `--wide off`, `--wide 16:9`, and
+`--wide 21:9` select the same presentation as the config key.
+
+On Android the ROM, the save, and `config.ini` live in the app's private
+files directory instead of `$HOME`. The desktop `rom_path` and `save_dir` are
+not used there. Back during a game saves and moves the app to the background.
+Back on the launcher goes up one page, or backgrounds from Main. The picture
+is letterboxed or integer-scaled inside the display's safe area, at the width
+widescreen selected.
 
 ## Android
 
@@ -117,9 +179,11 @@ bundles, with the licence text in the assets:
 - SDL 3.4.22 as `libSDL3.so`, zlib
 - Andre Weissflog's chips (`z80.h`), zlib
 - Aaron Giles's ymfm, BSD-3-Clause
+- Noto Sans Regular, SIL OFL 1.1 (`assets/NotoSans-Regular.ttf` and `assets/OFL.txt`)
+- stb_truetype, public domain, compiled into the launcher to draw that font
 
-Launcher icons are scaled from `packaging/psii-recomp.png`. The Noto fonts
-are not included.
+Launcher icons are scaled from `packaging/psii-recomp.png`. Noto Sans Bold
+is in `res/fonts/` with the same licence and is not packed into the APK.
 
 ## AppImage
 
@@ -131,7 +195,9 @@ distrobox enter grok-box -- bash packaging/build-appimage.sh
 
 The script downloads linuxdeploy (MIT) into `third_party/linuxdeploy/`, which
 is not committed, and bundles the SDL3 it linked (zlib) plus the libraries
-linuxdeploy copies. The AppImage does not contain a ROM or the generated C.
+linuxdeploy copies. It also packs Noto Sans Regular and `OFL.txt` under
+`usr/share/psii-recomp/`, which is where the launcher looks next to the
+binary. The AppImage does not contain a ROM or the generated C.
 `packaging/psii-recomp.png` is an original mark drawn for this port.
 
 PCM drums are the Z80 program `LoadPCMDrums` copies into sound RAM, run on floooh's `z80.h`
