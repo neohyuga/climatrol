@@ -132,11 +132,36 @@ static int copy_save_once(const char *src, const char *dst) {
     return 1;
 }
 
-int psii_resolve_save_path(const char *explicit_path, const char *rom_path, char *out, size_t n) {
-    if (explicit_path && explicit_path[0]) {
-        int wrote = snprintf(out, n, "%s", explicit_path);
-        return wrote > 0 && (size_t)wrote < n;
+int psii_save_file_ok(const char *path) {
+    if (!path || !path[0]) return 0;
+    FILE *f = fopen(path, "rb");
+    if (!f) return 0;
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return 0; }
+    long len = ftell(f);
+    fclose(f);
+    return len == 8192 || len == 16384;
+}
+
+int psii_copy_save_file(const char *src, const char *dst) {
+    if (!psii_save_file_ok(src) || !dst || !dst[0]) return 0;
+    FILE *f = fopen(src, "rb");
+    if (!f) return 0;
+    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return 0; }
+    long len = ftell(f);
+    if ((len != 8192 && len != 16384) || fseek(f, 0, SEEK_SET) != 0) { fclose(f); return 0; }
+    uint8_t *buf = malloc((size_t)len);
+    if (!buf || fread(buf, 1, (size_t)len, f) != (size_t)len) {
+        free(buf);
+        fclose(f);
+        return 0;
     }
+    fclose(f);
+    int ok = psii_write_atomic(dst, buf, (size_t)len);
+    free(buf);
+    return ok;
+}
+
+static int default_save_path(const char *rom_path, char *out, size_t n) {
     char dir[4096];
     char legacy[4096];
     if (!rom_path) return 0;
@@ -161,4 +186,45 @@ int psii_resolve_save_path(const char *explicit_path, const char *rom_path, char
     if (wrote > 0 && (size_t)wrote < sizeof legacy && access(legacy, F_OK) == 0)
         copy_save_once(legacy, out);
     return 1;
+}
+
+int psii_resolve_save_path(const char *explicit_path, const char *rom_path, char *out, size_t n) {
+    return psii_resolve_save_path_in(explicit_path, rom_path, NULL, out, n);
+}
+
+int psii_resolve_save_path_in(const char *explicit_path, const char *rom_path,
+                              const char *save_dir, char *out, size_t n) {
+    if (explicit_path && explicit_path[0]) {
+        int wrote = snprintf(out, n, "%s", explicit_path);
+        return wrote > 0 && (size_t)wrote < n;
+    }
+#ifdef __ANDROID__
+    /* Scoped storage: the save stays in the app files directory. */
+    (void)save_dir;
+#else
+    if (save_dir && save_dir[0]) {
+        if (psii_mkdir_p(save_dir) != 0) {
+            fprintf(stderr, "cannot create %s (%s); using the default save folder\n",
+                    save_dir, strerror(errno));
+        } else {
+            int wrote = snprintf(out, n, "%s/psii.sram", save_dir);
+            return wrote > 0 && (size_t)wrote < n;
+        }
+    }
+#endif
+    return default_save_path(rom_path, out, n);
+}
+
+int psii_resolve_rom_path(const char *explicit_path, const char *configured, char *out, size_t n) {
+    const char *pick = NULL;
+    if (explicit_path && explicit_path[0]) pick = explicit_path;
+    else if (configured && configured[0]) pick = configured;
+    if (pick) {
+        int wrote = snprintf(out, n, "%s", pick);
+        return wrote > 0 && (size_t)wrote < n;
+    }
+    char dir[4096];
+    if (!psii_data_dir(dir, sizeof dir)) return 0;
+    int wrote = snprintf(out, n, "%s/psii.bin", dir);
+    return wrote > 0 && (size_t)wrote < n;
 }

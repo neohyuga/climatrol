@@ -29,4 +29,21 @@ int psii_write_atomic(const char *path, const void *data, size_t n);
  * copied once; the original is never deleted. 0 only when out is too small. */
 int psii_resolve_save_path(const char *explicit_path, const char *rom_path, char *out, size_t n);
 
+/* Same as psii_resolve_save_path, but a non-empty save_dir is used instead of
+ * the data directory. Nothing is copied into that folder: the caller offers
+ * a copy. The directory is created. On Android save_dir is ignored, because
+ * the save stays in the app's files directory. An explicit path still wins. */
+int psii_resolve_save_path_in(const char *explicit_path, const char *rom_path,
+                              const char *save_dir, char *out, size_t n);
+
+/* explicit, else configured, else <data dir>/psii.bin. The file does not
+ * have to exist. 0 only when out is too small or no directory is known. */
+int psii_resolve_rom_path(const char *explicit_path, const char *configured, char *out, size_t n);
+
+/* 1 when path is a regular file of 8192 or 16384 bytes. */
+int psii_save_file_ok(const char *path);
+
+/* Copy an 8 KB or 16 KB save onto dst. The source is not deleted. 1 on success. */
+int psii_copy_save_file(const char *src, const char *dst);
+
 #endif

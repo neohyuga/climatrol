@@ -57,7 +57,7 @@ target_link_libraries(psii_headless_trace PRIVATE psii_hw psii_code_trace psii_h
 target_compile_options(psii_headless_trace PRIVATE ${WARN})
 
 # Window config file, no SDL.
-add_executable(psii_wincfg_test psii/wincfg_test.c psii/wincfg.c psii/userdir.c)
+add_executable(psii_wincfg_test psii/wincfg_test.c psii/wincfg.c psii/settings.c psii/userdir.c)
 target_include_directories(psii_wincfg_test PRIVATE psii)
 target_compile_options(psii_wincfg_test PRIVATE ${WARN})
 

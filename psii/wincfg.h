@@ -10,11 +10,12 @@ typedef struct {
 
 void psii_window_default(PsiiWindow *w);
 
-/* Read config.ini. A missing file, a bad line, or a value outside the
- * accepted range leaves that field at its default. Nothing is printed. */
+/* Read the window keys from config.ini. A missing file, a bad line, or a
+ * value outside the accepted range leaves that field at its default.
+ * Nothing is printed. Other keys in the file are ignored here. */
 void psii_window_load(PsiiWindow *w);
 
-/* Write the four keys. 1 on success. */
+/* Write the window keys. Other keys already in the file are kept. 1 on success. */
 int psii_window_save(const PsiiWindow *w);
 
 /* fullscreen_flag is -1 to keep the loaded value, 0 or 1 to override it.
