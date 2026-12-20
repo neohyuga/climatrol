@@ -14,6 +14,7 @@
 #include "slots.h"
 #include "sound.h"
 #include "speed.h"
+#include "modern.h"
 #include "vdp.h"
 #include "wide.h"
 #include "widemap.h"
@@ -63,6 +64,7 @@ void frame_run(void) {
         platform_frame(frame_pixels, out_w, h);
     }
     if (!hidden) {
+        psii_modern_update();
         psii_wide_note(frame_count);
         frame_count++;
     }

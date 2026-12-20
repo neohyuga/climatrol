@@ -45,6 +45,7 @@ void psii_launcher_cfg_default(PsiiLauncherCfg *c) {
     memset(c, 0, sizeof *c);
     psii_window_default(&c->win);
     c->widescreen = PSII_WIDE_OFF;
+    c->modern_menus = 0;
     c->exp_mult = 1;
     c->mst_mult = 1;
 }
@@ -61,6 +62,10 @@ static void apply_key(PsiiLauncherCfg *c, const char *key, const char *val) {
     int wide = psii_wide_from_name(val);
     if (!strcmp(key, "widescreen")) {
         if (wide >= 0) c->widescreen = wide;
+        return;
+    }
+    if (!strcmp(key, "modern_menus")) {
+        if (!strcmp(val, "0") || !strcmp(val, "1")) c->modern_menus = val[0] - '0';
         return;
     }
     if (!strcmp(key, "rom_path")) {
@@ -139,11 +144,12 @@ int psii_launcher_cfg_save(const PsiiLauncherCfg *c) {
     wrote = snprintf(body, sizeof body,
                      "width=%d\nheight=%d\nfullscreen=%d\ninteger_scale=%d\ntouch_opacity=%d\n"
                      "widescreen=%s\nrom_path=%s\nsave_dir=%s\nexp_mult=%d\nmst_mult=%d\n"
-                     "music_on=%d\nmusic_pack=%s\nxlat_on=%d\nxlat_patch=%s\n",
+                     "music_on=%d\nmusic_pack=%s\nxlat_on=%d\nxlat_patch=%s\nmodern_menus=%d\n",
                      c->win.width, c->win.height, c->win.fullscreen ? 1 : 0,
                      c->win.integer_scale ? 1 : 0, c->win.touch_opacity,
                      wide, c->rom_path, c->save_dir, exp, mst,
-                     c->music_on ? 1 : 0, c->music_pack, c->xlat_on ? 1 : 0, c->xlat_patch);
+                     c->music_on ? 1 : 0, c->music_pack, c->xlat_on ? 1 : 0, c->xlat_patch,
+                     c->modern_menus ? 1 : 0);
     if (wrote < 0 || (size_t)wrote >= sizeof body) return 0;
     return psii_write_atomic(path, body, (size_t)wrote);
 }

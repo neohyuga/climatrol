@@ -43,7 +43,7 @@ endif()
 find_package(Threads REQUIRED)
 find_package(ZLIB REQUIRED)
 
-add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c psii/userdir.c psii/wide.c psii/widemap.c psii/speed.c psii/cheats.c psii/z80_impl.c
+add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c psii/userdir.c psii/wide.c psii/widemap.c psii/speed.c psii/modern.c psii/cheats.c psii/z80_impl.c
   psii/music.c psii/patch.c psii/slots.c psii/mods.c
   psii/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
 target_include_directories(psii_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
@@ -56,6 +56,16 @@ set_source_files_properties(psii/z80_impl.c PROPERTIES COMPILE_OPTIONS "-w")
 add_executable(psii_headless psii/platform_headless.c)
 target_link_libraries(psii_headless PRIVATE psii_hw psii_code psii_hw)
 target_compile_options(psii_headless PRIVATE ${WARN})
+
+find_package(SDL3 CONFIG QUIET)
+if(SDL3_FOUND)
+  # Headless, plus the Modern menus drawn into the screenshots (a software renderer: no display needed).
+  add_executable(psii_headless_modern psii/platform_headless.c psii/modern_draw.c psii/uifont.c)
+  target_compile_definitions(psii_headless_modern PRIVATE PSII_HEADLESS_MODERN)
+  target_include_directories(psii_headless_modern PRIVATE ${CMAKE_SOURCE_DIR}/third_party/stb)
+  target_link_libraries(psii_headless_modern PRIVATE psii_hw psii_code psii_hw SDL3::SDL3)
+  target_compile_options(psii_headless_modern PRIVATE ${WARN})
+endif()
 
 add_executable(psii_headless_trace psii/platform_headless.c)
 target_link_libraries(psii_headless_trace PRIVATE psii_hw psii_code_trace psii_hw)
@@ -79,6 +89,11 @@ target_compile_options(psii_widemap_test PRIVATE ${WARN})
 add_executable(psii_wide_test psii/wide_test.c)
 target_include_directories(psii_wide_test PRIVATE psii)
 target_compile_options(psii_wide_test PRIVATE ${WARN})
+
+# Which window is the save slots. No SDL and no game.
+add_executable(psii_modern_test psii/modern_test.c)
+target_include_directories(psii_modern_test PRIVATE psii)
+target_compile_options(psii_modern_test PRIVATE ${WARN})
 
 # On-screen pad map, no SDL and no touchscreen.
 add_executable(psii_touch_test psii/touch_test.c psii/touch.c)
@@ -130,7 +145,7 @@ endif()
 
 find_package(SDL3 CONFIG)
 if(SDL3_FOUND)
-  set(PSII_SDL_SOURCES psii/platform_sdl.c psii/padmap.c psii/wincfg.c psii/settings.c psii/touch.c psii/menu.c psii/launcher.c)
+  set(PSII_SDL_SOURCES psii/platform_sdl.c psii/padmap.c psii/wincfg.c psii/settings.c psii/touch.c psii/menu.c psii/launcher.c psii/uifont.c psii/modern_draw.c)
   if(ANDROID)
     list(APPEND PSII_SDL_SOURCES psii/platform_android.c)
   endif()

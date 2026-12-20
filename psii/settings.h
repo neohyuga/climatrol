@@ -10,6 +10,7 @@
 typedef struct {
     PsiiWindow win;
     int widescreen;                 /* PSII_WIDE_OFF, PSII_WIDE_16_9, or PSII_WIDE_21_9 */
+    int modern_menus;               /* 0: the game's own windows. 1: the port draws its Modern menus (psii/modern.h). */
     char rom_path[PSII_CFG_PATH];   /* empty: the data directory's psii.bin */
     char save_dir[PSII_CFG_PATH];   /* empty: the XDG data directory, or the app files directory */
     int exp_mult;                   /* 1, 2, 3, 4, or 8 */

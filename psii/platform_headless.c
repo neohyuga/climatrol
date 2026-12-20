@@ -17,6 +17,7 @@
 #include "sound.h"
 #include "wide.h"
 #include "speed.h"
+#include "modern.h"
 #include "sound.h"
 
 #include <stdio.h>
@@ -58,8 +59,51 @@ void platform_fatal(const char *report) {
     fprintf(stderr, "FATAL: %s\n", report);
 }
 
+#ifdef PSII_HEADLESS_MODERN
+/* psii_headless_modern: with the Modern menus on and one up, the shot is the picture at 3x with the menu drawn
+ * over it by the same code the window uses (a software renderer, no display). */
+#include "modern.h"
+#include "modern_draw.h"
+#include <SDL3/SDL.h>
+static int shot_modern(const uint32_t *px, int w, int h, long n) {
+    if (!psii_modern_on() || psii_modern_slots()->shown <= 0.f) return 0;
+    const int k = 3;
+    static SDL_Surface *surf;       /* one renderer for every shot: the font's texture belongs to it */
+    static SDL_Renderer *ren;
+    if (surf && (surf->w != w * k || surf->h != h * k)) {
+        SDL_DestroyRenderer(ren); SDL_DestroySurface(surf); ren = NULL; surf = NULL;
+    }
+    if (!surf) surf = SDL_CreateSurface(w * k, h * k, SDL_PIXELFORMAT_ARGB8888);
+    if (!surf) return 0;
+    for (int y = 0; y < h * k; y++) {
+        uint32_t *row = (uint32_t *)((uint8_t *)surf->pixels + (size_t)y * (size_t)surf->pitch);
+        for (int x = 0; x < w * k; x++) row[x] = px[(y / k) * VDP_MAX_W + x / k] | 0xFF000000u;
+    }
+    if (!ren) ren = SDL_CreateSoftwareRenderer(surf);
+    if (!ren) return 0;
+    SDL_FRect game = {0.f, 0.f, (float)(w * k), (float)(h * k)};
+    psii_modern_draw(ren, &game);
+    SDL_RenderPresent(ren);
+    char path[512];
+    snprintf(path, sizeof path, "%s/f%05ld.ppm", shot_dir, n);
+    FILE *f = fopen(path, "wb");
+    if (f) {
+        fprintf(f, "P6\n%d %d\n255\n", w * k, h * k);
+        for (int y = 0; y < h * k; y++) {
+            const uint32_t *row = (const uint32_t *)((const uint8_t *)surf->pixels + (size_t)y * (size_t)surf->pitch);
+            for (int x = 0; x < w * k; x++) { fputc(row[x] >> 16 & 255, f); fputc(row[x] >> 8 & 255, f); fputc(row[x] & 255, f); }
+        }
+        fclose(f);
+    }
+    return 1;
+}
+#endif
+
 static void shot(const uint32_t *px, int w, int h, long n) {
     char path[512];
+#ifdef PSII_HEADLESS_MODERN
+    if (shot_modern(px, w, h, n)) return;
+#endif
     snprintf(path, sizeof path, "%s/f%05ld.ppm", shot_dir, n);
     FILE *f = fopen(path, "wb");
     if (!f) return;
@@ -130,6 +174,14 @@ int main(int argc, char **argv) {
                 fprintf(stderr, "cheat is exp=N or mst=N, with N one of 1, 2, 3, 4, 8\n");
                 return 2;
             }
+        }
+        else if (!strcmp(argv[i], "--menus") && i + 1 < argc) {
+            const char *m = argv[++i];
+            if (strcmp(m, "modern") && strcmp(m, "original")) {
+                fprintf(stderr, "menus is modern or original\n");
+                return 2;
+            }
+            psii_modern_set(!strcmp(m, "modern"));
         }
         else if (!strcmp(argv[i], "--speed") && i + 1 < argc) {
             int v = atoi(argv[++i]);

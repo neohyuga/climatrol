@@ -12,6 +12,8 @@
 #include "wincfg.h"
 #include "wide.h"
 #include "speed.h"
+#include "modern.h"
+#include "modern_draw.h"
 #include "launcher.h"
 #ifdef __ANDROID__
 #include "platform_android.h"
@@ -361,6 +363,24 @@ static void draw_touch_controls(void) {
         SDL_SetRenderLogicalPresentation(ren, lw, lh, mode);
 }
 
+/* The Modern menus, drawn over the picture in output pixels (as the touch controls are). */
+static void draw_modern(void) {
+    if (!psii_modern_on() || psii_modern_slots()->shown <= 0.f || out_w < 1 || out_h < 1) return;
+    int lw = 0, lh = 0;
+    SDL_RendererLogicalPresentation mode = SDL_LOGICAL_PRESENTATION_DISABLED;
+    SDL_GetRenderLogicalPresentation(ren, &lw, &lh, &mode);
+    float sx = 1.f, sy = 1.f;
+    SDL_GetRenderScale(ren, &sx, &sy);
+    SDL_SetRenderLogicalPresentation(ren, out_w, out_h, SDL_LOGICAL_PRESENTATION_DISABLED);
+    SDL_SetRenderScale(ren, 1.f, 1.f);
+    psii_modern_draw(ren, &game_out);
+    SDL_SetRenderScale(ren, sx, sy);
+    if (mode == SDL_LOGICAL_PRESENTATION_DISABLED)
+        SDL_SetRenderLogicalPresentation(ren, out_w, out_h, SDL_LOGICAL_PRESENTATION_DISABLED);
+    else
+        SDL_SetRenderLogicalPresentation(ren, lw, lh, mode);
+}
+
 /* ">> 4x" in the corner while fast forward is on (the touch controls say it on their own button). */
 static void draw_speed_note(void) {
     int sp = psii_speed_get();
@@ -590,6 +610,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
     }
 #endif
     touch_points_from_fingers();
+    draw_modern();
     draw_touch_controls();
     draw_speed_note();
     SDL_RenderPresent(ren);
@@ -684,6 +705,7 @@ static int boot_game(const char *rom, const char *save_explicit) {
     psii_cheat_set_exp(cfg.exp_mult);
     psii_cheat_set_mst(cfg.mst_mult);
     psii_speed_set(1);
+    psii_modern_set(cfg.modern_menus);
     if (!psii_load(rom, sram_path)) {
         const char *why = psii_load_error();
         snprintf(boot_note, sizeof boot_note, "%s", why && why[0] ? why : "could not start");

@@ -71,6 +71,13 @@ int main(void) {
     expect("cycle wide back", psii_menu_adjust(&m, &cfg, &f, -1), PSII_ACT_APPLY);
     expect("wide 16 again", cfg.widescreen, PSII_WIDE_16_9);
     psii_menu_move(&m, +1);
+    expect("menus row", row_id(&m), PSII_ROW_MODERN);
+    expect("menus original", cfg.modern_menus, 0);
+    expect("menus modern", psii_menu_activate(&m, &cfg, &f), PSII_ACT_APPLY);
+    expect("menus on", cfg.modern_menus, 1);
+    psii_menu_activate(&m, &cfg, &f);
+    expect("menus off again", cfg.modern_menus, 0);
+    psii_menu_move(&m, +1);
     expect("integer row", row_id(&m), PSII_ROW_INTEGER);
     psii_menu_activate(&m, &cfg, &f);
     expect("integer on", cfg.win.integer_scale, 1);

@@ -110,6 +110,7 @@ int main(void) {
     expect("old int", cfg.win.integer_scale, 1);
     expect("old opacity", cfg.win.touch_opacity, 70);
     expect("old wide", cfg.widescreen, PSII_WIDE_OFF);
+    expect("old modern menus", cfg.modern_menus, 0);
     expect_str("old rom", cfg.rom_path, "");
     expect_str("old save", cfg.save_dir, "");
     expect("old exp", cfg.exp_mult, 1);
@@ -152,6 +153,7 @@ int main(void) {
     cfg.win.integer_scale = 0;
     cfg.win.touch_opacity = 65;
     cfg.widescreen = PSII_WIDE_16_9;
+    cfg.modern_menus = 1;
     snprintf(cfg.rom_path, sizeof cfg.rom_path, "%s", "/games/psii.bin");
     snprintf(cfg.save_dir, sizeof cfg.save_dir, "%s", "/games/saves");
     cfg.exp_mult = 4;
@@ -161,6 +163,7 @@ int main(void) {
     psii_launcher_cfg_load(&back);
     expect("cfg w", back.win.width, 960);
     expect("cfg wide", back.widescreen, PSII_WIDE_16_9);
+    expect("cfg modern menus", back.modern_menus, 1);
     expect_str("cfg rom", back.rom_path, "/games/psii.bin");
     expect_str("cfg save", back.save_dir, "/games/saves");
     expect("cfg exp", back.exp_mult, 4);
@@ -172,6 +175,7 @@ int main(void) {
     psii_launcher_cfg_load(&cfg);
     expect("kept w", cfg.win.width, 1000);
     expect("kept wide", cfg.widescreen, PSII_WIDE_16_9);
+    expect("kept modern menus", cfg.modern_menus, 1);
     expect_str("kept rom", cfg.rom_path, "/games/psii.bin");
     expect("kept exp", cfg.exp_mult, 4);
 

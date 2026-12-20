@@ -24,4 +24,19 @@ typedef struct {
  * save. Missing sidecar: every date is "unknown". */
 int psii_slots_describe(const char *sram_path, PsiiSlotView out[4]);
 
+/* One slot as the Modern save screen draws it, from the live SRAM (the packed 8 KB image) and the dates this
+ * run has. The same slot test as psii_slots_describe. */
+typedef struct {
+    int present;
+    int newest;          /* the slot written last, by the recorded dates */
+    int dated;
+    int members;         /* 0 to 5 */
+    char names[5][8];
+    int levels[5];
+    int planet;          /* 0 Motavia, 1 Dezolis, 2 Algo */
+    char when[32];       /* "unknown" or a local time, YYYY-MM-DD HH:MM */
+} PsiiSlotCard;
+
+void psii_slots_cards(const uint8_t *sram, PsiiSlotCard out[4]);
+
 #endif

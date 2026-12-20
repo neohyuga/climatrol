@@ -9,6 +9,7 @@
 #include "touch.h"
 #include "userdir.h"
 #include "wide.h"
+#include "modern.h"
 
 #include <SDL3/SDL_dialog.h>
 
@@ -22,7 +23,6 @@
 #pragma GCC diagnostic ignored "-Wsign-compare"
 #pragma GCC diagnostic ignored "-Wcast-qual"
 #endif
-#define STB_TRUETYPE_IMPLEMENTATION
 #include "stb_truetype.h"
 #if defined(__GNUC__)
 #pragma GCC diagnostic pop
@@ -698,6 +698,7 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
 
         if (acted == PSII_ACT_APPLY) {
             psii_wide_set(cfg->widescreen);
+            psii_modern_set(cfg->modern_menus);
             psii_touch_set_opacity(cfg->win.touch_opacity / 100.f);
 #ifndef __ANDROID__
             SDL_SetWindowFullscreen(host->win, cfg->win.fullscreen);

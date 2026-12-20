@@ -107,6 +107,7 @@ void psii_menu_open(PsiiMenu *m, const PsiiLauncherCfg *cfg, const PsiiMenuFacts
         text(wide, sizeof wide, psii_wide_name(cfg->widescreen));
         if (!wide[0]) text(wide, sizeof wide, "off");
         add_row(m, PSII_ROW_WIDE, "Widescreen", wide, 1, 0);
+        add_row(m, PSII_ROW_MODERN, "Menus", cfg->modern_menus ? "Modern" : "Original", 1, 0);
         add_row(m, PSII_ROW_INTEGER, "Integer scale", cfg->win.integer_scale ? "On" : "Off", 1, 0);
         if (f->show_fullscreen)
             add_row(m, PSII_ROW_FULL, "Fullscreen", cfg->win.fullscreen ? "On" : "Off", 1, 0);
@@ -201,6 +202,8 @@ static int apply_cycle(PsiiMenu *m, PsiiLauncherCfg *cfg, const PsiiMenuFacts *f
     int id = focused(m);
     if (id == PSII_ROW_WIDE)
         cfg->widescreen = cycle_list(k_wide, 3, cfg->widescreen, dir);
+    else if (id == PSII_ROW_MODERN)
+        cfg->modern_menus = cfg->modern_menus ? 0 : 1;
     else if (id == PSII_ROW_INTEGER)
         cfg->win.integer_scale = cfg->win.integer_scale ? 0 : 1;
     else if (id == PSII_ROW_FULL)
@@ -268,6 +271,7 @@ int psii_menu_activate(PsiiMenu *m, PsiiLauncherCfg *cfg, const PsiiMenuFacts *f
     case PSII_ROW_YES: return PSII_ACT_COPY_YES;
     case PSII_ROW_NO: return PSII_ACT_COPY_NO;
     case PSII_ROW_WIDE:
+    case PSII_ROW_MODERN:
     case PSII_ROW_INTEGER:
     case PSII_ROW_FULL:
     case PSII_ROW_OPACITY:

@@ -102,7 +102,7 @@ it and checks the SHA-1 `0711080e968490a6b8c5fafbb9db3e62ba597231`).
 
 Main has Start game, Mods, Saves, Settings, and Quit. Settings has Game,
 Display, Cheats, and About. Game chooses the ROM and the save folder.
-Display chooses widescreen, integer scale, fullscreen on the desktop, and
+Display chooses widescreen, Modern or Original menus, integer scale, fullscreen on the desktop, and
 touch opacity when a touchscreen is present. Arrows move. Enter or C confirms. Esc or X goes
 back. A pad uses the same faces as the game: south goes back, east confirms.
 A tap selects a row. Back from a sub-page goes up one level. Back from Main
@@ -178,6 +178,21 @@ non-zero and `SKIPPING` in `tools/emit.py` makes the routine return at once), so
 keep real time. What the game queues for the driver on a skipped frame waits for the next frame that runs it, so
 at 4x a very quick effect can be dropped when the game queues a second one first. The speed is not saved; each
 start is 1x. `psii_headless --speed 2` prints the game frames and the driver's ticks at the end.
+
+## Modern menus
+
+Display, Menus: Original (the default) or Modern. Modern draws the port's own version of a menu over the picture
+at the display's resolution, in Noto, and the game keeps running its own window, cursor, and input underneath:
+nothing is written to the game, and Original is exactly the game's own windows. So far one menu is done:
+
+- **The save slots** (the game's `Win_SaveSlots`, window id `$25`; Continue on the title, Save in the game): four
+  cards with the party, the leader's level, the planet, and the date and time (from `<save>.times`, see Saves
+  above; a slot with no record says "no date"). The newest slot is green, the game's cursor highlights a card.
+  `psii/modern.c` finds the window in the game's window table (`Window_draw_cache`, `Windows_opened_num`) and the
+  cursor at `$DE50`; `psii/modern_draw.c` draws it. `psii_headless_modern --menus modern` writes screenshots with
+  the menu drawn (a software renderer, no display).
+
+Not done yet: the field menu, shops, battle menus, and portraits on the cards. See `TODO.md`.
 
 ## Cheats
 

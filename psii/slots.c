@@ -267,3 +267,40 @@ int psii_slots_describe(const char *sram_path, PsiiSlotView out[4]) {
     if (best_i >= 0) out[best_i].newest = 1;
     return 1;
 }
+
+void psii_slots_cards(const uint8_t *sram, PsiiSlotCard out[4]) {
+    int64_t best = 0;
+    int best_i = -1;
+    for (int i = 0; i < 4; i++) {
+        PsiiSlotCard *c = &out[i];
+        memset(c, 0, sizeof *c);
+        snprintf(c->when, sizeof c->when, "unknown");
+        if (!sram) continue;
+        const uint8_t *s = sram + i * SLOT_BYTES;
+        if (!slot_real(s)) continue;
+        c->present = 1;
+        int count = word_at(s, COUNT_AT);
+        if (count < 1) count = 1;
+        if (count > 5) count = 5;
+        for (int m = 0; m < count; m++) {
+            int id = word_at(s, ID_AT + m * 2);
+            if (id < 0 || id > 7) id = 0;
+            letter_name(s + NAME_AT + id * 4, c->names[c->members], sizeof c->names[0]);
+            if (!c->names[c->members][0]) continue;
+            int lv = word_at(s, id * 0x40 + LEVEL_AT);
+            c->levels[c->members] = lv < 0 || lv > 99 ? 0 : lv;
+            c->members++;
+        }
+        int planet = word_at(s, PLANET_AT);
+        c->planet = planet == 0 || planet == 1 ? planet : 2;
+        if (times_of[i] > 0) {
+            c->dated = 1;
+            format_time(times_of[i], c->when, sizeof c->when);
+            if (times_of[i] >= best) {
+                best = times_of[i];
+                best_i = i;
+            }
+        }
+    }
+    if (best_i >= 0) out[best_i].newest = 1;
+}
