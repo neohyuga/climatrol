@@ -5,6 +5,7 @@
  * vblank_routine and ends the wait. PSII's HBlank handler is a bare `rte`, so no
  * line interrupts are delivered.
  */
+#include "cheats.h"
 #include "frame.h"
 #include "m68k.h"
 #include "sound.h"
@@ -62,6 +63,7 @@ void frame_run(void) {
     const int16_t *audio;
     int n = sound_end_frame(&audio);
     platform_audio(audio, n);
+    psii_cheat_apply();
 }
 
 void psii_wait_vblank(void) {

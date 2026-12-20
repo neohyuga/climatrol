@@ -1,5 +1,6 @@
 /* SDL3 front end: window, keyboard, 60 Hz pacing, battery save. */
 #include "bus.h"
+#include "cheats.h"
 #include "diag.h"
 #include "frame.h"
 #include "padmap.h"
@@ -614,6 +615,8 @@ static int boot_game(const char *rom, const char *save_explicit) {
     wcfg = cfg.win;
     psii_wide_set(cfg.widescreen);
     psii_touch_set_opacity(wcfg.touch_opacity / 100.f);
+    psii_cheat_set_exp(cfg.exp_mult);
+    psii_cheat_set_mst(cfg.mst_mult);
     return psii_load(rom, sram_path);
 }
 

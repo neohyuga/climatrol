@@ -1,5 +1,6 @@
 #include "run.h"
 #include "bus.h"
+#include "cheats.h"
 #include "frame.h"
 #include "m68k.h"
 #include "userdir.h"
@@ -79,6 +80,7 @@ int psii_load(const char *rom_path, const char *sram_path) {
     memset(bus_sram, 0, sizeof bus_sram);
     bus_sram_dirty = 0;
     bus_pad[0] = bus_pad[1] = 0;
+    psii_cheat_reset();
     bus_init(rom, (uint32_t)n);
     if (sram_path) {
         size_t m;

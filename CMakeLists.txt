@@ -40,7 +40,7 @@ if(NOT EXISTS ${CHIPS_DIR}/z80.h)
 endif()
 
 # Hardware: bus, VDP, sound, frame loop. z80_impl.c is the chips header (zlib); its warnings are not ours.
-add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c psii/userdir.c psii/wide.c psii/z80_impl.c
+add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c psii/userdir.c psii/wide.c psii/cheats.c psii/z80_impl.c
   psii/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
 target_include_directories(psii_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
 target_include_directories(psii_hw PUBLIC psii)
@@ -85,6 +85,11 @@ target_compile_options(psii_menu_test PRIVATE ${WARN})
 add_executable(psii_save_test psii/save_test.c)
 target_link_libraries(psii_save_test PRIVATE psii_hw psii_code psii_hw)
 target_compile_options(psii_save_test PRIVATE ${WARN})
+
+# Battle reward multipliers, no window and no ROM.
+add_executable(psii_cheat_test psii/cheat_test.c psii/cheats.c)
+target_include_directories(psii_cheat_test PRIVATE psii)
+target_compile_options(psii_cheat_test PRIVATE ${WARN})
 
 # Ten start-and-return trips, no window. psii_cycle_test rom.bin save.sram
 add_executable(psii_cycle_test psii/cycle_test.c)

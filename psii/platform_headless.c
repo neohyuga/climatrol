@@ -2,9 +2,11 @@
  *
  *   psii_headless rom.bin [--sram file] [--frames N] [--shot DIR] [--every K]
  *                 [--wide off|16:9|21:9]
+ *                 [--cheat exp=N] [--cheat mst=N]   N is 1, 2, 3, 4, or 8
  *                 [--press BTN@FRAME+LEN ...]      BTN: up down left right a b c start
  */
 #include "bus.h"
+#include "cheats.h"
 #include "diag.h"
 #include "frame.h"
 #include "run.h"
@@ -96,6 +98,19 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--wav") && i + 1 < argc) { wav = fopen(argv[++i], "wb"); if (wav) { char z[44] = {0}; fwrite(z, 1, 44, wav); } }
         else if (!strcmp(argv[i], "--fuzz") && i + 2 < argc) { fuzz_seed = atol(argv[++i]); fuzz_from = atol(argv[++i]); }
         else if (!strcmp(argv[i], "--sram") && i + 1 < argc) sram_file = argv[++i];
+        else if (!strcmp(argv[i], "--cheat") && i + 1 < argc) {
+            const char *s = argv[++i];
+            char *end = NULL;
+            const char *num = NULL;
+            int (*set)(int) = NULL;
+            if (!strncmp(s, "exp=", 4)) { num = s + 4; set = psii_cheat_set_exp; }
+            else if (!strncmp(s, "mst=", 4)) { num = s + 4; set = psii_cheat_set_mst; }
+            long n = num ? strtol(num, &end, 10) : 0;
+            if (!set || !num || !num[0] || !end || *end || !set((int)n)) {
+                fprintf(stderr, "cheat is exp=N or mst=N, with N one of 1, 2, 3, 4, 8\n");
+                return 2;
+            }
+        }
         else if (!strcmp(argv[i], "--wide") && i + 1 < argc) {
             const char *s = argv[++i];
             int m = PSII_WIDE_OFF;
@@ -115,7 +130,10 @@ int main(int argc, char **argv) {
                 }
         } else rom = argv[i];
     }
-    if (!rom) { fprintf(stderr, "usage: psii_headless rom.bin [--wide off|16:9|21:9] [options]\n"); return 2; }
+    if (!rom) {
+        fprintf(stderr, "usage: psii_headless rom.bin [--wide off|16:9|21:9] [--cheat exp=N] [--cheat mst=N] [options]\n");
+        return 2;
+    }
     if (!psii_load(rom, sram_file)) return 1;
     psii_run();
     return 0;
