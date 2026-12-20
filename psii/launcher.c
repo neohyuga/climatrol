@@ -38,6 +38,7 @@ static void copy_text(char *dst, size_t n, const char *s) {
     snprintf(dst, n, "%s", s);
 }
 
+#ifndef __ANDROID__
 static void *file_bytes(const char *path, size_t *n) {
     FILE *f = fopen(path, "rb");
     if (!f) return NULL;
@@ -51,6 +52,7 @@ static void *file_bytes(const char *path, size_t *n) {
     *n = (size_t)len;
     return b;
 }
+#endif
 
 static void *load_font_file(size_t *n) {
 #ifdef __ANDROID__

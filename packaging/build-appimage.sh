@@ -30,8 +30,18 @@ export APPIMAGE_EXTRACT_AND_RUN=1
     "$tool" --appdir AppDir \
         --executable "$root/build/cmake/psii" \
         --desktop-file "$root/packaging/psii-recomp.desktop" \
-        --icon-file "$root/packaging/psii-recomp.png" \
-        --output appimage
+        --icon-file "$root/packaging/psii-recomp.png"
+)
+mkdir -p "$root/dist/AppDir/usr/share/psii-recomp"
+cp "$root/res/fonts/NotoSans-Regular.ttf" "$root/res/fonts/OFL.txt" \
+    "$root/dist/AppDir/usr/share/psii-recomp/"
+if find "$root/dist/AppDir" -name 'psii.bin' -o -name 'psii_*.c' -o -name 'save.sram' | grep -q .; then
+    echo "AppDir contains a ROM, a save, or generated C" >&2
+    exit 1
+fi
+(
+    cd "$root/dist"
+    "$tool" --appdir AppDir --output appimage
 )
 built=$(find "$root/dist" -maxdepth 1 -name '*.AppImage' -printf '%f\n')
 if [[ "$built" != "psii-recomp-x86_64.AppImage" ]]; then

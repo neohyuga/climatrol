@@ -45,7 +45,8 @@ for need in "$BT/aapt2" "$BT/d8" "$BT/zipalign" "$BT/apksigner" "$JAR" "$TOOLCHA
     exit 1
   fi
 done
-for lic in "$ROOT/LICENSE" "$SDL_SRC/LICENSE.txt" "$ROOT/third_party/chips/LICENSE" "$ROOT/third_party/ymfm/LICENSE"; do
+for lic in "$ROOT/LICENSE" "$SDL_SRC/LICENSE.txt" "$ROOT/third_party/chips/LICENSE" "$ROOT/third_party/ymfm/LICENSE" \
+  "$ROOT/res/fonts/NotoSans-Regular.ttf" "$ROOT/res/fonts/OFL.txt"; do
   if [ ! -f "$lic" ]; then
     echo "missing licence $lic" >&2
     exit 1
@@ -115,6 +116,8 @@ cp "$ROOT/LICENSE" "$OUT/assets/LICENSE-GPL-3.0.txt"
 cp "$SDL_SRC/LICENSE.txt" "$OUT/assets/LICENSE-SDL3.txt"
 cp "$ROOT/third_party/chips/LICENSE" "$OUT/assets/LICENSE-chips.txt"
 cp "$ROOT/third_party/ymfm/LICENSE" "$OUT/assets/LICENSE-ymfm.txt"
+cp "$ROOT/res/fonts/NotoSans-Regular.ttf" "$OUT/assets/NotoSans-Regular.ttf"
+cp "$ROOT/res/fonts/OFL.txt" "$OUT/assets/OFL.txt"
 "$BT/aapt2" compile --dir "$ROOT/android/res" -o "$J/res.zip"
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$JAR" --manifest "$ROOT/android/AndroidManifest.xml" \
   --min-sdk-version "$MIN_API" --target-sdk-version "$TARGET_API" \
@@ -162,6 +165,14 @@ mkdir -p "$ROOT/dist"
 APK=$ROOT/dist/psii-recomp-arm64.apk
 "$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "file:$PASS" --ks-key-alias psii --out "$APK" "$OUT/aligned.apk"
 "$BT/apksigner" verify --verbose "$APK"
+if unzip -l "$APK" | grep -E '(^|/)(psii\.bin|save\.sram|psii_[0-9]+\.c)$'; then
+  echo "APK contains a ROM, a save, or generated C" >&2
+  exit 1
+fi
+if ! unzip -l "$APK" | grep -q 'NotoSans-Regular.ttf' || ! unzip -l "$APK" | grep -q 'OFL.txt'; then
+  echo "APK is missing the Noto font or its licence" >&2
+  exit 1
+fi
 echo "$VERSION_CODE" > "$OUT/last-version-code"
 echo "Keep $KEYSTORE and $PASS. Android installs an update only over this key."
 ls -la "$APK"
