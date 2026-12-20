@@ -5,9 +5,11 @@
 #include "padmap.h"
 #include "run.h"
 #include "sound.h"
+#include "settings.h"
 #include "touch.h"
 #include "userdir.h"
 #include "wincfg.h"
+#include "wide.h"
 #ifdef __ANDROID__
 #include "platform_android.h"
 #endif
@@ -502,6 +504,14 @@ PSII_DESKTOP_ONLY static void usage(FILE *out) {
         "Pad: D-pad and left stick, west = A, south = B, east = C, Start = Start.\n");
 }
 
+static void load_window(void) {
+    PsiiLauncherCfg cfg;
+    psii_launcher_cfg_load(&cfg);
+    wcfg = cfg.win;
+    psii_wide_set(cfg.widescreen);
+    psii_touch_set_opacity(wcfg.touch_opacity / 100.f);
+}
+
 static int ensure_sdl(void) {
     if (SDL_WasInit(SDL_INIT_VIDEO)) return 1;
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO | SDL_INIT_GAMEPAD)) {
@@ -720,8 +730,7 @@ static int android_main(void) {
     char message[4600];
     rom_location(where, sizeof where);
     rom_message_android(message, sizeof message, where);
-    psii_window_load(&wcfg);
-    psii_touch_set_opacity(wcfg.touch_opacity / 100.f);
+    load_window();
     wcfg.fullscreen = 1;
     fprintf(stderr, "window: fullscreen%s\n", wcfg.integer_scale ? " integer" : "");
     if (!create_game_window()) return 1;
@@ -782,8 +791,7 @@ int main(int argc, char **argv) {
     rom_message(message, sizeof message, where);
     if (!rom && snprintf(rom_buf, sizeof rom_buf, "%s", where) < (int)sizeof rom_buf && access(rom_buf, F_OK) == 0)
         rom = rom_buf;
-    psii_window_load(&wcfg);
-    psii_touch_set_opacity(wcfg.touch_opacity / 100.f);
+    load_window();
     psii_window_apply(&wcfg, opt_fullscreen, opt_scale);
     fprintf(stderr, "window: %dx%d%s\n", wcfg.width, wcfg.height, wcfg.fullscreen ? " fullscreen" : "");
     for (;;) {

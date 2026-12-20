@@ -160,6 +160,10 @@ int      vdp_plane_cells(int *wcells, int *hcells);   /* the planes' size; retur
 void vdp_render_line(int y, VdpLine *out);
 /* mix a line's layers into 0xAARRGGBB pixels */
 void vdp_compose_line(const VdpLine *l, uint32_t *dst, int width);
+/* Plane pixels only, for widescreen margins. Screen columns [x0, x0+n) are
+ * written to dst. Sprites and the window are not drawn, and the sprite
+ * collision and overflow flags are left alone. */
+void vdp_render_plane_span(int y, int x0, int n, uint32_t *dst);
 uint32_t vdp_color(int index);   /* CRAM entry as 0xFFRRGGBB */
 /* what a composed line shows at column x, as its layer's pixel (palette line and colour, bit 7 priority),
  * and what it would show there with no sprite */

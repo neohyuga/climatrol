@@ -476,6 +476,28 @@ void vdp_line_codes(const VdpLine *l, int x, uint8_t *shown, uint8_t *under) {
     *under = u;
 }
 
+void vdp_render_plane_span(int y, int x0, int n, uint32_t *dst) {
+    if (n <= 0 || !dst) return;
+    if (n > VDP_MAX_W) n = VDP_MAX_W;
+    uint32_t back = vdp_color(vdp.reg[7] & 0x3F);
+    if (!(vdp.reg[1] & 0x40)) {
+        for (int i = 0; i < n; i++) dst[i] = back;
+        return;
+    }
+    uint8_t plane_b[VDP_MAX_W], plane_a[VDP_MAX_W];
+    int mw = vdp_width();
+    render_plane(y, 1, plane_b, NULL, NULL, NULL, NULL, x0, n, mw);
+    render_plane(y, 0, plane_a, NULL, NULL, NULL, NULL, x0, n, mw);
+    for (int i = 0; i < n; i++) {
+        uint8_t b = plane_b[i], a = plane_a[i], c = (uint8_t)(vdp.reg[7] & 0x3F);
+        if (b && !(b & 0x80)) c = b;
+        if (a && !(a & 0x80)) c = a;
+        if (b & 0x80) c = b;
+        if (a & 0x80) c = a;
+        dst[i] = vdp_color(c);
+    }
+}
+
 void vdp_compose_line(const VdpLine *l, uint32_t *dst, int width) {
     for (int x = 0; x < width; x++) {
         uint8_t b = l->plane_b[x], a = l->win_in[x] ? l->window[x] : l->plane_a[x], s = l->sprite[x];

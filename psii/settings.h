@@ -1,11 +1,10 @@
 #ifndef PSII_SETTINGS_H
 #define PSII_SETTINGS_H
+#include "wide.h"
 #include "wincfg.h"
 
 /* Paths stored in config.ini. A longer value is ignored and the default is kept. */
 #define PSII_CFG_PATH 1024
-
-enum { PSII_WIDE_OFF = 0, PSII_WIDE_16_9 = 1, PSII_WIDE_21_9 = 2 };
 
 /* Everything config.ini holds. The window fields are the stage 7 and 8 keys. */
 typedef struct {

@@ -1,6 +1,7 @@
 /* Headless front end: runs N frames with scripted buttons, writes PPM screenshots.
  *
  *   psii_headless rom.bin [--sram file] [--frames N] [--shot DIR] [--every K]
+ *                 [--wide off|16:9|21:9]
  *                 [--press BTN@FRAME+LEN ...]      BTN: up down left right a b c start
  */
 #include "bus.h"
@@ -8,6 +9,7 @@
 #include "frame.h"
 #include "run.h"
 #include "sound.h"
+#include "wide.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -94,6 +96,17 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--wav") && i + 1 < argc) { wav = fopen(argv[++i], "wb"); if (wav) { char z[44] = {0}; fwrite(z, 1, 44, wav); } }
         else if (!strcmp(argv[i], "--fuzz") && i + 2 < argc) { fuzz_seed = atol(argv[++i]); fuzz_from = atol(argv[++i]); }
         else if (!strcmp(argv[i], "--sram") && i + 1 < argc) sram_file = argv[++i];
+        else if (!strcmp(argv[i], "--wide") && i + 1 < argc) {
+            const char *s = argv[++i];
+            int m = PSII_WIDE_OFF;
+            if (!strcmp(s, "16:9")) m = PSII_WIDE_16_9;
+            else if (!strcmp(s, "21:9")) m = PSII_WIDE_21_9;
+            else if (strcmp(s, "off")) {
+                fprintf(stderr, "wide is off, 16:9, or 21:9\n");
+                return 2;
+            }
+            psii_wide_set(m);
+        }
         else if (!strcmp(argv[i], "--press") && i + 1 < argc && npress < 64) {
             char b[16]; long at, len;
             if (sscanf(argv[++i], "%15[a-z]@%ld+%ld", b, &at, &len) == 3)
@@ -102,7 +115,7 @@ int main(int argc, char **argv) {
                 }
         } else rom = argv[i];
     }
-    if (!rom) { fprintf(stderr, "usage: psii_headless rom.bin [options]\n"); return 2; }
+    if (!rom) { fprintf(stderr, "usage: psii_headless rom.bin [--wide off|16:9|21:9] [options]\n"); return 2; }
     if (!psii_load(rom, sram_file)) return 1;
     psii_run();
     return 0;
