@@ -18,7 +18,7 @@ int psii_wide_output_width(void);
 void psii_wide_note(unsigned long long frame);
 
 /* 1 when this frame's extra columns should come from the planes.
- * Field and building screens only, and not while a window, the pause flag,
+ * Field (Level) screens only, and not while a window, the pause flag,
  * or a scripted scene is up. Those stay a centred 320 with a border. */
 int psii_wide_use_planes(void);
 
@@ -39,7 +39,7 @@ static inline int psii_wide_planes_for(int mode, int vdp_w, unsigned screen,
                                       unsigned opened) {
     if (mode != PSII_WIDE_16_9 && mode != PSII_WIDE_21_9) return 0;
     if (vdp_w != 320) return 0;
-    if (screen != 0x0Cu && screen != 0x10u) return 0;   /* Level, Building */
+    if (screen != 0x0Cu) return 0;   /* Level. A Building (0x10) is a small room: its map RAM beyond the room holds the last town. */
     if (paused || window_index || window_active || demo || opened) return 0;
     return 1;
 }

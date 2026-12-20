@@ -11,6 +11,7 @@
 #include "userdir.h"
 #include "wincfg.h"
 #include "wide.h"
+#include "speed.h"
 #include "launcher.h"
 #ifdef __ANDROID__
 #include "platform_android.h"
@@ -41,6 +42,9 @@ static int cycle_trips;
 static Uint64 start_held_ms;
 static SDL_FRect menu_btn;
 static int menu_btn_on;
+static SDL_FRect ff_btn;
+static int ff_btn_on, ff_finger_down;
+static SDL_FingerID ff_finger;
 static int menu_finger_down;
 static SDL_FingerID menu_finger;
 static float menu_down_x, menu_down_y;
@@ -326,6 +330,7 @@ static void draw_touch_controls(void) {
     const char *labels[] = {"^", "v", "<", ">", "A", "B", "C", "Start"};
     for (int i = 0; i < 8; i++) touch_button(rects[i], labels[i], alpha);
     menu_btn_on = 0;
+    ff_btn_on = 0;
     {
         SDL_Rect area = safe_output_pixels(out_w, out_h);
         PsiiTouchRect menu;
@@ -337,6 +342,14 @@ static void draw_touch_controls(void) {
         touch_button(&menu, "MENU", alpha);
         menu_btn = (SDL_FRect){menu.x, menu.y, menu.w, menu.h};
         menu_btn_on = 1;
+        PsiiTouchRect ff = menu;
+        ff.x = menu.x - menu.w - 8.f;
+        if (ff.x < (float)area.x) ff.x = (float)area.x;
+        char label[8];
+        snprintf(label, sizeof label, ">> %dx", psii_speed_get());
+        touch_button(&ff, label, alpha);
+        ff_btn = (SDL_FRect){ff.x, ff.y, ff.w, ff.h};
+        ff_btn_on = 1;
     }
 
     SDL_SetRenderScale(ren, sx, sy);
@@ -346,6 +359,33 @@ static void draw_touch_controls(void) {
         SDL_SetRenderLogicalPresentation(ren, out_w, out_h, SDL_LOGICAL_PRESENTATION_DISABLED);
     else
         SDL_SetRenderLogicalPresentation(ren, lw, lh, mode);
+}
+
+/* ">> 4x" in the corner while fast forward is on (the touch controls say it on their own button). */
+static void draw_speed_note(void) {
+    int sp = psii_speed_get();
+    if (sp <= 1 || touch_controls_visible()) return;
+    int lw = 0, lh = 0;
+    SDL_RendererLogicalPresentation mode = SDL_LOGICAL_PRESENTATION_DISABLED;
+    SDL_GetRenderLogicalPresentation(ren, &lw, &lh, &mode);
+    float sx = 1.f, sy = 1.f;
+    SDL_GetRenderScale(ren, &sx, &sy);
+    float k = mode == SDL_LOGICAL_PRESENTATION_DISABLED && out_h > 0 ? (float)out_h / 224.f : 1.f;
+    if (k < 1.f) k = 1.f;
+    char t[8];
+    snprintf(t, sizeof t, ">> %dx", sp);
+    SDL_SetRenderScale(ren, sx * k, sy * k);
+    float x = 5.f, y = 5.f;
+    if (mode == SDL_LOGICAL_PRESENTATION_DISABLED) {
+        SDL_Rect area = safe_output_pixels(out_w, out_h);
+        x = (float)area.x / k + 5.f;
+        y = (float)area.y / k + 5.f;
+    }
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+    SDL_RenderDebugText(ren, x + 1.f, y + 1.f, t);
+    SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
+    SDL_RenderDebugText(ren, x, y, t);
+    SDL_SetRenderScale(ren, sx, sy);
 }
 
 static uint8_t read_touch(void) {
@@ -467,6 +507,10 @@ void platform_frame(const uint32_t *px, int w, int h) {
             SDL_SetWindowFullscreen(win, fs);
             wcfg.fullscreen = fs;
         }
+        if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_TAB && !e.key.repeat)
+            psii_speed_cycle();
+        if (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)
+            psii_speed_cycle();
         if (e.type == SDL_EVENT_WINDOW_RESIZED) remember_size();
         if (e.type == SDL_EVENT_GAMEPAD_ADDED) open_pad(e.gdevice.which);
         if (e.type == SDL_EVENT_GAMEPAD_REMOVED && pad && SDL_GetGamepadID(pad) == e.gdevice.which) {
@@ -485,9 +529,16 @@ void platform_frame(const uint32_t *px, int w, int h) {
             int on_menu = menu_btn_on && finger_to_output(e.tfinger.x, e.tfinger.y, &ox, &oy) &&
                           ox >= menu_btn.x && oy >= menu_btn.y &&
                           ox < menu_btn.x + menu_btn.w && oy < menu_btn.y + menu_btn.h;
+            int on_ff = ff_btn_on && finger_to_output(e.tfinger.x, e.tfinger.y, &ox, &oy) &&
+                        ox >= ff_btn.x && oy >= ff_btn.y &&
+                        ox < ff_btn.x + ff_btn.w && oy < ff_btn.y + ff_btn.h;
             touch_is_active = 1;
             pad_used = 0;
-            if (on_menu) {
+            if (on_ff) {
+                ff_finger_down = 1;
+                ff_finger = e.tfinger.fingerID;
+                psii_speed_cycle();
+            } else if (on_menu) {
                 menu_finger_down = 1;
                 menu_finger = e.tfinger.fingerID;
                 menu_down_x = ox;
@@ -496,10 +547,13 @@ void platform_frame(const uint32_t *px, int w, int h) {
                 touch_slot(e.tfinger.fingerID, e.tfinger.x, e.tfinger.y, 1);
             }
         } else if (e.type == SDL_EVENT_FINGER_MOTION) {
-            if (!(menu_finger_down && e.tfinger.fingerID == menu_finger))
+            if (!(menu_finger_down && e.tfinger.fingerID == menu_finger) &&
+                !(ff_finger_down && e.tfinger.fingerID == ff_finger))
                 touch_slot(e.tfinger.fingerID, e.tfinger.x, e.tfinger.y, 1);
         } else if (e.type == SDL_EVENT_FINGER_UP || e.type == SDL_EVENT_FINGER_CANCELED) {
-            if (menu_finger_down && e.tfinger.fingerID == menu_finger) {
+            if (ff_finger_down && e.tfinger.fingerID == ff_finger) {
+                ff_finger_down = 0;
+            } else if (menu_finger_down && e.tfinger.fingerID == menu_finger) {
                 float ox, oy;
                 menu_finger_down = 0;
                 if (e.type == SDL_EVENT_FINGER_UP &&
@@ -537,6 +591,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
 #endif
     touch_points_from_fingers();
     draw_touch_controls();
+    draw_speed_note();
     SDL_RenderPresent(ren);
     bus_pad[0] = read_pad();
 
@@ -595,7 +650,8 @@ PSII_DESKTOP_ONLY static void usage(FILE *out) {
         "Mods installs a music pack or a data-only translation. Saves lists\n"
         "each slot with the date it last changed.\n"
         "Game: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits, F10 returns\n"
-        "to the launcher, F11 fullscreen. Hold Start on a pad for 1.5 seconds\n"
+        "to the launcher, F11 fullscreen, Tab cycles fast forward (1x, 2x, 4x;\n"
+        "the music stays at 1x; right shoulder on a pad, the >> button on touch). Hold Start on a pad for 1.5 seconds\n"
         "to return to the launcher.\n"
         "Pad: D-pad and left stick, west = A, south = B, east = C, Start = Start.\n");
 }
@@ -627,6 +683,7 @@ static int boot_game(const char *rom, const char *save_explicit) {
     psii_touch_set_opacity(wcfg.touch_opacity / 100.f);
     psii_cheat_set_exp(cfg.exp_mult);
     psii_cheat_set_mst(cfg.mst_mult);
+    psii_speed_set(1);
     if (!psii_load(rom, sram_path)) {
         const char *why = psii_load_error();
         snprintf(boot_note, sizeof boot_note, "%s", why && why[0] ? why : "could not start");

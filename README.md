@@ -150,7 +150,7 @@ opens on Main.
 `off` is the old 320-wide picture. `16:9` presents 400 pixels and `21:9`
 presents 532. Only the logical frame changes. A 256-wide mode does not widen.
 
-Level and building screens draw the side bars from the map in RAM
+Level (field) screens draw the side bars from the map in RAM
 (`psii/widemap.c`), the way the game draws its own columns: the layout, the
 chunk table, and the camera. The game streams only a 320-pixel view into the
 VDP planes, so the name table beyond it is stale and is not used. A map that
@@ -158,7 +158,8 @@ wraps (the world maps) wraps in the bars; past the edge of one that does not
 (towns, dungeons), the bars show the backdrop. Fixed 512x256 screens keep their
 plane. This holds only while no window, the pause flag, or a scripted scene is
 up. The title, battles, menus, and cutscenes stay 320 wide, centred, with a
-backdrop-coloured border.
+backdrop-coloured border, and so do the insides of buildings: a room is smaller
+than the screen, and the map RAM past it still holds the last town.
 
 Sprites follow the bars. The game drops an object a little past the screen
 (64 pixels left, 32 right) and, in the shipped code, the moment it is left of
@@ -167,6 +168,16 @@ the camera. While a widescreen field frame is shown, `psii_cull_x`,
 `IMM_OVERRIDES` in `tools/emit.py`) measure the object from the camera as a
 signed distance and widen the limits to the bars. With widescreen off they
 return the shipped numbers. Changing the tables needs `python tools/emit.py`.
+
+## Fast forward
+
+Tab cycles 1x, 2x, 4x (the right shoulder button on a pad; the `>>` button beside MENU on touch). The game's
+logic and picture run that many frames for each one shown. The sound driver, which is 68000 code in the ROM and
+runs once a frame from the VBlank handler, is skipped on the frames that are not shown (`psii_sound_tick` returns
+non-zero and `SKIPPING` in `tools/emit.py` makes the routine return at once), so the music and the sound effects
+keep real time. What the game queues for the driver on a skipped frame waits for the next frame that runs it, so
+at 4x a very quick effect can be dropped when the game queues a second one first. The speed is not saved; each
+start is 1x. `psii_headless --speed 2` prints the game frames and the driver's ticks at the end.
 
 ## Cheats
 

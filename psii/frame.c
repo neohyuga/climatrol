@@ -13,6 +13,7 @@
 #include "m68k.h"
 #include "slots.h"
 #include "sound.h"
+#include "speed.h"
 #include "vdp.h"
 #include "wide.h"
 #include "widemap.h"
@@ -27,9 +28,12 @@ void frame_run(void) {
     static VdpLine line;
     int h = vdp_height(), w = vdp_width();
     int out_w = psii_wide_output_width();
-    psii_wide_update();
+    int hidden = psii_speed_frame_begin();      /* fast forward: the game runs, the picture and the sound do not */
+    if (!hidden) psii_wide_update();
     vdp.in_vblank = 0;
-    if (!out_w) {
+    if (hidden) {
+        /* run the game's frame only */
+    } else if (!out_w) {
         /* Widescreen off: the same 320-wide (or 256-wide) picture as before. */
         for (int y = 0; y < h; y++) {
             vdp.line = y;
@@ -41,6 +45,7 @@ void frame_run(void) {
         int planes = psii_wide_use_planes();
         vdp_margin_entry = planes ? psii_widemap_entry : NULL;
         int xoff = (out_w - w) / 2;
+        int right = out_w - w - xoff;
         /* The game's sprites are placed from its camera and kept only a little past the 320 view,
          * so the margins show the sprites it submits and the map the widemap reader draws. */
         vdp_view_x0 = planes ? -xoff : 0;
@@ -54,19 +59,24 @@ void frame_run(void) {
             if (planes) vdp_compose_line(&line, row, out_w);
             else vdp_compose_line(&line, row + xoff, w);
         }
+        (void)right;
         platform_frame(frame_pixels, out_w, h);
     }
-    psii_wide_note(frame_count);
-    frame_count++;
+    if (!hidden) {
+        psii_wide_note(frame_count);
+        frame_count++;
+    }
 
     vdp.in_vblank = 1;
     vdp.line = h;
     if (vdp_vint_enabled()) m68k_interrupt(6, SPIN_PC);
     vdp.in_vblank = 0;
 
-    const int16_t *audio;
-    int n = sound_end_frame(&audio);
-    platform_audio(audio, n);
+    if (!hidden) {
+        const int16_t *audio;
+        int n = sound_end_frame(&audio);
+        platform_audio(audio, n);
+    }
     psii_cheat_apply();
     psii_slots_after_frame(bus_sram_dirty, bus_sram);
 }

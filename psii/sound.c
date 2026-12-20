@@ -17,6 +17,7 @@
  */
 #include "music.h"
 #include "sound.h"
+#include "speed.h"
 #include "z80.h"
 
 #include <string.h>
@@ -150,9 +151,13 @@ void sound_reset_write(uint16_t v) {
 }
 
 void sound_psg_write(uint8_t v) { psg_write(v); }
-void psii_sound_tick(void) {
+int psii_sound_tick(void) {
+    /* A fast-forwarded frame that is not shown does not run the driver: the music and the effects it starts
+     * stay at 1x. What the game queued waits for the next frame that does. */
+    if (psii_speed_skipping()) return 1;
     sound_ticks++;
     psii_music_on_tick();
+    return 0;
 }
 
 int sound_end_frame(const int16_t **out) {

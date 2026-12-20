@@ -1,7 +1,7 @@
 /* Headless front end: runs N frames with scripted buttons, writes PPM screenshots.
  *
  *   psii_headless rom.bin [--sram file] [--frames N] [--shot DIR] [--every K]
- *                 [--wide off|16:9|21:9]
+ *                 [--wide off|16:9|21:9] [--speed 1|2|4]
  *                 [--cheat exp=N] [--cheat mst=N]   N is 1, 2, 3, 4, or 8
  *                 [--music DIR] [--patch FILE] [--mods off]
  *                 [--press BTN@FRAME+LEN ...]      BTN: up down left right a b c start
@@ -16,6 +16,8 @@
 #include "run.h"
 #include "sound.h"
 #include "wide.h"
+#include "speed.h"
+#include "sound.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -75,6 +77,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
     if (shot_dir && ((every && n % every == 0) || n + 1 == max_frames)) shot(px, w, h, n);
     if (n + 1 >= max_frames) {
         fprintf(stderr, "stopped after %ld frames\n", max_frames);
+        fprintf(stderr, "game frames %llu, sound driver ticks %llu\n", psii_speed_game_frames(), (unsigned long long)sound_ticks);
         psii_save_sram(sram_file);
         finish_wav();
         exit(0);
@@ -128,6 +131,14 @@ int main(int argc, char **argv) {
                 return 2;
             }
         }
+        else if (!strcmp(argv[i], "--speed") && i + 1 < argc) {
+            int v = atoi(argv[++i]);
+            if (v != 1 && v != 2 && v != 4) {
+                fprintf(stderr, "speed is 1, 2, or 4\n");
+                return 2;
+            }
+            psii_speed_set(v);
+        }
         else if (!strcmp(argv[i], "--wide") && i + 1 < argc) {
             const char *s = argv[++i];
             int m = PSII_WIDE_OFF;
@@ -148,7 +159,7 @@ int main(int argc, char **argv) {
         } else rom = argv[i];
     }
     if (!rom) {
-        fprintf(stderr, "usage: psii_headless rom.bin [--wide off|16:9|21:9] [--cheat exp=N] [--cheat mst=N] [--music DIR] [--patch FILE] [--mods off] [options]\n");
+        fprintf(stderr, "usage: psii_headless rom.bin [--wide off|16:9|21:9] [--speed 1|2|4] [--cheat exp=N] [--cheat mst=N] [--music DIR] [--patch FILE] [--mods off] [options]\n");
         return 2;
     }
     if (mods_off) {
