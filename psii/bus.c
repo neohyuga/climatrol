@@ -64,6 +64,7 @@ void bus_init(const uint8_t *rom, uint32_t size) {
     m68k_rom_size = size;
     m68k_rom_fast = size;
     memset(m68k_ram, 0, sizeof m68k_ram);
+    pad_th[0] = pad_th[1] = 0x40;
     sound_init();
     vdp_reset();
 }

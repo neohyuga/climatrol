@@ -76,16 +76,37 @@ add_executable(psii_touch_test psii/touch_test.c psii/touch.c)
 target_include_directories(psii_touch_test PRIVATE psii)
 target_compile_options(psii_touch_test PRIVATE ${WARN})
 
+# Launcher pages, no SDL and no window.
+add_executable(psii_menu_test psii/menu_test.c psii/menu.c psii/settings.c psii/wincfg.c psii/userdir.c)
+target_include_directories(psii_menu_test PRIVATE psii)
+target_compile_options(psii_menu_test PRIVATE ${WARN})
+
 # Save-path and in-game save check (no window). psii_save_test rom.bin save.sram
 add_executable(psii_save_test psii/save_test.c)
 target_link_libraries(psii_save_test PRIVATE psii_hw psii_code psii_hw)
 target_compile_options(psii_save_test PRIVATE ${WARN})
 
+# Ten start-and-return trips, no window. psii_cycle_test rom.bin save.sram
+add_executable(psii_cycle_test psii/cycle_test.c)
+target_link_libraries(psii_cycle_test PRIVATE psii_hw psii_code psii_hw)
+target_compile_options(psii_cycle_test PRIVATE ${WARN})
+
 # The game: SDL3 window, input, pacing, saves.
 # Android's SDL activity loads libmain.so and calls SDL_main. Desktop stays an executable.
+execute_process(
+  COMMAND git rev-parse --short=12 HEAD
+  WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+  OUTPUT_VARIABLE PSII_GIT_REV
+  OUTPUT_STRIP_TRAILING_WHITESPACE
+  ERROR_QUIET
+  RESULT_VARIABLE PSII_GIT_RC)
+if(NOT PSII_GIT_RC EQUAL 0 OR NOT PSII_GIT_REV)
+  set(PSII_GIT_REV "dev")
+endif()
+
 find_package(SDL3 CONFIG)
 if(SDL3_FOUND)
-  set(PSII_SDL_SOURCES psii/platform_sdl.c psii/padmap.c psii/wincfg.c psii/settings.c psii/touch.c)
+  set(PSII_SDL_SOURCES psii/platform_sdl.c psii/padmap.c psii/wincfg.c psii/settings.c psii/touch.c psii/menu.c psii/launcher.c)
   if(ANDROID)
     list(APPEND PSII_SDL_SOURCES psii/platform_android.c)
   endif()
@@ -94,10 +115,14 @@ if(SDL3_FOUND)
     # ymfm is C++. The NDK only pulls in the static C++ runtime if the link is C++.
     set_property(TARGET main PROPERTY LINKER_LANGUAGE CXX)
     target_link_libraries(main PRIVATE psii_hw psii_code psii_hw SDL3::SDL3)
+    target_include_directories(main PRIVATE ${CMAKE_SOURCE_DIR}/third_party/stb)
+    target_compile_definitions(main PRIVATE PSII_VERSION="${PSII_GIT_REV}")
     target_compile_options(main PRIVATE ${WARN})
   else()
     add_executable(psii ${PSII_SDL_SOURCES})
     target_link_libraries(psii PRIVATE psii_hw psii_code psii_hw SDL3::SDL3)
+    target_include_directories(psii PRIVATE ${CMAKE_SOURCE_DIR}/third_party/stb)
+    target_compile_definitions(psii PRIVATE PSII_VERSION="${PSII_GIT_REV}")
     target_compile_options(psii PRIVATE ${WARN})
   endif()
 else()

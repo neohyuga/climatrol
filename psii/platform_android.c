@@ -54,6 +54,26 @@ int psii_android_copy_uri(const char *uri, const char *dest) {
     return ok;
 }
 
+int psii_android_export_file(const char *src, const char *uri) {
+    if (!src || !src[0] || !uri || !uri[0]) return 0;
+    FILE *f = fopen(src, "rb");
+    if (!f) return 0;
+    uint8_t buf[16384];
+    size_t n = fread(buf, 1, sizeof buf, f);
+    int extra = fgetc(f);
+    fclose(f);
+    if (extra != EOF || (n != 8192 && n != 16384)) return 0;
+    SDL_IOStream *out = SDL_IOFromFile(uri, "wb");
+    if (!out) {
+        fprintf(stderr, "cannot open %s: %s\n", uri, SDL_GetError());
+        return 0;
+    }
+    size_t wrote = SDL_WriteIO(out, buf, n);
+    SDL_CloseIO(out);
+    if (wrote != n) fprintf(stderr, "could not write %s\n", uri);
+    return wrote == n;
+}
+
 void psii_android_move_to_back(void) {
     JNIEnv *env = (JNIEnv *)SDL_GetAndroidJNIEnv();
     jobject activity = (jobject)SDL_GetAndroidActivity();
