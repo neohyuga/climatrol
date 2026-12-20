@@ -42,13 +42,21 @@ HOOKS = [
     # Each run of the 68000 sound driver (called from the VBlank handler): numbers the
     # sound ticks.
     ("SoundDriverInput", 0, "btst\t#$6, ($FFFFF8).l", "psii_sound_tick"),
+    # RunObject's sprite x: d0 = x - Camera_X_pos_BG + $80, which a widescreen frame needs signed (the game
+    # drops an object the moment it is left of the camera) before the two compares below keep it or not.
+    ("loc_3E4", 0x5A, "cmpi.w\t#$40, d0", "psii_cull_x"),
 ]
 
 # Immediates the runtime supplies instead: (label, byte offset, instruction it
 # must be, C expression). None for PSII yet.
 ESSENTIAL = {"psii_wait_vblank", "psii_sound_tick"}   # the hooks any program needs: the frame, the sound's tick
-IMM_OVERRIDES = []
-OVERRIDE_PROTOTYPES = []
+IMM_OVERRIDES = [
+    # RunObject keeps an object whose sprite x (screen + $80) is above the first and below the second.
+    # Unchanged unless a widescreen field frame is being drawn (psii/wide.c).
+    ("loc_3E4", 0x5A, "cmpi.w\t#$40, d0", "psii_cull_lo()"),
+    ("loc_3E4", 0x62, "cmpi.w\t#$1E0, d0", "psii_cull_hi()"),
+]
+OVERRIDE_PROTOTYPES = ["uint32_t psii_cull_lo(void);", "uint32_t psii_cull_hi(void);"]
 
 # Alternative names for labels (none in this disassembly)
 LABEL_ALIASES = {}

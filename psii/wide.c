@@ -11,6 +11,7 @@
 #define WINDOW_ADDR  0xDE10u
 #define ACTIVE_ADDR  0xCD10u
 #define DEMO_ADDR    0xF750u
+#define OPENED_ADDR  0xDE04u   /* Windows_opened_num */
 
 static int mode;
 static int log_on = -1;
@@ -26,10 +27,25 @@ static unsigned word_at(unsigned addr) {
     return (unsigned)m68k_ram[addr] << 8 | m68k_ram[addr + 1];
 }
 
-int psii_wide_use_planes(void) {
+static int raw_planes(void) {
     return psii_wide_planes_for(mode, vdp_width(), m68k_ram[SCREEN_ADDR],
                                 word_at(PAUSED_ADDR), word_at(WINDOW_ADDR),
-                                word_at(ACTIVE_ADDR), word_at(DEMO_ADDR));
+                                word_at(ACTIVE_ADDR), word_at(DEMO_ADDR), word_at(OPENED_ADDR));
+}
+
+static int clear_frames, stable;
+
+void psii_wide_update(void) {
+    if (raw_planes()) {
+        if (clear_frames < 1000) clear_frames++;
+    } else {
+        clear_frames = 0;
+    }
+    stable = clear_frames >= PSII_WIDE_SETTLE;
+}
+
+int psii_wide_use_planes(void) {
+    return stable;
 }
 
 int psii_wide_output_width(void) {
@@ -47,4 +63,44 @@ void psii_wide_note(unsigned long long frame) {
     fprintf(stderr, "wide: frame %llu screen %u paused %u window %u active %u demo %u planes %d out %d\n",
             frame, (unsigned)m68k_ram[SCREEN_ADDR], word_at(PAUSED_ADDR), word_at(WINDOW_ADDR),
             word_at(ACTIVE_ADDR), word_at(DEMO_ADDR), psii_wide_use_planes(), psii_wide_output_width());
+}
+
+/* Sprite culling for the margins. Active only while a widescreen frame shows the field. */
+#define OBJ_X_POS      0x0Au   /* x_pos(a0) */
+#define OBJ_RENDER     0x02u   /* render_flags(a0) */
+#define CAM_X_BG_ADDR  0xF71Eu
+#define MAX_X_ADDR     0xF722u
+#define MAP_FLAGS_ADDR 0xF712u
+
+static int cull_active(void) {
+    return psii_wide_output_width() && psii_wide_use_planes();
+}
+
+uint32_t psii_cull_lo(void) {
+    if (!cull_active()) return 0x40;
+    int xoff = (psii_wide_output_width() - 320) / 2;
+    int lo = 0x80 - xoff - 32;
+    return lo > 0 ? (uint32_t)lo : 0;
+}
+
+uint32_t psii_cull_hi(void) {
+    if (!cull_active()) return 0x1E0;
+    int right = (psii_wide_output_width() - 320) / 2;
+    return 0x1E0u + (uint32_t)right;
+}
+
+void psii_cull_x(void) {
+    if (!cull_active()) return;
+    unsigned a0 = m68k.a[0] & 0xFFFFu;
+    if (m68k_ram[a0 + OBJ_RENDER] & 0x10) return;          /* fixed to the screen: d0 is already a screen position */
+    int x = (int)word_at(a0 + OBJ_X_POS);
+    int cam = (int)word_at(CAM_X_BG_ADDR);
+    int max = (int)word_at(MAX_X_ADDR);
+    int d = x - cam;
+    if (word_at(MAP_FLAGS_ADDR) == 0 && max > 0) {           /* the map wraps: the nearer way round */
+        if (d > max / 2) d -= max;
+        else if (d < -max / 2) d += max;
+    }
+    d += 0x80;
+    m68k.d[0] = (m68k.d[0] & 0xFFFF0000u) | (uint32_t)(d < 0 ? 0 : d & 0xFFFF);
 }

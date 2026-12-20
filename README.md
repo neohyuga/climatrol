@@ -121,14 +121,25 @@ opens on Main.
 ## Widescreen
 
 `off` is the old 320-wide picture. `16:9` presents 400 pixels and `21:9`
-presents 532. Only the logical frame changes. Sprites stay inside the centre
-320, and a 256-wide mode does not widen.
+presents 532. Only the logical frame changes. A 256-wide mode does not widen.
 
-Level and building screens copy the scrolled name table into the side bars,
-and only while no window, the pause flag, or a scripted scene is up. The
-title, battles, menus, and cutscenes stay 320 wide, centred, with a
-backdrop-coloured border. The bars are that name table, so an edge can wrap,
-repeat, or be stale. They are not a separate map.
+Level and building screens draw the side bars from the map in RAM
+(`psii/widemap.c`), the way the game draws its own columns: the layout, the
+chunk table, and the camera. The game streams only a 320-pixel view into the
+VDP planes, so the name table beyond it is stale and is not used. A map that
+wraps (the world maps) wraps in the bars; past the edge of one that does not
+(towns, dungeons), the bars show the backdrop. Fixed 512x256 screens keep their
+plane. This holds only while no window, the pause flag, or a scripted scene is
+up. The title, battles, menus, and cutscenes stay 320 wide, centred, with a
+backdrop-coloured border.
+
+Sprites follow the bars. The game drops an object a little past the screen
+(64 pixels left, 32 right) and, in the shipped code, the moment it is left of
+the camera. While a widescreen field frame is shown, `psii_cull_x`,
+`psii_cull_lo`, and `psii_cull_hi` (`psii/wide.c`, wired in through `HOOKS` and
+`IMM_OVERRIDES` in `tools/emit.py`) measure the object from the camera as a
+signed distance and widen the limits to the bars. With widescreen off they
+return the shipped numbers. Changing the tables needs `python tools/emit.py`.
 
 ## Cheats
 

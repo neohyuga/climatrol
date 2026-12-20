@@ -281,6 +281,7 @@ static void render_plane(int y, int plane, uint8_t *out, uint16_t *entries, uint
         int px = (x - hscroll) & (pw - 1);
         int py = (y + vscroll) & (ph - 1);
         uint16_t e = nt_entry(base, px >> 3, py >> 3, wcells);
+        int from_map = 0;                          /* a margin tile read from the map, not the name table */
         if ((unsigned)x >= (unsigned)mode_w && vdp_margin_entry) {   /* widescreen margins (widemap.c) */
             int m = vdp_margin_entry(plane, x, y, px, py);
             if (m == -2) {
@@ -291,12 +292,12 @@ static void render_plane(int y, int plane, uint8_t *out, uint16_t *entries, uint
                 if (cells_out) cells_out[i] = 0xFFFF;
                 continue;
             }
-            if (m >= 0) e = (uint16_t)m;
+            if (m >= 0) { e = (uint16_t)m; from_map = 1; }
         }
         const uint8_t *src = vdp.vram;
         uint8_t below = 0;
         uint16_t back = 0xFFFF;
-        if (plane == 0 && vdp_plane_a_override && wcells == 64 && py < 256) {
+        if (!from_map && plane == 0 && vdp_plane_a_override && wcells == 64 && py < 256) {
             int cell = (py >> 3) * 64 + (px >> 3);
             uint16_t o = vdp_plane_a_override[cell];
             if (o != 0xFFFF) {
@@ -306,10 +307,10 @@ static void render_plane(int y, int plane, uint8_t *out, uint16_t *entries, uint
                     if ((vdp_plane_a_flags[cell] & 2) && vdp_tile_shadow) src = vdp_tile_shadow;
                 }
             }
-            if (vdp_plane_a_back && vdp_tile_shadow) back = vdp_plane_a_back[cell];
+            if (!from_map && vdp_plane_a_back && vdp_tile_shadow) back = vdp_plane_a_back[cell];
         }
         out[i] = tile_pixel_in(src, e, px & 7, py & 7);
-        if (back != 0xFFFF) {                     /* someone behind (or in front of a low cell) */
+        if (!from_map && back != 0xFFFF) {                     /* someone behind (or in front of a low cell) */
             uint8_t p = tile_pixel_in(vdp_tile_shadow, back, px & 7, py & 7);
             if (p && (!out[i] || ((back & 0x8000) && !(e & 0x8000)))) {
                 out[i] = p;
@@ -318,7 +319,7 @@ static void render_plane(int y, int plane, uint8_t *out, uint16_t *entries, uint
             }
         }
         const VdpCellArt *art = plane == 0 ? vdp_plane_a_art : plane == 1 ? vdp_plane_b_art : NULL;
-        if (art && wcells == 64 && py < 256) {                                 /* a mod's picture for this cell */
+        if (!from_map && art && wcells == 64 && py < 256) {                                 /* a mod's picture for this cell */
             const VdpCellArt *ca = &art[(py >> 3) * 64 + (px >> 3)];
             if (ca->px) {
                 uint8_t v = ca->px[(py & 7) * 8 + (px & 7)];

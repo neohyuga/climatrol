@@ -40,7 +40,7 @@ if(NOT EXISTS ${CHIPS_DIR}/z80.h)
 endif()
 
 # Hardware: bus, VDP, sound, frame loop. z80_impl.c is the chips header (zlib); its warnings are not ours.
-add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c psii/userdir.c psii/wide.c psii/cheats.c psii/z80_impl.c
+add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c psii/userdir.c psii/wide.c psii/widemap.c psii/cheats.c psii/z80_impl.c
   psii/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
 target_include_directories(psii_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
 target_include_directories(psii_hw PUBLIC psii)
@@ -67,6 +67,10 @@ target_include_directories(psii_padmap_test PRIVATE psii)
 target_compile_options(psii_padmap_test PRIVATE ${WARN})
 
 # Which screens get plane margins. No SDL and no running game.
+add_executable(psii_widemap_test psii/widemap_test.c psii/widemap.c)
+target_include_directories(psii_widemap_test PRIVATE psii)
+target_compile_options(psii_widemap_test PRIVATE ${WARN})
+
 add_executable(psii_wide_test psii/wide_test.c)
 target_include_directories(psii_wide_test PRIVATE psii)
 target_compile_options(psii_wide_test PRIVATE ${WARN})

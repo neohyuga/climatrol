@@ -5,12 +5,15 @@
  * vblank_routine and ends the wait. PSII's HBlank handler is a bare `rte`, so no
  * line interrupts are delivered.
  */
+#include <stddef.h>
+
 #include "cheats.h"
 #include "frame.h"
 #include "m68k.h"
 #include "sound.h"
 #include "vdp.h"
 #include "wide.h"
+#include "widemap.h"
 
 #define VBLANK_ROUTINE 0xF62Au         /* vblank_routine = $FFFFF62A */
 #define SPIN_PC 0x6B90u                /* WaitForVBlank's `tst.b`: where the interrupted code resumes */
@@ -22,6 +25,7 @@ void frame_run(void) {
     static VdpLine line;
     int h = vdp_height(), w = vdp_width();
     int out_w = psii_wide_output_width();
+    psii_wide_update();
     vdp.in_vblank = 0;
     if (!out_w) {
         /* Widescreen off: the same 320-wide (or 256-wide) picture as before. */
@@ -33,22 +37,20 @@ void frame_run(void) {
         platform_frame(frame_pixels, w, h);
     } else {
         int planes = psii_wide_use_planes();
+        vdp_margin_entry = planes ? psii_widemap_entry : NULL;
         int xoff = (out_w - w) / 2;
-        int right = out_w - w - xoff;
-        /* The centre is rendered at the normal view, so sprite limits stay put. */
-        vdp_view_x0 = 0;
-        vdp_view_w = w;
+        /* The game's sprites are placed from its camera and kept only a little past the 320 view,
+         * so the margins show the sprites it submits and the map the widemap reader draws. */
+        vdp_view_x0 = planes ? -xoff : 0;
+        vdp_view_w = planes ? out_w : w;
         for (int y = 0; y < h; y++) {
             vdp.line = y;
             vdp_render_line(y, &line);
             uint32_t *row = &frame_pixels[y * VDP_MAX_W];
             uint32_t border = vdp_color(line.backdrop);
             for (int x = 0; x < out_w; x++) row[x] = border;
-            vdp_compose_line(&line, row + xoff, w);
-            if (planes) {
-                if (xoff > 0) vdp_render_plane_span(y, -xoff, xoff, row);
-                if (right > 0) vdp_render_plane_span(y, w, right, row + xoff + w);
-            }
+            if (planes) vdp_compose_line(&line, row, out_w);
+            else vdp_compose_line(&line, row + xoff, w);
         }
         platform_frame(frame_pixels, out_w, h);
     }
