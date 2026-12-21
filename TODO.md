@@ -3,7 +3,9 @@
 Things known and not done, newest first. The PSIV half of the project has its own lists in `docs/IDEAS.md`.
 
 ## Modern menus
-- The field menu is drawn over the picture: the five-row menu, the character list, and an item list (seen: KNIFE, CARBONSUIT, SHOES, each equipped). Battle commands and shops are filled from RAM the same way. No headless run reached a battle or a shop, so those pictures were not looked at. Strength, techniques, equip, state, and order were not shot either.
+- The field menu is drawn over the picture: the five-row menu, the character list, and an item list. Strength, techniques, equip, state, and order were not shot.
+- Battle menus were looked at (forced with `psii_headless_modern --battle FRAME[:FORMATION]`, which pokes the game mode, for pictures only): the command bar (Left and Right, drawn as a row of buttons), the tech list and the item list sit in a compact panel at the right, above the status bar, with the scene dimmed. The game's own list window stays visible beside it. Not shot: enemy target (a single group opens no window), Fight/Strategy, tech and item "used" lines, a vehicle battle.
+- Shops and the clinic are the game's own windows (they looked worse redrawn).
 - Name entry (`$24`) and the Library (`$26`) stay the game's own windows. House, profile, regroup, and tower windows do too.
 - A tap on a save card queues D-pad edges and then C. It is wired for a finger and a real mouse button, and it was not tried in a window.
 - Portraits and the Erase / Save / Load title are on the slot cards.

@@ -55,6 +55,7 @@ typedef struct {
     char money[24];          /* empty when this screen has no meseta line */
     int rows;
     int selected;            /* -1 when the window has no cursor */
+    int horizontal;          /* the game's cursor moves left and right (the battle command icons) */
     PsiiModernRow row[PSII_MODERN_ROWS];
 } PsiiModernList;
 

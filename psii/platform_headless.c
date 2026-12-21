@@ -4,6 +4,7 @@
  *                 [--wide off|16:9|21:9] [--speed 1|2|4]
  *                 [--cheat exp=N] [--cheat mst=N]   N is 1, 2, 3, 4, or 8
  *                 [--music DIR] [--patch FILE] [--mods off]
+ *                 [--battle FRAME[:FORMATION]]      force a battle at that frame (pictures only)
  *                 [--press BTN@FRAME+LEN ...]      BTN: up down left right a b c start
  *
  * --mods off ignores --music and --patch. --sram is still the only save flag.
@@ -18,6 +19,7 @@
 #include "wide.h"
 #include "speed.h"
 #include "modern.h"
+#include "m68k.h"
 #include "sound.h"
 
 #include <stdio.h>
@@ -33,6 +35,7 @@ static int mods_off;
 static struct { int bit; long at, len; } presses[64];
 static int npress;
 static long fuzz_seed, fuzz_from;
+static long battle_at = -1, battle_formation;   /* --battle FRAME[:FORMATION]: start a battle by hand (for pictures) */
 
 static FILE *wav;
 static long wav_samples;
@@ -126,6 +129,11 @@ void platform_frame(const uint32_t *px, int w, int h) {
         finish_wav();
         exit(0);
     }
+    if (n == battle_at) {                      /* Enemy_formation $CB00, Game_mode_index $F600 = GameModeID_Battle */
+        m68k_ram[0xCB00] = (uint8_t)(battle_formation >> 8);
+        m68k_ram[0xCB01] = (uint8_t)battle_formation;
+        m68k_ram[0xF600] = 0x14;
+    }
     uint8_t pad = 0;
     for (int i = 0; i < npress; i++)
         if (n + 1 >= presses[i].at && n + 1 < presses[i].at + presses[i].len) pad |= (uint8_t)presses[i].bit;
@@ -150,6 +158,11 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot_dir = argv[++i];
         else if (!strcmp(argv[i], "--every") && i + 1 < argc) every = atol(argv[++i]);
         else if (!strcmp(argv[i], "--wav") && i + 1 < argc) { wav = fopen(argv[++i], "wb"); if (wav) { char z[44] = {0}; fwrite(z, 1, 44, wav); } }
+        else if (!strcmp(argv[i], "--battle") && i + 1 < argc) {
+            char *end = NULL;
+            battle_at = strtol(argv[++i], &end, 10);
+            if (end && *end == ':') battle_formation = strtol(end + 1, NULL, 10);
+        }
         else if (!strcmp(argv[i], "--fuzz") && i + 2 < argc) { fuzz_seed = atol(argv[++i]); fuzz_from = atol(argv[++i]); }
         else if (!strcmp(argv[i], "--sram") && i + 1 < argc) sram_file = argv[++i];
         else if (!strcmp(argv[i], "--music") && i + 1 < argc) music_dir = argv[++i];

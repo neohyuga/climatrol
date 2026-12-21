@@ -226,7 +226,96 @@ static void draw_slots(SDL_Renderer *ren, const SDL_FRect *game, const PsiiModer
         draw_card(ren, k, &box[i], i, &s->card[i], i == s->selected, al);
 }
 
+/* Battle menus: the scene stays visible (slightly dimmed) and a compact panel sits at the right, just above the status bar. */
+static void draw_battle(SDL_Renderer *ren, const SDL_FRect *game, const PsiiModernList *m) {
+    float k = game->h / 224.f;
+    int al = (int)(m->shown * 255.f);
+    if (al < 0) al = 0;
+    if (al > 255) al = 255;
+    fill(ren, game->x, game->y, game->w, game->h, 4, 6, 18, al * 130 / 255);
+    int rows = m->rows < 0 ? 0 : m->rows > PSII_MODERN_ROWS ? PSII_MODERN_ROWS : m->rows;
+    int hint = m->hint[0] != 0;
+    float W = 112.f * k;
+    if (m->horizontal) {
+        /* one row of buttons: the game moves this cursor with Left and Right */
+        float pill = 0.f;
+        for (int i = 0; i < rows; i++) if (tw(m->row[i].left, 13.f * k) + 16.f * k > pill) pill = tw(m->row[i].left, 13.f * k) + 16.f * k;
+        float gapx = 4.f * k;
+        float bw = rows * pill + (rows > 1 ? (rows - 1) * gapx : 0.f) + 16.f * k;
+        float hw = (hint ? tw(m->hint, 11.f * k) : 0.f) + 24.f * k;
+        if (hw > bw) bw = hw;
+        float head2 = 26.f * k + (hint ? 13.f * k : 0.f);
+        float total2 = head2 + 22.f * k + 10.f * k;
+        float x2 = game->x + game->w - bw - 8.f * k;
+        float y2 = game->y + 165.f * k - total2;
+        fill(ren, x2, y2, bw, total2, 12, 16, 40, al * 238 / 255);
+        frame_box(ren, x2, y2, bw, total2, 1.5f * k, GOLD, al);
+        text(ren, x2 + 12.f * k, y2 + 6.f * k, 14.f * k, m->title, GOLD, al);
+        fill(ren, x2 + 8.f * k, y2 + 23.f * k, bw - 16.f * k, 1.f * k, 212, 175, 55, al * 140 / 255);
+        float ly2 = y2 + 28.f * k;
+        if (hint) {
+            text(ren, x2 + 12.f * k, ly2 - 2.f * k, 11.f * k, m->hint, DIM, al);
+            ly2 += 13.f * k;
+        }
+        float px = x2 + (bw - (rows * pill + (rows > 1 ? (rows - 1) * gapx : 0.f))) / 2.f;
+        for (int i = 0; i < rows; i++) {
+            int on = i == m->selected;
+            if (on) {
+                fill(ren, px, ly2, pill, 22.f * k, 44, 56, 104, al * 240 / 255);
+                frame_box(ren, px, ly2, pill, 22.f * k, 1.f * k, GOLD, al);
+            }
+            text(ren, px + (pill - tw(m->row[i].left, 13.f * k)) / 2.f, ly2 + 4.5f * k, 13.f * k, m->row[i].left,
+                 on ? CREAM : (Rgb){196, 200, 214}, al);
+            px += pill + gapx;
+        }
+        return;
+    }
+    for (int i = 0; i < rows; i++) {
+        float need = (tw(m->row[i].left, 13.f * k) + (m->row[i].right[0] ? tw(m->row[i].right, 12.f * k) + 24.f * k : 0.f) +
+                      32.f * k);
+        if (need > W) W = need;
+    }
+    if (hint && tw(m->hint, 11.f * k) + 24.f * k > W) W = tw(m->hint, 11.f * k) + 24.f * k;
+    if (W > game->w - 16.f * k) W = game->w - 16.f * k;
+    float head = 26.f * k + (hint ? 13.f * k : 0.f);
+    float avail = 196.f * k - head - 14.f * k;
+    float row_h = 19.f * k, gap = 2.f * k;
+    if (rows > 0 && rows * (row_h + gap) > avail) {
+        row_h = avail / (float)rows - gap;
+    }
+    float total = head + (rows > 0 ? rows * (row_h + gap) : 0.f) + 10.f * k;
+    /* right edge, resting on the status bar: the enemies and the party stay in view on the left */
+    float x = game->x + game->w - W - 8.f * k;
+    float y = game->y + 165.f * k - total;
+    if (y < game->y + 6.f * k) y = game->y + 6.f * k;
+    fill(ren, x, y, W, total, 12, 16, 40, al * 238 / 255);
+    frame_box(ren, x, y, W, total, 1.5f * k, GOLD, al);
+    text(ren, x + 12.f * k, y + 6.f * k, 14.f * k, m->title, GOLD, al);
+    fill(ren, x + 8.f * k, y + 23.f * k, W - 16.f * k, 1.f * k, 212, 175, 55, al * 140 / 255);
+    float ly = y + 28.f * k;
+    if (hint) {
+        text(ren, x + 12.f * k, ly - 2.f * k, 11.f * k, m->hint, DIM, al);
+        ly += 13.f * k;
+    }
+    for (int i = 0; i < rows; i++) {
+        const PsiiModernRow *r = &m->row[i];
+        int on = i == m->selected;
+        if (on) {
+            fill(ren, x + 6.f * k, ly, W - 12.f * k, row_h, 44, 56, 104, al * 240 / 255);
+            fill(ren, x + 6.f * k, ly, 3.f * k, row_h, GOLD.r, GOLD.g, GOLD.b, al);
+        }
+        float ty = ly + (row_h - 13.f * k) / 2.f;
+        text(ren, x + 16.f * k, ty, 13.f * k, r->left, on ? CREAM : (Rgb){196, 200, 214}, al);
+        if (r->right[0]) {
+            Rgb c = r->mark ? GREEN : on ? GOLD : DIM;
+            text(ren, x + W - 14.f * k - tw(r->right, 12.f * k), ty + 0.5f * k, 12.f * k, r->right, c, al);
+        }
+        ly += row_h + gap;
+    }
+}
+
 static void draw_list(SDL_Renderer *ren, const SDL_FRect *game, const PsiiModernList *m) {
+    if (m->kind == PSII_MODERN_BATTLE) { draw_battle(ren, game, m); return; }
     float k = game->h / 224.f;
     int al = (int)(m->shown * 255.f);
     if (al < 0) al = 0;

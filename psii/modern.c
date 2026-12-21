@@ -170,6 +170,7 @@ static int item_price(unsigned id) {
 static void begin(const char *title) {
     list.rows = 0;
     list.selected = -1;
+    list.horizontal = 0;
     list.money[0] = 0;
     list.hint[0] = 0;
     snprintf(list.title, sizeof list.title, "%s", title ? title : "");
@@ -427,7 +428,15 @@ static void fill_list(int k, unsigned id) {
     case 0x3A: fill_party(section_name(word_at(CHOICE_ADDR))); break;
     case 0x60: fill_fixed("Battle", fight_rows, 2); break;
     case 0x61: fill_fixed("Battle", plan_rows, 2); break;
-    case 0x63: fill_fixed("Command", cmd_rows, 4); break;
+    case 0x63: {
+        int cid = char_id();
+        char nm[16];
+        name_of(cid, nm, sizeof nm);
+        fill_fixed(nm, cmd_rows, 4);
+        hint_vitals(cid);
+        list.horizontal = 1;
+        break;
+    }
     case 0x64: fill_enemies(); break;
     case 0x66: fill_techs(1, 0); break;
     case 0x67: fill_items(0); snprintf(list.title, sizeof list.title, "Item"); break;
