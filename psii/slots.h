@@ -34,9 +34,14 @@ typedef struct {
     char names[5][8];
     int levels[5];
     int planet;          /* 0 Motavia, 1 Dezolis, 2 Algo */
+    int lead;            /* first member's character id, or -1 when the slot is empty */
     char when[32];       /* "unknown" or a local time, YYYY-MM-DD HH:MM */
 } PsiiSlotCard;
 
 void psii_slots_cards(const uint8_t *sram, PsiiSlotCard out[4]);
+
+/* Charset index to ASCII, from the same table the slot names use. 0x00 is a space. 0xC4 is the string
+ * terminator and also lands on a space in the table, so a reader stops on 0xC4 before calling this. */
+int psii_glyph_char(unsigned g);
 
 #endif

@@ -59,6 +59,18 @@ void frame_run(void) {
             for (int x = 0; x < out_w; x++) row[x] = border;
             if (planes) vdp_compose_line(&line, row, out_w);
             else vdp_compose_line(&line, row + xoff, w);
+            /* The centre 320 is the game's own picture, menu and all. Only the bars dim, and only while a
+             * field window is up, so the map stays put instead of turning black. */
+            if (psii_wide_dim_margins()) {
+                for (int x = 0; x < out_w; x++) {
+                    if (x >= xoff && x < xoff + w) continue;
+                    uint32_t p = row[x];
+                    unsigned r = ((p >> 16) & 255u) * 2u / 5u;
+                    unsigned g = ((p >> 8) & 255u) * 2u / 5u;
+                    unsigned b = (p & 255u) * 2u / 5u;
+                    row[x] = (p & 0xFF000000u) | (r << 16) | (g << 8) | b;
+                }
+            }
         }
         (void)right;
         platform_frame(frame_pixels, out_w, h);

@@ -3,24 +3,25 @@
 Things known and not done, newest first. The PSIV half of the project has its own lists in `docs/IDEAS.md`.
 
 ## Modern menus
-- Only the save slots are done. Still the game's own: the field menu (ITEM, STATE, TECH, STRNG, EQP and their
-  sub-windows), shops, the battle menus, the name entry, the Library. Each needs the same treatment: find the
-  window id in `Window_draw_cache`, read what it shows from RAM, draw over it.
-- Portraits on the save cards (the ROM has them; PSIV's `panels.c` shows how it reads them).
-- Tapping a card on a touch screen. Now the game's own cursor does the choosing (D-pad and C).
-- The Modern slot screen has no title for Erase; it shows the same cards.
+- The field menu is drawn over the picture: the five-row menu, the character list, and an item list (seen: KNIFE, CARBONSUIT, SHOES, each equipped). Battle commands and shops are filled from RAM the same way. No headless run reached a battle or a shop, so those pictures were not looked at. Strength, techniques, equip, state, and order were not shot either.
+- Name entry (`$24`) and the Library (`$26`) stay the game's own windows. House, profile, regroup, and tower windows do too.
+- A tap on a save card queues D-pad edges and then C. It is wired for a finger and a real mouse button, and it was not tried in a window.
+- Portraits and the Erase / Save / Load title are on the slot cards.
 
 ## Widescreen
-- In the field, opening the menu turns both bars black (the bars are off whenever a window is open). A
-  smoother choice would keep the map in the bars and only dim it, or fade; it was asked for black in towns.
-- Buildings (shops, houses) are a centred 320 with a black border. A building that scrolls would not get bars.
-- The overworld and dungeons were seen only in passing. Left margin sprites were never exercised: no object was
-  left of the camera in the test runs.
-- A fan translation build (different code at the hooks) falls back to no sprite widening.
+- A field menu keeps the map in the bars and darkens those columns (`RGB * 2 / 5`). The centre 320 is unchanged. Buildings stay a centred 320.
+- Left-margin sprites were unit-tested (an object 48 pixels left of the camera stays on a 16:9 frame) and never seen in a run: no object was left of the camera.
+- A fan translation whose bytes at the cull hooks do not match falls back to the game's own culling. Left as a note until a real patch needs it.
 
 ## Fast forward
-- Not saved and no launcher setting. A held-key version (hold Tab) like PSIV's is not there.
-- A sound effect the game queues twice between two driver runs can be dropped at 4x.
+- Not saved and no launcher setting. Hold-Tab was not added; Tab still taps through 1x, 2x, 4x.
+- A sound effect the game queues twice between two driver runs can be dropped at 4x. That is left as the game wrote it (`psii_sound_tick`).
+
+## Not run in a window or on a device
+- The SDL window: launcher mouse (hover, click, right click back, wheel, `Back (Esc)`), Mods, Saves, Display > Menus, the `>>` button.
+- The stage 9 APK and AppImage were not rebuilt for stages 10 or 11 and were never launched. An Android configure was not run.
+- File-dialog installs, zip unpack, the Android URI copy, and a failed `pthread_create` were not exercised.
+- No published translation patch was applied. The proof is still the synthetic IPS.
 
 ## Saves
-- The in-game save window has no room for a date. The Modern slot screen shows it; the Original one does not.
+- The in-game save window has no room for a date. The Modern slot screen shows it; the Original one does not. This save's cards read `no date`.

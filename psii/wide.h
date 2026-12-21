@@ -18,39 +18,70 @@ int psii_wide_output_width(void);
 void psii_wide_note(unsigned long long frame);
 
 /* 1 when this frame's extra columns should come from the planes.
- * Field (Level) screens only, and not while a window, the pause flag,
- * or a scripted scene is up. Those stay a centred 320 with a border. */
+ * Field (Level) screens only, and not while paused, a script is running, or a demo is on.
+ * A window leaves the map in the bars; psii_wide_dim_margins() is 1 then and the frame darkens
+ * those columns. A Building (0x10) stays a centred 320: its map RAM past the room still holds the last town. */
 int psii_wide_use_planes(void);
 
+/* 1 when the margins of a field widescreen frame should be dimmed (a window is open or queued, and the
+ * dim is held across the short gap the game leaves between two windows). */
+int psii_wide_dim_margins(void);
+
 /* Once per frame, before it is drawn: decide whether the bars are on. Turning them off is immediate. Turning
- * them on waits until the conditions below have held for PSII_WIDE_SETTLE frames, because the game opens and
- * closes its windows with single frames in between where everything reads clear, and the field would flash in
- * the bars. */
+ * them on waits PSII_WIDE_SETTLE frames, so a one-frame gap (pause, script, demo) does not flash the bars.
+ * A window does not turn them off; it dims them, and that dim is held across the same gap. */
 #define PSII_WIDE_SETTLE 8
 void psii_wide_update(void);
 
 /* The same decision, with the values passed in, so a test can call it
  * without a running game. screen is game_screen. The other words are
  * paused_flag, window_queue (a request not yet handled), window_active_flag, demo_flag, and
- * Windows_opened_num (the windows now on the screen: the one that lasts while a menu is up). */
+ * Windows_opened_num (the windows now on the screen). A window does not turn the bars off. */
 static inline int psii_wide_planes_for(int mode, int vdp_w, unsigned screen,
                                       unsigned paused, unsigned window_index,
                                       unsigned window_active, unsigned demo,
                                       unsigned opened) {
+    (void)window_index;
+    (void)opened;
     if (mode != PSII_WIDE_16_9 && mode != PSII_WIDE_21_9) return 0;
     if (vdp_w != 320) return 0;
     if (screen != 0x0Cu) return 0;   /* Level. A Building (0x10) is a small room: its map RAM beyond the room holds the last town. */
-    if (paused || window_index || window_active || demo || opened) return 0;
+    if (paused || window_active || demo) return 0;
     return 1;
+}
+
+/* 1 when those bars should be dimmed: the field is wide and a window is open or still queued. */
+static inline int psii_wide_dim_for(int mode, int vdp_w, unsigned screen,
+                                   unsigned paused, unsigned window_index,
+                                   unsigned window_active, unsigned demo,
+                                   unsigned opened) {
+    if (!psii_wide_planes_for(mode, vdp_w, screen, paused, window_index, window_active, demo, opened))
+        return 0;
+    return window_index || opened;
 }
 
 /* RunObject's sprite culling (the hook and the two compares in loc_3E4, see HOOKS and IMM_OVERRIDES in
  * tools/emit.py). The game keeps an object whose sprite x (screen x + $80) is above psii_cull_lo() and below
  * psii_cull_hi(): $40 and $1E0 as shipped, which is 64 pixels left and 32 right of a 320 screen. In a widescreen
  * frame that shows the field these follow the margins; psii_cull_x() first turns d0 into a signed distance from
- * the camera, because the shipped code drops an object as soon as it is left of the camera. */
+ * the camera, because the shipped code drops an object as soon as it is left of the camera.
+ * A fan translation whose bytes at those hooks do not match falls back to the game's own culling, so sprites
+ * are not widened. That stays until a real patch needs it. */
 uint32_t psii_cull_lo(void);
 uint32_t psii_cull_hi(void);
 void psii_cull_x(void);
+
+/* Screen x (the value the game compares), from an object x, the camera, and the map's wrap width.
+ * wraps is the map-flags word being 0. An object 48 pixels left of the camera is 0x80-48. */
+static inline int psii_cull_screen_x(int obj_x, int cam, int max_x, int wraps) {
+    int d = obj_x - cam;
+    if (wraps && max_x > 0) {
+        if (d > max_x / 2) d -= max_x;
+        else if (d < -max_x / 2) d += max_x;
+    }
+    d += 0x80;
+    if (d < 0) return 0;
+    return d & 0xFFFF;
+}
 
 #endif

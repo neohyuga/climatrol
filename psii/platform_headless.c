@@ -66,7 +66,7 @@ void platform_fatal(const char *report) {
 #include "modern_draw.h"
 #include <SDL3/SDL.h>
 static int shot_modern(const uint32_t *px, int w, int h, long n) {
-    if (!psii_modern_on() || psii_modern_slots()->shown <= 0.f) return 0;
+    if (!psii_modern_on() || psii_modern_shown() <= 0.f) return 0;
     const int k = 3;
     static SDL_Surface *surf;       /* one renderer for every shot: the font's texture belongs to it */
     static SDL_Renderer *ren;

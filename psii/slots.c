@@ -62,12 +62,14 @@ static int word_at(const uint8_t *s, int off) {
     return (s[off] << 8) | s[off + 1];
 }
 
+int psii_glyph_char(unsigned g) { return k_letter[g & 255]; }
+
 static void letter_name(const uint8_t *raw, char *dst, size_t n) {
     size_t k = 0;
     for (int i = 0; i < 4 && k + 1 < n; i++) {
         unsigned char c = raw[i];
         if (c == 0 || c == 0xC4) break;
-        unsigned char ch = k_letter[c];
+        int ch = psii_glyph_char(c);
         if (ch <= 32) break;
         dst[k++] = (char)ch;
     }
@@ -274,11 +276,16 @@ void psii_slots_cards(const uint8_t *sram, PsiiSlotCard out[4]) {
     for (int i = 0; i < 4; i++) {
         PsiiSlotCard *c = &out[i];
         memset(c, 0, sizeof *c);
+        c->lead = -1;
         snprintf(c->when, sizeof c->when, "unknown");
         if (!sram) continue;
         const uint8_t *s = sram + i * SLOT_BYTES;
         if (!slot_real(s)) continue;
         c->present = 1;
+        {
+            int lead = word_at(s, ID_AT);
+            c->lead = lead >= 0 && lead <= 7 ? lead : 0;
+        }
         int count = word_at(s, COUNT_AT);
         if (count < 1) count = 1;
         if (count > 5) count = 5;

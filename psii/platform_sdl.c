@@ -241,6 +241,36 @@ static int finger_to_output(float nx, float ny, float *ox, float *oy) {
     return 1;
 }
 
+/* A mouse click uses the same output pixels as a finger. SDL also synthesizes a mouse event from a touch,
+ * and that one is ignored so a tap is not queued twice. */
+static int mouse_to_output(float x, float y, float *ox, float *oy) {
+    SDL_Event ev;
+    memset(&ev, 0, sizeof ev);
+    ev.type = SDL_EVENT_MOUSE_MOTION;
+    ev.motion.x = x;
+    ev.motion.y = y;
+    if (!SDL_ConvertEventToRenderCoordinates(ren, &ev)) return 0;
+    int lw = 0, lh = 0;
+    SDL_RendererLogicalPresentation mode = SDL_LOGICAL_PRESENTATION_DISABLED;
+    SDL_GetRenderLogicalPresentation(ren, &lw, &lh, &mode);
+    if (mode != SDL_LOGICAL_PRESENTATION_DISABLED && lw > 0 && lh > 0) {
+        SDL_FRect pres;
+        if (!SDL_GetRenderLogicalPresentationRect(ren, &pres)) return 0;
+        *ox = pres.x + ev.motion.x * pres.w / (float)lw;
+        *oy = pres.y + ev.motion.y * pres.h / (float)lh;
+        return 1;
+    }
+    *ox = ev.motion.x;
+    *oy = ev.motion.y;
+    return 1;
+}
+
+static void tap_save_card(float ox, float oy) {
+    if (game_out.w < 1.f || game_out.h < 1.f) return;
+    int card = psii_modern_slot_hit(game_out.x, game_out.y, game_out.w, game_out.h, ox, oy);
+    if (card >= 0) psii_modern_slot_tap(card);
+}
+
 static void touch_points_from_fingers(void) {
     touch_n = 0;
     for (int i = 0; i < PSII_TOUCH_SLOTS; i++) {
@@ -365,7 +395,7 @@ static void draw_touch_controls(void) {
 
 /* The Modern menus, drawn over the picture in output pixels (as the touch controls are). */
 static void draw_modern(void) {
-    if (!psii_modern_on() || psii_modern_slots()->shown <= 0.f || out_w < 1 || out_h < 1) return;
+    if (!psii_modern_on() || psii_modern_shown() <= 0.f || out_w < 1 || out_h < 1) return;
     int lw = 0, lh = 0;
     SDL_RendererLogicalPresentation mode = SDL_LOGICAL_PRESENTATION_DISABLED;
     SDL_GetRenderLogicalPresentation(ren, &lw, &lh, &mode);
@@ -417,7 +447,7 @@ static uint8_t read_touch(void) {
 }
 
 static uint8_t read_pad(void) {
-    return (uint8_t)(read_keyboard() | read_gamepad() | read_touch());
+    return (uint8_t)(read_keyboard() | read_gamepad() | read_touch() | psii_modern_slot_pad());
 }
 
 #ifdef __ANDROID__
@@ -546,12 +576,16 @@ void platform_frame(const uint32_t *px, int w, int h) {
         }
         if (e.type == SDL_EVENT_FINGER_DOWN) {
             float ox, oy;
-            int on_menu = menu_btn_on && finger_to_output(e.tfinger.x, e.tfinger.y, &ox, &oy) &&
+            int placed = finger_to_output(e.tfinger.x, e.tfinger.y, &ox, &oy);
+            int on_menu = placed && menu_btn_on &&
                           ox >= menu_btn.x && oy >= menu_btn.y &&
                           ox < menu_btn.x + menu_btn.w && oy < menu_btn.y + menu_btn.h;
-            int on_ff = ff_btn_on && finger_to_output(e.tfinger.x, e.tfinger.y, &ox, &oy) &&
+            int on_ff = placed && ff_btn_on &&
                         ox >= ff_btn.x && oy >= ff_btn.y &&
                         ox < ff_btn.x + ff_btn.w && oy < ff_btn.y + ff_btn.h;
+            int on_card = 0;
+            if (placed && game_out.w > 0.f)
+                on_card = psii_modern_slot_hit(game_out.x, game_out.y, game_out.w, game_out.h, ox, oy) >= 0;
             touch_is_active = 1;
             pad_used = 0;
             if (on_ff) {
@@ -563,9 +597,15 @@ void platform_frame(const uint32_t *px, int w, int h) {
                 menu_finger = e.tfinger.fingerID;
                 menu_down_x = ox;
                 menu_down_y = oy;
+            } else if (on_card) {
+                tap_save_card(ox, oy);
             } else {
                 touch_slot(e.tfinger.fingerID, e.tfinger.x, e.tfinger.y, 1);
             }
+        } else if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN && e.button.button == SDL_BUTTON_LEFT &&
+                   e.button.which != SDL_TOUCH_MOUSEID) {
+            float ox, oy;
+            if (mouse_to_output(e.button.x, e.button.y, &ox, &oy)) tap_save_card(ox, oy);
         } else if (e.type == SDL_EVENT_FINGER_MOTION) {
             if (!(menu_finger_down && e.tfinger.fingerID == menu_finger) &&
                 !(ff_finger_down && e.tfinger.fingerID == ff_finger))

@@ -33,7 +33,13 @@ static int raw_planes(void) {
                                 word_at(ACTIVE_ADDR), word_at(DEMO_ADDR), word_at(OPENED_ADDR));
 }
 
-static int clear_frames, stable;
+static int clear_frames, stable, dim_hold;
+
+static int raw_dim(void) {
+    return psii_wide_dim_for(mode, vdp_width(), m68k_ram[SCREEN_ADDR],
+                             word_at(PAUSED_ADDR), word_at(WINDOW_ADDR),
+                             word_at(ACTIVE_ADDR), word_at(DEMO_ADDR), word_at(OPENED_ADDR));
+}
 
 void psii_wide_update(void) {
     if (raw_planes()) {
@@ -42,10 +48,18 @@ void psii_wide_update(void) {
         clear_frames = 0;
     }
     stable = clear_frames >= PSII_WIDE_SETTLE;
+    /* A menu that closes for one frame, between two of the game's windows, would otherwise flash the bars
+     * at full brightness. Hold the dim for the same settle the bars already use. */
+    if (stable && raw_dim()) dim_hold = PSII_WIDE_SETTLE;
+    else if (dim_hold > 0) dim_hold--;
 }
 
 int psii_wide_use_planes(void) {
     return stable;
+}
+
+int psii_wide_dim_margins(void) {
+    return stable && dim_hold > 0;
 }
 
 int psii_wide_output_width(void) {
@@ -96,11 +110,6 @@ void psii_cull_x(void) {
     int x = (int)word_at(a0 + OBJ_X_POS);
     int cam = (int)word_at(CAM_X_BG_ADDR);
     int max = (int)word_at(MAX_X_ADDR);
-    int d = x - cam;
-    if (word_at(MAP_FLAGS_ADDR) == 0 && max > 0) {           /* the map wraps: the nearer way round */
-        if (d > max / 2) d -= max;
-        else if (d < -max / 2) d += max;
-    }
-    d += 0x80;
-    m68k.d[0] = (m68k.d[0] & 0xFFFF0000u) | (uint32_t)(d < 0 ? 0 : d & 0xFFFF);
+    int d = psii_cull_screen_x(x, cam, max, word_at(MAP_FLAGS_ADDR) == 0);
+    m68k.d[0] = (m68k.d[0] & 0xFFFF0000u) | (uint32_t)d;
 }

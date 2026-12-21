@@ -153,7 +153,9 @@ void sound_reset_write(uint16_t v) {
 void sound_psg_write(uint8_t v) { psg_write(v); }
 int psii_sound_tick(void) {
     /* A fast-forwarded frame that is not shown does not run the driver: the music and the effects it starts
-     * stay at 1x. What the game queued waits for the next frame that does. */
+     * stay at 1x. The game has one queue, and the driver clears it. A second effect written before the next
+     * driver run replaces the first. At 4x that run is one frame in four, so a doubled effect can be dropped.
+     * That is left as the game wrote it. */
     if (psii_speed_skipping()) return 1;
     sound_ticks++;
     psii_music_on_tick();
