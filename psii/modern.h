@@ -76,7 +76,7 @@ static inline int psii_modern_is_slots(unsigned opened, unsigned top_id) {
 
 /* What one window is, before the stack is considered. A script on top hides the menu; a meseta line does not. */
 static inline int psii_modern_blocks(unsigned id) {
-    return id == 0x08 || id == 0x09 || id == 0x1C || id == 0x1F || id == 0x20 || id == 0x21 || id == 0x65;
+    return id == 0x08 || id == 0x09 || id == 0x24 /* name entry */ || id == 0x1C || id == 0x1F || id == 0x20 || id == 0x21 || id == 0x65;
 }
 
 static inline int psii_modern_kind_of(unsigned id) {
@@ -89,18 +89,21 @@ static inline int psii_modern_kind_of(unsigned id) {
     if (id == 0x60 || id == 0x61 || id == 0x63 || id == 0x64 || id == 0x66 || id == 0x67 ||
         id == 0x68 || id == 0x69)
         return PSII_MODERN_BATTLE;
-    if (id == 0x22 || id == 0x27 || id == 0x28 || id == 0x5B)
-        return PSII_MODERN_SHOP;
+    /* Shops and the clinic (0x22 0x23 0x27 0x28 0x5B) keep the game's own windows. */
     return PSII_MODERN_NONE;
 }
 
 /* A window that only displays (party stats, a meseta line). Skipped when a choice is open under or over it. */
 static inline int psii_modern_sheet(unsigned id) {
-    if (id == 0x23) return PSII_MODERN_SHOP;
     if (id == 0x07 || id == 0x0F || (id >= 0x0B && id <= 0x0E) ||
         (id >= 0x14 && id <= 0x18) || id == 0x5A)
         return PSII_MODERN_FIELD;
     return PSII_MODERN_NONE;
+}
+
+/* Shop, buy/sell, clinic and its party choice: the game's own windows look better, so nothing is drawn. */
+static inline int psii_modern_is_store(unsigned id) {
+    return id == 0x22 || id == 0x23 || id == 0x27 || id == 0x28 || id == 0x5B;
 }
 
 /* ids[] is the cache from the bottom. The top entry blocks the whole menu when it is a script or a yes/no.
@@ -109,6 +112,14 @@ static inline int psii_modern_pick(unsigned opened, const unsigned *ids, unsigne
     if (!opened || !ids) return PSII_MODERN_NONE;
     if (opened > 16) opened = 16;
     if (psii_modern_blocks(ids[opened - 1])) return PSII_MODERN_NONE;
+    for (unsigned i = 0; i < opened; i++)
+        if (psii_modern_is_store(ids[i])) return PSII_MODERN_NONE;
+    /* The slot cards are only drawn while their window is the top one: the name entry opens over it. */
+    if (ids[opened - 1] != PSII_WIN_SAVE_SLOTS) {
+        int below = 0;
+        for (unsigned i = 0; i + 1 < opened; i++) if (ids[i] == PSII_WIN_SAVE_SLOTS) below = 1;
+        if (below) return PSII_MODERN_NONE;
+    }
     for (int i = (int)opened - 1; i >= 0; i--) {
         int k = psii_modern_kind_of(ids[i]);
         if (!k) continue;

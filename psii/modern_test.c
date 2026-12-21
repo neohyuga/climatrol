@@ -18,8 +18,13 @@ int main(void) {
 
     unsigned chosen = 99;
     unsigned shop[] = {0x28, 0x23};
-    expect("shop under meseta", psii_modern_pick(2, shop, &chosen), PSII_MODERN_SHOP);
-    expect("picked the inventory", (int)chosen, 0x28);
+    expect("shop is the game's own", psii_modern_pick(2, shop, &chosen), PSII_MODERN_NONE);
+    unsigned clinic[] = {0x27, 0x5B};
+    expect("clinic is the game's own", psii_modern_pick(2, clinic, &chosen), PSII_MODERN_NONE);
+    unsigned saving[] = {0x25};
+    expect("slots on top", psii_modern_pick(1, saving, &chosen), PSII_MODERN_SLOTS);
+    unsigned naming[] = {0x25, 0x24};
+    expect("name entry over the slots", psii_modern_pick(2, naming, &chosen), PSII_MODERN_NONE);
     unsigned script[] = {0x01, 0x08};
     expect("script on top", psii_modern_pick(2, script, &chosen), PSII_MODERN_NONE);
     unsigned battle[] = {0x5C, 0x5D, 0x63};
