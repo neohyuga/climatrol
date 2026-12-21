@@ -65,3 +65,4 @@ psiv-dialogue*.csv
 *.apk
 *.jks
 *.pass
+build-switch/

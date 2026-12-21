@@ -143,6 +143,21 @@ if(NOT PSII_GIT_RC EQUAL 0 OR NOT PSII_GIT_REV)
   set(PSII_GIT_REV "dev")
 endif()
 
+if(NINTENDO_SWITCH)
+  # Homebrew .nro (devkitA64 + libnx + switch-sdl2): packaging/build-switch.sh builds the psii_switch target.
+  # SDL3 has no public Switch port, so this front end is SDL2 and libnx, and has no launcher.
+  add_executable(psii_switch psii/platform_switch.c psii/padmap.c)
+  target_include_directories(psii_switch PRIVATE ${DEVKITPRO}/portlibs/switch/include/SDL2)
+  target_link_libraries(psii_switch PRIVATE psii_hw psii_code psii_hw SDL2 EGL glapi drm_nouveau nx)
+  target_compile_definitions(psii_switch PRIVATE PSII_VERSION="${PSII_GIT_REV}")
+  target_compile_options(psii_switch PRIVATE ${WARN})
+  add_custom_command(TARGET psii_switch POST_BUILD
+    COMMAND ${DEVKITPRO}/tools/bin/nacptool --create "Phantasy Star II" "psii-recomp" "${PSII_GIT_REV}" psii.nacp
+    COMMAND ${DEVKITPRO}/tools/bin/elf2nro $<TARGET_FILE:psii_switch> psii.nro --nacp=psii.nacp
+    BYPRODUCTS psii.nro psii.nacp)
+  return()
+endif()
+
 find_package(SDL3 CONFIG)
 if(SDL3_FOUND)
   set(PSII_SDL_SOURCES psii/platform_sdl.c psii/padmap.c psii/wincfg.c psii/settings.c psii/touch.c psii/menu.c psii/launcher.c psii/uifont.c psii/modern_draw.c)

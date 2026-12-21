@@ -1,0 +1,12 @@
+#!/bin/sh
+# Builds dist/psii.nro inside the devkitA64 container (podman). Needs build/gen from tools/emit.py.
+# The ROM is not bundled: the player puts it at sdmc:/switch/psii/psii.bin.
+cd "$(dirname "$0")/.." || exit 1
+mkdir -p dist
+podman run --rm -v "$PWD":/src:Z -w /src docker.io/devkitpro/devkita64 bash -c '
+set -e
+export DEVKITPRO=/opt/devkitpro DEVKITA64=/opt/devkitpro/devkitA64
+cmake -S . -B build-switch -G Ninja -DCMAKE_TOOLCHAIN_FILE=/opt/devkitpro/cmake/Switch.cmake -DCMAKE_BUILD_TYPE=Release
+cmake --build build-switch --target psii_switch 2>&1 | tail -60
+cp build-switch/psii.nro dist/psii.nro' || exit 1
+ls -l dist/psii.nro
