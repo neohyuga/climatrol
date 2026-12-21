@@ -25,3 +25,7 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 
 ## Saves
 - The in-game save window has no room for a date. The Modern slot screen shows it; the Original one does not. This save's cards read `no date`.
+
+## Switch
+- Profile the game's own time per frame. At 1020 MHz it averages 15.3 ms (worst 19.7) against a 16.7 ms budget, so the port needs the 1785 MHz boost (8.6 ms average) to hold 60 fps and keep the audio fed. Headless desktop is about 0.9 ms, so a profile on hardware or an aarch64 build may show something that is cheap on x86 (the recompiled 68000 blocks, the VDP line renderer, ymfm, the 53267 Hz to 48000 Hz resample). If the work falls near 10 ms at 1020 MHz, the boost can go (battery). Logs: `debug/perf-old.log` (1785 MHz) and `debug/perf.log` (1020 MHz, `noboost` file). An in-between clock (1224 or 1581 MHz) is untried.
+- Not run: the Modern menus, touch and the launcher have no Switch path yet (see `handoff-launcher.md`). A forwarder NSP so the game opens from the home screen was not built.

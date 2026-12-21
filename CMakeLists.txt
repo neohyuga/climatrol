@@ -153,7 +153,7 @@ if(NINTENDO_SWITCH)
   target_compile_options(psii_switch PRIVATE ${WARN})
   add_custom_command(TARGET psii_switch POST_BUILD
     COMMAND ${DEVKITPRO}/tools/bin/nacptool --create "Phantasy Star II" "psii-recomp" "${PSII_GIT_REV}" psii.nacp
-    COMMAND ${DEVKITPRO}/tools/bin/elf2nro $<TARGET_FILE:psii_switch> psii.nro --nacp=psii.nacp
+    COMMAND ${DEVKITPRO}/tools/bin/elf2nro $<TARGET_FILE:psii_switch> psii.nro --nacp=psii.nacp --icon=${CMAKE_SOURCE_DIR}/packaging/psii-recomp.jpg
     BYPRODUCTS psii.nro psii.nacp)
   return()
 endif()

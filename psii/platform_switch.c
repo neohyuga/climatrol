@@ -221,7 +221,8 @@ int main(int argc, char **argv) {
     padInitializeDefault(&hid);
 
     /* homebrew starts at the 1020 MHz CPU clock; ask for the 1785 MHz stock maximum */
-    if (R_SUCCEEDED(clkrstInitialize())) {
+    /* an empty file named noboost in ROOT keeps the default clock (to compare timing logs) */
+    if (access(ROOT "/noboost", F_OK) != 0 && R_SUCCEEDED(clkrstInitialize())) {
         ClkrstSession cpu;
         if (R_SUCCEEDED(clkrstOpenSession(&cpu, PcvModuleId_CpuBus, 3))) clkrstSetClockRate(&cpu, 1785000000);
     }
