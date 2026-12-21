@@ -42,15 +42,25 @@ static SDL_Window *win;
 static SDL_Renderer *ren;
 static SDL_Texture *tex;
 static SDL_AudioDeviceID audio;
-static int audio_rate;
+static Uint32 frame_bytes;                 /* device bytes in one game frame of sound */
 static PadState hid;
 static uint64_t freq, next_tick, last_save, quit_held_ms;
 static int prev_buttons;
 
 void platform_audio(const int16_t *s, int n) {
     if (!audio) return;
-    /* a quarter second is plenty; if more piles up (the game ran ahead of the card) start the queue over */
-    if (SDL_GetQueuedAudioSize(audio) > (Uint32)audio_rate) SDL_ClearQueuedAudio(audio);
+    Uint32 q = SDL_GetQueuedAudioSize(audio);
+    /* Underrun guard: keep about three frames queued. The device drains in big slices and a frame that
+     * runs long (title screen, menus) would otherwise leave it empty, which crackles. */
+    if (q < frame_bytes) {
+        Uint32 pad = frame_bytes * 3 - q;
+        static char zeros[16384];
+        if (pad > sizeof zeros) pad = sizeof zeros;
+        SDL_QueueAudio(audio, zeros, pad & ~3u);
+    }
+    /* The game runs a hair above the card's rate under vsync: drop a frame's audio when too much is queued
+     * rather than clearing the queue (a clear is a loud click). */
+    if (q > frame_bytes * 8) return;
     SDL_QueueAudio(audio, s, (Uint32)n * 4);
 }
 
@@ -191,10 +201,10 @@ int main(int argc, char **argv) {
     want.freq = SOUND_RATE;
     want.format = AUDIO_S16SYS;
     want.channels = 2;
-    want.samples = 1024;
+    want.samples = 2048;
     audio = SDL_OpenAudioDevice(NULL, 0, &want, &have, 0);   /* 0: SDL converts to what the device takes */
     if (audio) {
-        audio_rate = have.freq * have.channels * 2 / 4;      /* bytes in a quarter second */
+        frame_bytes = (Uint32)((double)have.freq * have.channels * 2 / 59.92) & ~3u;
         SDL_PauseAudioDevice(audio, 0);
     } else {
         fprintf(stderr, "no audio: %s\n", SDL_GetError());
