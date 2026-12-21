@@ -20,6 +20,7 @@
 #include "speed.h"
 #include "modern.h"
 #include "m68k.h"
+#include "quicksave.h"
 #include "sound.h"
 
 #include <stdio.h>
@@ -35,6 +36,7 @@ static int mods_off;
 static struct { int bit; long at, len; } presses[64];
 static int npress;
 static long fuzz_seed, fuzz_from;
+static long quick_at = -1;                     /* --quicksave FRAME: open the save-anywhere screen */
 static long battle_at = -1, battle_formation;   /* --battle FRAME[:FORMATION]: start a battle by hand (for pictures) */
 
 static FILE *wav;
@@ -69,7 +71,7 @@ void platform_fatal(const char *report) {
 #include "modern_draw.h"
 #include <SDL3/SDL.h>
 static int shot_modern(const uint32_t *px, int w, int h, long n) {
-    if (!psii_modern_on() || psii_modern_shown() <= 0.f) return 0;
+    if (!psii_quicksave_active() && !psii_quicksave_banner() && (!psii_modern_on() || psii_modern_shown() <= 0.f)) return 0;
     const int k = 3;
     static SDL_Surface *surf;       /* one renderer for every shot: the font's texture belongs to it */
     static SDL_Renderer *ren;
@@ -129,6 +131,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
         finish_wav();
         exit(0);
     }
+    if (n == quick_at) psii_quicksave_open();
     if (n == battle_at) {                      /* Enemy_formation $CB00, Game_mode_index $F600 = GameModeID_Battle */
         m68k_ram[0xCB00] = (uint8_t)(battle_formation >> 8);
         m68k_ram[0xCB01] = (uint8_t)battle_formation;
@@ -158,6 +161,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot_dir = argv[++i];
         else if (!strcmp(argv[i], "--every") && i + 1 < argc) every = atol(argv[++i]);
         else if (!strcmp(argv[i], "--wav") && i + 1 < argc) { wav = fopen(argv[++i], "wb"); if (wav) { char z[44] = {0}; fwrite(z, 1, 44, wav); } }
+        else if (!strcmp(argv[i], "--quicksave") && i + 1 < argc) quick_at = atol(argv[++i]);
         else if (!strcmp(argv[i], "--battle") && i + 1 < argc) {
             char *end = NULL;
             battle_at = strtol(argv[++i], &end, 10);

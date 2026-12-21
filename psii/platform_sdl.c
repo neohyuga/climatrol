@@ -15,6 +15,7 @@
 #include "modern.h"
 #include "modern_draw.h"
 #include "launcher.h"
+#include "quicksave.h"
 #ifdef __ANDROID__
 #include "platform_android.h"
 #endif
@@ -561,6 +562,9 @@ void platform_frame(const uint32_t *px, int w, int h) {
             psii_speed_cycle();
         if (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)
             psii_speed_cycle();
+        if ((e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F5 && !e.key.repeat) ||
+            (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER))
+            psii_quicksave_open();
         if (e.type == SDL_EVENT_WINDOW_RESIZED) remember_size();
         if (e.type == SDL_EVENT_GAMEPAD_ADDED) open_pad(e.gdevice.which);
         if (e.type == SDL_EVENT_GAMEPAD_REMOVED && pad && SDL_GetGamepadID(pad) == e.gdevice.which) {
@@ -711,7 +715,7 @@ PSII_DESKTOP_ONLY static void usage(FILE *out) {
         "Mods installs a music pack or a data-only translation. Saves lists\n"
         "each slot with the date it last changed.\n"
         "Game: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits, F10 returns\n"
-        "to the launcher, F11 fullscreen, Tab cycles fast forward (1x, 2x, 4x;\n"
+        "to the launcher, F5 (left shoulder on a pad) saves anywhere on the map, F11 fullscreen, Tab cycles fast forward (1x, 2x, 4x;\n"
         "the music stays at 1x; right shoulder on a pad, the >> button on touch). Hold Start on a pad for 1.5 seconds\n"
         "to return to the launcher.\n"
         "Pad: D-pad and left stick, west = A, south = B, east = C, Start = Start.\n");

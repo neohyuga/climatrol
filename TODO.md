@@ -2,6 +2,10 @@
 
 Things known and not done, newest first. The PSIV half of the project has its own lists in `docs/IDEAS.md`.
 
+## Save anywhere
+- `psii/quicksave.c`: ZR on the Switch, F5 or the left shoulder on desktop. Allowed on the map only (game mode $0C, no window, script, cutscene or interaction). It calls the game's own SaveData ($D610) after writing the current tile into the map-position words the scene exits read, and puts them back. Tried in Paseo: saved to slot 2, Continue, slot 2, and the party stood where it was saved (headless). Not tried: the overworld, a dungeon, the jet scooter, a vehicle, the Algo and Dezolis maps, a save over a slot that has a translation save.
+- It writes slots 1 to 4 like any save. Loading goes through the Data Memory room as always.
+
 ## Modern menus
 - The field menu is drawn over the picture: the five-row menu, the character list, and an item list. Strength, techniques, equip, state, and order were not shot.
 - Battle menus were looked at (forced with `psii_headless_modern --battle FRAME[:FORMATION]`, which pokes the game mode, for pictures only): the command bar (Left and Right, drawn as a row of buttons), the tech list and the item list sit in a compact panel at the right, above the status bar, with the scene dimmed. The game's own list window stays visible beside it. Not shot: enemy target (a single group opens no window), Fight/Strategy, tech and item "used" lines, a vehicle battle.

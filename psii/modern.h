@@ -36,6 +36,7 @@ typedef struct {
     int selected;            /* the game's cursor, 0..3 */
     int saving;              /* 1 when purpose is a save */
     int purpose;             /* psii_modern_purpose */
+    char note[40];           /* the small line at the right of the title; empty is "Choose a slot" */
     PsiiSlotCard card[4];
 } PsiiModernSlots;
 
@@ -62,6 +63,8 @@ typedef struct {
 /* Once per shown frame, after the game's frame has run. */
 void psii_modern_update(void);
 const PsiiModernSlots *psii_modern_slots(void);
+/* The save-anywhere screen (quicksave.c) takes the slot cards over, with or without the Modern menus on. NULL clears. */
+void psii_modern_overlay_slots(const PsiiModernSlots *s);
 const PsiiModernList *psii_modern_list(void);
 float psii_modern_shown(void);
 

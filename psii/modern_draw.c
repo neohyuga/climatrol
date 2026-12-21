@@ -2,6 +2,7 @@
 #include "modern.h"
 #include "m68k.h"
 #include "uifont.h"
+#include "quicksave.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -220,7 +221,8 @@ static void draw_slots(SDL_Renderer *ren, const SDL_FRect *game, const PsiiModer
     float y = box[0].y - PSII_SLOT_HEAD * k;
     const char *title = slot_title(s);
     text(ren, x, y, 14.f * k, title, GOLD, al);
-    text(ren, x + box[0].w - tw("Choose a slot", 9.f * k), y + 4.f * k, 9.f * k, "Choose a slot", DIM, al);
+    const char *note = s->note[0] ? s->note : "Choose a slot";
+    text(ren, x + box[0].w - tw(note, 9.f * k), y + 4.f * k, 9.f * k, note, DIM, al);
     fill(ren, x, box[0].y - 5.f * k, box[0].w, 1.f * k, 212, 175, 55, al * 140 / 255);
     for (int i = 0; i < 4; i++)
         draw_card(ren, k, &box[i], i, &s->card[i], i == s->selected, al);
@@ -366,6 +368,20 @@ void psii_modern_draw(SDL_Renderer *ren, const SDL_FRect *game) {
     const PsiiModernList *m = psii_modern_list();
     int slots_up = s && s->shown > 0.f;
     int list_up = m && m->shown > 0.f;
+    const char *banner = psii_quicksave_banner();
+    if (banner && !slots_up) {
+        float k = game->h / 224.f;
+        float w = tw(banner, 12.f * k) + 24.f * k;
+        float x = game->x + (game->w - w) / 2.f, y = game->y + 10.f * k;
+        SDL_BlendMode old0;
+        SDL_GetRenderDrawBlendMode(ren, &old0);
+        SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+        psii_font_init(ren);
+        fill(ren, x, y, w, 22.f * k, 12, 16, 40, 235);
+        frame_box(ren, x, y, w, 22.f * k, 1.f * k, GOLD, 255);
+        text(ren, x + 12.f * k, y + 5.f * k, 12.f * k, banner, CREAM, 255);
+        SDL_SetRenderDrawBlendMode(ren, old0);
+    }
     if (!slots_up && !list_up) return;
     psii_font_init(ren);
     SDL_BlendMode old;

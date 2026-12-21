@@ -44,7 +44,7 @@ find_package(Threads REQUIRED)
 find_package(ZLIB REQUIRED)
 
 add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/frame.c psii/run.c psii/userdir.c psii/wide.c psii/widemap.c psii/speed.c psii/modern.c psii/cheats.c psii/z80_impl.c
-  psii/music.c psii/patch.c psii/slots.c psii/mods.c
+  psii/music.c psii/patch.c psii/slots.c psii/mods.c psii/quicksave.c
   psii/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
 target_include_directories(psii_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
 target_include_directories(psii_hw PUBLIC psii)

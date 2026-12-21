@@ -54,7 +54,15 @@ void psii_modern_set(int v) {
 
 int psii_modern_on(void) { return on; }
 float psii_modern_shown(void) { return shown; }
-const PsiiModernSlots *psii_modern_slots(void) { return &slots; }
+static PsiiModernSlots overlay;
+static int overlay_on;
+
+void psii_modern_overlay_slots(const PsiiModernSlots *s) {
+    overlay_on = s != NULL;
+    if (s) overlay = *s;
+}
+
+const PsiiModernSlots *psii_modern_slots(void) { return overlay_on ? &overlay : &slots; }
 const PsiiModernList *psii_modern_list(void) { return &list; }
 
 void psii_modern_slot_tap(int card) {

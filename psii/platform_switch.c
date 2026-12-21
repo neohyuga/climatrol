@@ -7,7 +7,7 @@
  * Launcher: D-pad or left stick moves, A confirms, B goes back; the touch screen taps rows. Hold + and - together
  * for a second to return to the Homebrew Menu.
  * Game: D-pad or left stick; Y/B/A = Genesis A/B/C (west/south/east, the desktop places); + = Start.
- * R cycles fast forward (1x, 2x, 4x); L toggles 16:9 widescreen. Hold + and - for a second to return to the
+ * R cycles fast forward (1x, 2x, 4x); L toggles 16:9 widescreen; ZR saves anywhere on the map. Hold + and - for a second to return to the
  * launcher. `nxlink -s` shows stdout and stderr on the PC. */
 #include "bus.h"
 #include "cheats.h"
@@ -16,6 +16,7 @@
 #include "modern.h"
 #include "modern_draw.h"
 #include "padmap.h"
+#include "quicksave.h"
 #include "run.h"
 #include "settings.h"
 #include "sound.h"
@@ -206,6 +207,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
     uint64_t d = padGetButtonsDown(&hid);
     uint64_t held = padGetButtons(&hid);
     if (d & HidNpadButton_R) psii_speed_cycle();
+    if (d & HidNpadButton_ZR) psii_quicksave_open();
     if (d & HidNpadButton_L) {
         wide_on = !wide_on;
         psii_wide_set(wide_on ? PSII_WIDE_16_9 : PSII_WIDE_OFF);
