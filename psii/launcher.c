@@ -11,7 +11,12 @@
 #include "wide.h"
 #include "modern.h"
 
+#ifndef PSII_SWITCH
 #include <SDL3/SDL_dialog.h>
+#else
+#include <dirent.h>
+#include <sys/stat.h>
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,7 +43,7 @@ static void copy_text(char *dst, size_t n, const char *s) {
     snprintf(dst, n, "%s", s);
 }
 
-#ifndef __ANDROID__
+#if !defined(__ANDROID__) && !defined(PSII_SWITCH)
 static void *file_bytes(const char *path, size_t *n) {
     FILE *f = fopen(path, "rb");
     if (!f) return NULL;
@@ -57,6 +62,8 @@ static void *file_bytes(const char *path, size_t *n) {
 static void *load_font_file(size_t *n) {
 #ifdef __ANDROID__
     return SDL_LoadFile("NotoSans-Regular.ttf", n);
+#elif defined(PSII_SWITCH)
+    return psii_switch_font_copy(n);
 #else
     const char *rel[] = {
         "res/fonts/NotoSans-Regular.ttf",
@@ -216,6 +223,9 @@ static void refresh_facts(PsiiMenuFacts *f, PsiiLauncherCfg *cfg, PsiiLauncherHo
     f->show_opacity = host->show_opacity;
     f->show_fullscreen = host->show_fullscreen;
     f->save_locked = host->save_locked;
+#ifdef PSII_SWITCH
+    f->no_dialogs = 1;
+#endif
 #ifdef PSII_VERSION
     copy_text(f->version, sizeof f->version, PSII_VERSION);
 #else
@@ -260,6 +270,7 @@ static void apply_locked_save(PsiiMenuFacts *f, const char *locked) {
     psii_slots_describe(locked, f->slot);
 }
 
+#ifndef PSII_SWITCH
 static SDL_AtomicInt dialog_state;
 static char dialog_path[4096];
 
@@ -296,6 +307,28 @@ static int pump_dialog(SDL_Renderer *ren, void (*redraw)(void *), void *redraw_u
     }
     return SDL_GetAtomicInt(&dialog_state);
 }
+#else
+/* No dialogs on a console. Game > ROM steps through the cartridge images on the SD card instead. */
+#define ROM_DIR "/switch/psii/roms"
+#define ROM_MAX 24
+static int rom_candidates(char list[][256]) {
+    int n = 0;
+    char dflt[256];
+    if (psii_resolve_rom_path(NULL, NULL, dflt, sizeof dflt) && psii_rom_check(dflt, NULL, 0))
+        snprintf(list[n++], 256, "%s", dflt);
+    DIR *d = opendir(ROM_DIR);
+    struct dirent *ent;
+    while (d && (ent = readdir(d)) && n < ROM_MAX) {
+        size_t len = strlen(ent->d_name);
+        if (len < 4 || (strcmp(ent->d_name + len - 4, ".bin") && strcmp(ent->d_name + len - 3, ".md"))) continue;
+        char path[256];
+        if (snprintf(path, sizeof path, "%s/%s", ROM_DIR, ent->d_name) >= (int)sizeof path) continue;
+        if (psii_rom_check(path, NULL, 0)) snprintf(list[n++], 256, "%s", path);
+    }
+    if (d) closedir(d);
+    return n;
+}
+#endif
 
 static int begin_start(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, const PsiiMenuFacts *f,
                        char *save_out, size_t save_n) {
@@ -423,8 +456,10 @@ static void paint(Draw *d) {
         if (d->back_hover) SDL_SetRenderDrawColor(ren, 64, 88, 150, 255);
         else SDL_SetRenderDrawColor(ren, 28, 40, 72, 255);
         SDL_RenderFillRect(ren, &d->back);
-#ifdef __ANDROID__
+#if defined(__ANDROID__)
         draw_text(ren, d->back.x + 16.f, d->back.y + 4.f, d->scale, "Back", 232, 226, 208);
+#elif defined(PSII_SWITCH)
+        draw_text(ren, d->back.x + 16.f, d->back.y + 4.f, d->scale, "Back (B)", 232, 226, 208);
 #else
         draw_text(ren, d->back.x + 16.f, d->back.y + 4.f, d->scale, "Back (Esc)", 232, 226, 208);
 #endif
@@ -552,6 +587,7 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
         int acted = PSII_ACT_NONE;
         if (got) do {
             if (e.type == SDL_EVENT_QUIT) return 0;
+#ifndef PSII_SWITCH
             if (e.type == SDL_EVENT_WINDOW_RESIZED) {
                 int w = 0, h = 0;
                 if (SDL_GetWindowSize(host->win, &w, &h) && w >= 320 && w <= 7680 && h >= 224 && h <= 4320) {
@@ -566,25 +602,27 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
                 if (d.scale < 0.55f) d.scale = 0.55f;
                 if (d.scale > 1.1f) d.scale = 1.1f;
             }
+#endif
 #ifdef __ANDROID__
             if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_AC_BACK && !e.key.repeat) {
                 acted = psii_menu_back(&menu, cfg, &facts);
             }
 #endif
             if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
-                SDL_Scancode sc = e.key.scancode;
+                SDL_Scancode sc = PSII_KEY_SCANCODE(e);
                 if (sc == SDL_SCANCODE_ESCAPE || sc == SDL_SCANCODE_X)
                     acted = psii_menu_back(&menu, cfg, &facts);
                 else if (sc == SDL_SCANCODE_RETURN || sc == SDL_SCANCODE_KP_ENTER || sc == SDL_SCANCODE_C)
                     acted = psii_menu_activate(&menu, cfg, &facts);
             }
             if (e.type == SDL_EVENT_KEY_DOWN &&
-                (e.key.scancode == SDL_SCANCODE_UP || e.key.scancode == SDL_SCANCODE_DOWN ||
-                 e.key.scancode == SDL_SCANCODE_LEFT || e.key.scancode == SDL_SCANCODE_RIGHT)) {
-                if (e.key.scancode == SDL_SCANCODE_UP) psii_menu_move(&menu, -1);
-                else if (e.key.scancode == SDL_SCANCODE_DOWN) psii_menu_move(&menu, +1);
-                else acted = psii_menu_adjust(&menu, cfg, &facts, e.key.scancode == SDL_SCANCODE_LEFT ? -1 : +1);
+                (PSII_KEY_SCANCODE(e) == SDL_SCANCODE_UP || PSII_KEY_SCANCODE(e) == SDL_SCANCODE_DOWN ||
+                 PSII_KEY_SCANCODE(e) == SDL_SCANCODE_LEFT || PSII_KEY_SCANCODE(e) == SDL_SCANCODE_RIGHT)) {
+                if (PSII_KEY_SCANCODE(e) == SDL_SCANCODE_UP) psii_menu_move(&menu, -1);
+                else if (PSII_KEY_SCANCODE(e) == SDL_SCANCODE_DOWN) psii_menu_move(&menu, +1);
+                else acted = psii_menu_adjust(&menu, cfg, &facts, PSII_KEY_SCANCODE(e) == SDL_SCANCODE_LEFT ? -1 : +1);
             }
+#ifndef PSII_SWITCH
             if (e.type == SDL_EVENT_DROP_FILE && e.drop.data && e.drop.data[0]) {
                 if (remember_rom(cfg, host, e.drop.data)) {
                     refresh_facts(&facts, cfg, host);
@@ -595,6 +633,7 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
                     psii_menu_open(&menu, cfg, &facts, PSII_PAGE_GAME, PSII_ROW_ROM);
                 }
             }
+#endif
             if ((e.type == SDL_EVENT_MOUSE_MOTION || e.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
                  e.type == SDL_EVENT_MOUSE_WHEEL) && !finger) {
                 /* the mouse: hover lights the row or Back, a left click is a tap, the wheel moves the focus
@@ -656,6 +695,7 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
                     }
                 }
             }
+#ifndef PSII_SWITCH
             if (e.type == SDL_EVENT_GAMEPAD_ADDED && host->pad && !*host->pad)
                 *host->pad = SDL_OpenGamepad(e.gdevice.which);
             if (e.type == SDL_EVENT_GAMEPAD_REMOVED && host->pad && *host->pad &&
@@ -663,11 +703,17 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
                 SDL_CloseGamepad(*host->pad);
                 *host->pad = NULL;
             }
+#endif
         } while (acted == PSII_ACT_NONE && SDL_PollEvent(&e));
 
+        PsiiPad in = {0};
+        int have_pad = 0;
+#ifdef PSII_SWITCH
+        have_pad = psii_switch_pad(&in);
+#else
         if (host->pad && *host->pad) {
-            PsiiPad in = {0};
             SDL_Gamepad *pad = *host->pad;
+            have_pad = 1;
             in.west = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_WEST);
             in.south = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_SOUTH);
             in.east = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_EAST);
@@ -677,6 +723,9 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
             in.right = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
             in.axis_x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX);
             in.axis_y = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
+        }
+#endif
+        if (have_pad) {
             uint8_t bits = psii_map_pad(&in);
             uint8_t edge = (uint8_t)(bits & ~pad_prev);
             uint8_t dirs = (uint8_t)(bits & (PAD_UP | PAD_DOWN | PAD_LEFT | PAD_RIGHT));
@@ -700,7 +749,7 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
             psii_wide_set(cfg->widescreen);
             psii_modern_set(cfg->modern_menus);
             psii_touch_set_opacity(cfg->win.touch_opacity / 100.f);
-#ifndef __ANDROID__
+#if !defined(__ANDROID__) && !defined(PSII_SWITCH)
             SDL_SetWindowFullscreen(host->win, cfg->win.fullscreen);
 #endif
             psii_launcher_cfg_save(cfg);
@@ -721,6 +770,25 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
             copy_text(facts.status, sizeof facts.status, host->status);
             psii_menu_open(&menu, cfg, &facts, menu.page, PSII_ROW_START);
         } else if (acted == PSII_ACT_PICK_ROM) {
+#ifdef PSII_SWITCH
+            char list[ROM_MAX + 1][256];
+            int n = rom_candidates(list);
+            if (n == 0) {
+                copy_text(host->status, sizeof host->status,
+                          "No ROM found. Put the Rev A ROM at switch/psii/psii.bin, or in switch/psii/roms/.");
+            } else {
+                char cur[4096];
+                int at = -1;
+                cur[0] = 0;
+                current_rom(cfg, host, cur, sizeof cur);
+                for (int i = 0; i < n; i++)
+                    if (!strcmp(list[i], cur)) at = i;
+                remember_rom(cfg, host, list[(at + 1) % n]);
+            }
+            refresh_facts(&facts, cfg, host);
+            if (host->status[0]) copy_text(facts.status, sizeof facts.status, host->status);
+            psii_menu_open(&menu, cfg, &facts, PSII_PAGE_GAME, PSII_ROW_ROM);
+#else
             dialog_path[0] = 0;
             SDL_SetAtomicInt(&dialog_state, 1);
             SDL_ShowOpenFileDialog(on_dialog, NULL, host->win, rom_filters, 2, NULL, false);
@@ -737,6 +805,8 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
                 if (host->status[0]) copy_text(facts.status, sizeof facts.status, host->status);
                 psii_menu_open(&menu, cfg, &facts, PSII_PAGE_GAME, PSII_ROW_ROM);
             }
+#endif
+#ifndef PSII_SWITCH
         } else if (acted == PSII_ACT_PICK_DIR) {
             dialog_path[0] = 0;
             SDL_SetAtomicInt(&dialog_state, 1);
@@ -776,6 +846,7 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
                 copy_text(facts.status, sizeof facts.status, host->status);
                 psii_menu_open(&menu, cfg, &facts, PSII_PAGE_GAME, PSII_ROW_SAVE);
             }
+#endif
         } else if (acted == PSII_ACT_COPY_YES || acted == PSII_ACT_COPY_NO) {
             if (acted == PSII_ACT_COPY_YES && pending_dir[0]) {
                 if (!psii_copy_save_file(old_save, new_save))
@@ -787,6 +858,7 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
             if (locked[0]) apply_locked_save(&facts, locked);
             if (host->status[0]) copy_text(facts.status, sizeof facts.status, host->status);
             psii_menu_open(&menu, cfg, &facts, PSII_PAGE_GAME, PSII_ROW_SAVE);
+#ifndef PSII_SWITCH
         } else if (acted == PSII_ACT_PICK_MUSIC || acted == PSII_ACT_PICK_XLAT) {
             int music = acted == PSII_ACT_PICK_MUSIC;
             dialog_path[0] = 0;
@@ -853,6 +925,7 @@ int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host, char *save_o
             if (host->status[0]) copy_text(facts.status, sizeof facts.status, host->status);
             psii_menu_open(&menu, cfg, &facts, PSII_PAGE_MODS,
                            music ? PSII_ROW_MUSIC_ADD : PSII_ROW_XLAT_ADD);
+#endif
         } else if (acted == PSII_ACT_EXPORT) {
 #ifdef __ANDROID__
             char save[4096];

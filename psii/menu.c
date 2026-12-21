@@ -88,7 +88,7 @@ void psii_menu_open(PsiiMenu *m, const PsiiLauncherCfg *cfg, const PsiiMenuFacts
         text(m->title, sizeof m->title, "Game");
         add_row(m, PSII_ROW_ROM, "ROM", f->rom_shown, 1, 0);
         {
-            int can_pick = !f->save_locked && !f->android;
+            int can_pick = !f->save_locked && !f->android && !f->no_dialogs;
             add_row(m, PSII_ROW_SAVE, can_pick ? "Save folder" : "Save file",
                     f->save_shown, can_pick, 0);
         }
@@ -149,7 +149,7 @@ void psii_menu_open(PsiiMenu *m, const PsiiLauncherCfg *cfg, const PsiiMenuFacts
             const char *shown = cfg->music_pack[0] ? cfg->music_pack : "(none)";
             add_row(m, PSII_ROW_MUSIC_PACK, "Pack", can ? shown : "(none)", can, 0);
         }
-        add_row(m, PSII_ROW_MUSIC_ADD, "Add from file...", "", 1, 0);
+        if (!f->no_dialogs) add_row(m, PSII_ROW_MUSIC_ADD, "Add from file...", "", 1, 0);
         add_row(m, 0, "Translations", "", 1, 1);
         add_row(m, PSII_ROW_XLAT_ON, "Translation", cfg->xlat_on ? "On" : "Off", 1, 0);
         {
@@ -157,8 +157,10 @@ void psii_menu_open(PsiiMenu *m, const PsiiLauncherCfg *cfg, const PsiiMenuFacts
             const char *shown = cfg->xlat_patch[0] ? cfg->xlat_patch : "(none)";
             add_row(m, PSII_ROW_XLAT_PACK, "Patch", can ? shown : "(none)", can, 0);
         }
-        add_row(m, PSII_ROW_XLAT_ADD, "Add translation...", "", 1, 0);
+        if (!f->no_dialogs) add_row(m, PSII_ROW_XLAT_ADD, "Add translation...", "", 1, 0);
         if (f->status[0]) text(m->note, sizeof m->note, f->status);
+        else if (f->no_dialogs)
+            text(m->note, sizeof m->note, "Copy packs onto the SD card: switch/psii/mods/music/<name>/ holds WAVs, switch/psii/mods/xlat/ holds .ips or .bps.");
         else text(m->note, sizeof m->note,
                   "Name song files by id, such as 81.wav. PSII_MUSIC_LOG=1 prints each song.");
     } else if (page == PSII_PAGE_SAVES) {

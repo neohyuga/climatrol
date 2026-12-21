@@ -3,7 +3,7 @@
 
 #include "menu.h"
 
-#include <SDL3/SDL.h>
+#include "sdl_compat.h"
 
 /* The menu loop. 1 = start the game, 0 = quit.
  * On start, session_rom is the cartridge and save_out is the save file. */
@@ -21,6 +21,12 @@ typedef struct {
     SDL_Gamepad **pad;        /* shared with the game; may be null */
     char status[192];
 } PsiiLauncherHost;
+
+#ifdef PSII_SWITCH
+#include "padmap.h"
+/* The Switch front end reads the pad with libnx (Nintendo's A confirms, B goes back). 1 when a pad was read. */
+int psii_switch_pad(PsiiPad *out);
+#endif
 
 int psii_launcher_run(PsiiLauncherCfg *cfg, PsiiLauncherHost *host,
                       char *save_out, size_t save_n);

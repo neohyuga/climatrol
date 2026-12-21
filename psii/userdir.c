@@ -18,7 +18,7 @@ static int mkdir_one(const char *path) {
     return 0;
 }
 
-#ifndef __ANDROID__
+#if !defined(__ANDROID__) && !defined(PSII_SWITCH)
 static int join_dir(char *out, size_t n, const char *env_name, const char *home_tail) {
     const char *env = getenv(env_name);
     int wrote;
@@ -50,6 +50,13 @@ static int android_dir(char *out, size_t n) {
 
 int psii_data_dir(char *out, size_t n) { return android_dir(out, n); }
 int psii_config_dir(char *out, size_t n) { return android_dir(out, n); }
+#elif defined(PSII_SWITCH)
+/* The SD card: sdmc:/switch/psii holds the ROM, save, config and mods. */
+int psii_data_dir(char *out, size_t n) {
+    int w = snprintf(out, n, "/switch/psii");
+    return w > 0 && (size_t)w < n;
+}
+int psii_config_dir(char *out, size_t n) { return psii_data_dir(out, n); }
 #else
 int psii_data_dir(char *out, size_t n) {
     return join_dir(out, n, "XDG_DATA_HOME", ".local/share/psii-recomp");

@@ -95,6 +95,7 @@ typedef struct {
     int android;
     int show_opacity;     /* touch opacity row */
     int show_fullscreen;
+    int no_dialogs;       /* a console: no file or folder dialogs, so no Add rows and no save folder pick */
     int save_locked;      /* a command-line save path wins for this run */
     int save_exists;      /* the file the game would use is already there */
     int start_ok;

@@ -1,6 +1,6 @@
 #ifndef PSII_UIFONT_H
 #define PSII_UIFONT_H
-#include <SDL3/SDL.h>
+#include "sdl_compat.h"
 
 /* The port's own text: Noto Sans baked once at 32 px and drawn scaled (the launcher and the Modern menus). ASCII only. */
 int   psii_font_init(SDL_Renderer *ren);                 /* 1 when the font is ready; falls back to SDL's debug text */

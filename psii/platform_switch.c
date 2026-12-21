@@ -1,29 +1,38 @@
-/* Nintendo Switch front end (devkitA64, libnx, switch-sdl2). The game only: no launcher.
+/* Nintendo Switch front end (devkitA64, libnx, switch-sdl2). The same launcher as the desktop, then the game.
  *
- *   sdmc:/switch/psii/psii.bin     the Rev A ROM (never bundled)
+ *   sdmc:/switch/psii/psii.bin     the Rev A ROM (never bundled); more images can sit in psii/roms/
  *   sdmc:/switch/psii/psii.sram    the battery save
+ *   sdmc:/switch/psii/config.ini   the launcher's settings
  *
- * Controls: D-pad or left stick; Y/B/A = Genesis A/B/C (west/south/east, the desktop places); + = Start.
- * R cycles fast forward (1x, 2x, 4x); L toggles 16:9 widescreen. Hold + and - together for a second to
- * return to the Homebrew Menu. `nxlink -s` shows stdout and stderr on the PC. */
+ * Launcher: D-pad or left stick moves, A confirms, B goes back; the touch screen taps rows. Hold + and - together
+ * for a second to return to the Homebrew Menu.
+ * Game: D-pad or left stick; Y/B/A = Genesis A/B/C (west/south/east, the desktop places); + = Start.
+ * R cycles fast forward (1x, 2x, 4x); L toggles 16:9 widescreen. Hold + and - for a second to return to the
+ * launcher. `nxlink -s` shows stdout and stderr on the PC. */
 #include "bus.h"
+#include "cheats.h"
 #include "frame.h"
+#include "launcher.h"
+#include "modern.h"
+#include "modern_draw.h"
 #include "padmap.h"
 #include "run.h"
+#include "settings.h"
 #include "sound.h"
 #include "speed.h"
+#include "touch.h"
+#include "userdir.h"
 #include "wide.h"
 
 #include <SDL.h>
 #include <switch.h>
+#include <setjmp.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
 #define ROOT "/switch/psii"
-#define ROM_PATH ROOT "/psii.bin"
-#define SAVE_PATH ROOT "/psii.sram"
 
 static int sockets_open;
 static int nxlink_sock = -1;
@@ -45,7 +54,10 @@ static SDL_AudioDeviceID audio;
 static Uint32 frame_bytes;                 /* device bytes in one game frame of sound */
 static PadState hid;
 static uint64_t freq, next_tick, last_save, quit_held_ms;
-static int prev_buttons;
+static PsiiLauncherCfg cfg;
+static char sram_path[512];
+static jmp_buf game_jmp;
+static int in_game, wide_on, pad_armed;
 
 /* Timing log, /switch/psii/perf.log: one line every 2 s (first 150 lines). work = the game's own time between
  * frames; show = drawing, vsync and the pacing wait. pads = silence added for an underrun, drops = audio skipped. */
@@ -94,7 +106,7 @@ void platform_fatal(const char *report) {
 }
 
 static void leave(int code) {
-    psii_save_sram(SAVE_PATH);
+    if (in_game) psii_save_sram(sram_path);
     if (audio) SDL_CloseAudioDevice(audio);
     if (tex) SDL_DestroyTexture(tex);
     if (ren) SDL_DestroyRenderer(ren);
@@ -103,7 +115,7 @@ static void leave(int code) {
     exit(code);
 }
 
-static uint8_t read_pad(void) {
+static void read_pad_struct(PsiiPad *p) {
     padUpdate(&hid);
     uint64_t d = padGetButtons(&hid);
     HidAnalogStickState st = padGetStickPos(&hid, 0);
@@ -118,7 +130,43 @@ static uint8_t read_pad(void) {
     in.right = !!(d & HidNpadButton_Right);
     in.axis_x = st.x;                    /* libnx: +-32767, up is positive */
     in.axis_y = -st.y;                   /* PsiiPad: up is negative */
+    *p = in;
+}
+
+static uint8_t read_pad(void) {
+    PsiiPad in;
+    read_pad_struct(&in);
     return psii_map_pad(&in);
+}
+
+/* + and - held together for a second */
+static int quit_combo(uint64_t held, uint32_t ms) {
+    if ((held & HidNpadButton_Plus) && (held & HidNpadButton_Minus)) {
+        if (!quit_held_ms) quit_held_ms = ms ? ms : 1;
+        else if (ms - quit_held_ms >= 1000) return 1;
+    } else {
+        quit_held_ms = 0;
+    }
+    return 0;
+}
+
+/* The launcher's pad: the same buttons, read with libnx so that Nintendo's A confirms and B goes back (SDL's
+ * labels are positional). Nothing counts until every button has been let go once after the launcher opens: the
+ * A that started the app, or the + and - that left the game, would otherwise act at once. */
+int psii_switch_pad(PsiiPad *out) {
+    if (!appletMainLoop()) leave(0);
+    read_pad_struct(out);
+    uint64_t held = padGetButtons(&hid);
+    const uint64_t any = HidNpadButton_A | HidNpadButton_B | HidNpadButton_X | HidNpadButton_Y |
+                         HidNpadButton_Plus | HidNpadButton_Minus;
+    if (!pad_armed) {
+        if (!(held & any)) pad_armed = 1;
+        memset(out, 0, sizeof *out);
+        quit_held_ms = 0;
+        return 1;
+    }
+    if (quit_combo(held, SDL_GetTicks())) leave(0);
+    return 1;
 }
 
 void platform_frame(const uint32_t *px, int w, int h) {
@@ -138,9 +186,19 @@ void platform_frame(const uint32_t *px, int w, int h) {
 
     SDL_UpdateTexture(tex, NULL, px, VDP_MAX_W * 4);
     SDL_Rect src = {0, 0, w, h};
-    SDL_RenderSetLogicalSize(ren, w, h);
+    /* letterbox by hand: the Modern menus draw in output pixels and need the picture's rectangle */
+    int ow = 1280, oh = 720;
+    SDL_GetRendererOutputSize(ren, &ow, &oh);
+    float k = (float)ow / (float)w;
+    if ((float)oh / (float)h < k) k = (float)oh / (float)h;
+    if (cfg.win.integer_scale && k >= 1.f) k = (float)(int)k;
+    SDL_FRect game = {0, 0, (float)(int)((float)w * k), (float)(int)((float)h * k)};
+    game.x = (float)(int)(((float)ow - game.w) / 2.f);
+    game.y = (float)(int)(((float)oh - game.h) / 2.f);
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     SDL_RenderClear(ren);
-    SDL_RenderCopy(ren, tex, &src, NULL);
+    SDL_RenderCopyF(ren, tex, &src, &game);
+    psii_modern_draw(ren, &game);
     SDL_RenderPresent(ren);
 
     bus_pad[0] = read_pad();
@@ -149,11 +207,9 @@ void platform_frame(const uint32_t *px, int w, int h) {
     uint64_t held = padGetButtons(&hid);
     if (d & HidNpadButton_R) psii_speed_cycle();
     if (d & HidNpadButton_L) {
-        static int wide;
-        wide = !wide;
-        psii_wide_set(wide ? PSII_WIDE_16_9 : PSII_WIDE_OFF);
+        wide_on = !wide_on;
+        psii_wide_set(wide_on ? PSII_WIDE_16_9 : PSII_WIDE_OFF);
     }
-    (void)prev_buttons;
 
     /* pace to 59.92 Hz (vsync alone would run 60) */
     uint64_t now = SDL_GetPerformanceCounter();
@@ -163,30 +219,55 @@ void platform_frame(const uint32_t *px, int w, int h) {
 
     uint32_t ms = SDL_GetTicks();
     perf_flush(ms);
-    if (ms - last_save > 2000) { psii_save_sram(SAVE_PATH); last_save = ms; }
+    if (ms - last_save > 2000) { psii_save_sram(sram_path); last_save = ms; }
 
-    if ((held & HidNpadButton_Plus) && (held & HidNpadButton_Minus)) {
-        if (!quit_held_ms) quit_held_ms = ms ? ms : 1;
-        else if (ms - quit_held_ms >= 1000) leave(0);
-    } else {
-        quit_held_ms = 0;
+    if (quit_combo(held, ms)) {
+        /* back to the launcher, as the desktop does */
+        psii_save_sram(sram_path);
+        if (audio) SDL_ClearQueuedAudio(audio);
+        longjmp(game_jmp, 1);
     }
     t_exit = SDL_GetPerformanceCounter();
     if (t_exit - t_in > s_max) s_max = t_exit - t_in;
 }
 
-static void show_error_and_wait(const char *msg) {
-    consoleInit(NULL);
-    printf("Phantasy Star II\n\n%s\n\nPress + to exit.\n", msg);
-    padConfigureInput(1, HidNpadStyleSet_NpadStandard);
-    PadState p;
-    padInitializeDefault(&p);
-    while (appletMainLoop()) {
-        padUpdate(&p);
-        if (padGetButtonsDown(&p) & HidNpadButton_Plus) break;
-        consoleUpdate(NULL);
+static void play_game(void) {
+    in_game = 1;
+    t_exit = next_tick = 0;
+    quit_held_ms = 0;
+    if (setjmp(game_jmp) == 0) psii_run();
+    in_game = 0;
+    psii_unload();
+    if (audio) SDL_ClearQueuedAudio(audio);
+    bus_pad[0] = bus_pad[1] = 0;
+    quit_held_ms = 0;
+    pad_armed = 0;
+}
+
+static char boot_note[192];
+
+static int boot_game(const char *rom) {
+    char err[192];
+    err[0] = 0;
+    if (!psii_boot_prepare(rom, NULL, cfg.save_dir, cfg.music_on, cfg.music_pack, cfg.xlat_on, cfg.xlat_patch,
+                           sram_path, sizeof sram_path, err, sizeof err)) {
+        snprintf(boot_note, sizeof boot_note, "%s", err[0] ? err : "could not start");
+        return 0;
     }
-    consoleExit(NULL);
+    fprintf(stderr, "save: %s\n", sram_path);
+    wide_on = cfg.widescreen != PSII_WIDE_OFF;
+    psii_wide_set(cfg.widescreen);
+    psii_cheat_set_exp(cfg.exp_mult);
+    psii_cheat_set_mst(cfg.mst_mult);
+    psii_speed_set(1);
+    psii_modern_set(cfg.modern_menus);
+    if (!psii_load(rom, sram_path)) {
+        const char *why = psii_load_error();
+        snprintf(boot_note, sizeof boot_note, "%s", why && why[0] ? why : "could not start");
+        return 0;
+    }
+    boot_note[0] = 0;
+    return 1;
 }
 
 int main(int argc, char **argv) {
@@ -198,24 +279,9 @@ int main(int argc, char **argv) {
     mkdir("/switch", 0777);
     mkdir(ROOT, 0777);
 
-    char why[192];
-    why[0] = 0;
-    if (!psii_rom_check(ROM_PATH, why, sizeof why)) {
-        char msg[512];
-        snprintf(msg, sizeof msg, "Put the Rev A ROM at sdmc:" ROM_PATH "\n\n%s", why);
-        show_error_and_wait(msg);
-        return 1;
-    }
-    char save[256];
-    char err[192];
-    err[0] = 0;
-    if (!psii_boot_prepare(ROM_PATH, SAVE_PATH, NULL, 0, NULL, 0, NULL, save, sizeof save, err, sizeof err) ||
-        !psii_load(ROM_PATH, save)) {
-        const char *why2 = psii_load_error();
-        show_error_and_wait(err[0] ? err : (why2 && why2[0] ? why2 : "could not start"));
-        return 1;
-    }
-    fprintf(stderr, "save: %s\n", save);
+    psii_launcher_cfg_load(&cfg);
+    psii_wide_set(cfg.widescreen);
+    psii_touch_set_opacity(cfg.win.touch_opacity / 100.f);
 
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     padInitializeDefault(&hid);
@@ -253,7 +319,33 @@ int main(int argc, char **argv) {
     }
     freq = SDL_GetPerformanceFrequency();
 
-    psii_run();
-    leave(0);
-    return 0;
+    char session[PSII_CFG_PATH];
+    session[0] = 0;
+    char save_buf[512];
+    save_buf[0] = 0;
+    int open_page = PSII_PAGE_MAIN;
+    {
+        char path[512];
+        if (!(psii_resolve_rom_path(NULL, cfg.rom_path, path, sizeof path) && psii_rom_check(path, NULL, 0)))
+            open_page = PSII_PAGE_GAME;
+    }
+    for (;;) {
+        PsiiLauncherHost host;
+        memset(&host, 0, sizeof host);
+        host.win = win;
+        host.ren = ren;
+        host.session_rom = session;
+        host.session_rom_n = sizeof session;
+        host.open_page = open_page;
+        if (boot_note[0]) {
+            snprintf(host.status, sizeof host.status, "%s", boot_note);
+            boot_note[0] = 0;
+        }
+        pad_armed = 0;
+        int rc = psii_launcher_run(&cfg, &host, save_buf, sizeof save_buf);
+        open_page = PSII_PAGE_MAIN;
+        if (!rc) leave(0);
+        if (!boot_game(session)) { open_page = PSII_PAGE_GAME; continue; }
+        play_game();
+    }
 }

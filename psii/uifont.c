@@ -20,7 +20,7 @@ static SDL_Texture *font_tex;
 static stbtt_bakedchar font_ch[96];
 static int font_ok, font_tried;
 
-#ifndef __ANDROID__
+#if !defined(__ANDROID__) && !defined(PSII_SWITCH)
 static void *file_bytes(const char *path, size_t *n) {
     FILE *f = fopen(path, "rb");
     if (!f) return NULL;
@@ -46,6 +46,8 @@ static void *load_font_file(size_t *n) {
     if (copy) { memcpy(copy, b, len); *n = len; }
     SDL_free(b);
     return copy;
+#elif defined(PSII_SWITCH)
+    return psii_switch_font_copy(n);
 #else
     const char *rel[] = {
         "res/fonts/NotoSans-Regular.ttf",

@@ -49,6 +49,9 @@ add_library(psii_hw STATIC psii/bus.c psii/vdp.c psii/sound.c psii/psg.c psii/fr
 target_include_directories(psii_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
 target_include_directories(psii_hw PUBLIC psii)
 target_link_libraries(psii_hw PUBLIC Threads::Threads ZLIB::ZLIB m)
+if(NINTENDO_SWITCH)
+  target_compile_definitions(psii_hw PUBLIC PSII_SWITCH)   # userdir.c: the SD card paths
+endif()
 target_compile_options(psii_hw PRIVATE $<$<COMPILE_LANGUAGE:C>:${WARN}>)
 set_source_files_properties(psii/z80_impl.c PROPERTIES COMPILE_OPTIONS "-w")
 
@@ -145,12 +148,15 @@ endif()
 
 if(NINTENDO_SWITCH)
   # Homebrew .nro (devkitA64 + libnx + switch-sdl2): packaging/build-switch.sh builds the psii_switch target.
-  # SDL3 has no public Switch port, so this front end is SDL2 and libnx, and has no launcher.
-  add_executable(psii_switch psii/platform_switch.c psii/padmap.c)
-  target_include_directories(psii_switch PRIVATE ${DEVKITPRO}/portlibs/switch/include/SDL2)
+  # SDL3 has no public Switch port, so the launcher's SDL3 calls go through psii/sdl3_on_sdl2.h (PSII_SWITCH).
+  add_executable(psii_switch psii/platform_switch.c psii/padmap.c psii/wincfg.c psii/settings.c psii/touch.c psii/menu.c
+    psii/launcher.c psii/uifont.c psii/modern_draw.c psii/font_switch.c)
+  target_include_directories(psii_switch PRIVATE ${DEVKITPRO}/portlibs/switch/include/SDL2 ${CMAKE_SOURCE_DIR}/third_party/stb)
   target_link_libraries(psii_switch PRIVATE psii_hw psii_code psii_hw SDL2 EGL glapi drm_nouveau nx)
-  target_compile_definitions(psii_switch PRIVATE PSII_VERSION="${PSII_GIT_REV}")
+  target_compile_definitions(psii_switch PRIVATE PSII_VERSION="${PSII_GIT_REV}"
+    PSII_FONT_TTF="${CMAKE_SOURCE_DIR}/res/fonts/NotoSans-Regular.ttf")
   target_compile_options(psii_switch PRIVATE ${WARN})
+  set_source_files_properties(psii/font_switch.c PROPERTIES OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/res/fonts/NotoSans-Regular.ttf)
   add_custom_command(TARGET psii_switch POST_BUILD
     COMMAND ${DEVKITPRO}/tools/bin/nacptool --create "Phantasy Star II" "psii-recomp" "${PSII_GIT_REV}" psii.nacp
     COMMAND ${DEVKITPRO}/tools/bin/elf2nro $<TARGET_FILE:psii_switch> psii.nro --nacp=psii.nacp --icon=${CMAKE_SOURCE_DIR}/packaging/psii-recomp.jpg
