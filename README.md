@@ -1,10 +1,29 @@
-# PSII Recomp
+# Climatrol
 
-Fork of [PSIVRecomp](https://github.com/MotaviaWorks/PSIVRecomp) for a native
-port of **Phantasy Star II** (Mega Drive / Genesis, USA / Europe, Rev A,
-`GM 00005501-02`). Game-specific paths and the cartridge hash are in
-`game.toml`. The runtime below this note is still the Phantasy Star IV port
-and is unchanged at this stage.
+A native port of **Phantasy Star II** (Mega Drive / Genesis, USA / Europe, Rev A,
+`GM 00005501-02`) for modern platforms. The cartridge's 68000 code is statically
+recompiled from a byte-matching disassembly, and a small runtime supplies the
+hardware. Game-specific paths and the cartridge hash are in `game.toml`. You
+bring your own dump; nothing from the game is in this repository.
+
+Named for the Climatrol, the weather-control machine of the Algo star system.
+
+## Credits
+
+Climatrol is a derivative work and would not exist without these projects:
+
+- **[PSIVRecomp](https://github.com/MotaviaWorks/PSIVRecomp)** by MotaviaWorks (PsiLok):
+  the Phantasy Star IV recompilation this code base started from, including the recompiler
+  pipeline, the 68000 core design and the launcher. The full commit history of that
+  project is preserved here.
+- **[PSModern](https://github.com/carbiecarbie/psmodern)** by carbiecarbie: the
+  Phantasy Star remake for the Master System, whose modern options and presentation
+  informed this port.
+- **[ps2disasm](https://github.com/innocenthedgehog/ps2disasm)** (innocenthedgehog) and
+  **[ps2-retranslation](https://github.com/ExcalZ/ps2-retranslation)** (ExcalZ): the
+  disassembly and retranslation the port is built against.
+- [ymfm](https://github.com/aaronsgiles/ymfm), [chips](https://github.com/floooh/chips),
+  SDL3 and Noto Sans, under their own licences (see License below).
 
 Rebuild the cartridge from a clean checkout plus your own dump. This needs
 Python 3.11+, gcc, and Wine. The disassembly matches Macro Assembler AS
@@ -1321,7 +1340,8 @@ prohibited by its author.
 
 ## License
 
-PSIV Recomp is Copyright (C) 2026 MotaviaWorks and is free software under the
+Climatrol is based on PSIV Recomp, Copyright (C) 2026 MotaviaWorks, with later changes
+Copyright (C) 2026 neohyuga. It is free software under the
 [GNU General Public License v3.0](LICENSE). It contains none of the game:
 Phantasy Star is a trademark of SEGA, this is an unofficial fan project not
 affiliated with or endorsed by SEGA, and players supply their own ROM.
