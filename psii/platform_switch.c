@@ -47,12 +47,37 @@ static PadState hid;
 static uint64_t freq, next_tick, last_save, quit_held_ms;
 static int prev_buttons;
 
+/* Timing log, /switch/psii/perf.log: one line every 2 s (first 150 lines). work = the game's own time between
+ * frames; show = drawing, vsync and the pacing wait. pads = silence added for an underrun, drops = audio skipped. */
+static FILE *perf;
+static int perf_lines;
+static uint64_t t_exit, w_sum, w_max, s_max, w_over;
+static unsigned w_n, st_pads, st_drops, st_qmin = ~0u;
+
+static void perf_flush(uint32_t ms) {
+    static uint32_t last;
+    if (!perf) { perf = fopen(ROOT "/perf.log", "w"); last = ms; }
+    if (!perf || perf_lines >= 150 || ms - last < 2000) return;
+    double us = 1e6 / (double)freq;
+    fprintf(perf, "t=%us frames=%u work avg %.1f max %.1f ms, over16.7=%llu, show max %.1f ms, pads=%u drops=%u qmin=%u\n",
+            ms / 1000, w_n, w_n ? (double)w_sum * us / w_n / 1000.0 : 0.0, (double)w_max * us / 1000.0,
+            (unsigned long long)w_over, (double)s_max * us / 1000.0, st_pads, st_drops, st_qmin == ~0u ? 0 : st_qmin);
+    fflush(perf);
+    perf_lines++;
+    last = ms;
+    w_sum = w_max = s_max = w_over = 0;
+    w_n = st_pads = st_drops = 0;
+    st_qmin = ~0u;
+}
+
 void platform_audio(const int16_t *s, int n) {
     if (!audio) return;
     Uint32 q = SDL_GetQueuedAudioSize(audio);
+    if (q < st_qmin) st_qmin = q;
     /* Underrun guard: keep about three frames queued. The device drains in big slices and a frame that
      * runs long (title screen, menus) would otherwise leave it empty, which crackles. */
     if (q < frame_bytes) {
+        st_pads++;
         Uint32 pad = frame_bytes * 3 - q;
         static char zeros[16384];
         if (pad > sizeof zeros) pad = sizeof zeros;
@@ -60,7 +85,7 @@ void platform_audio(const int16_t *s, int n) {
     }
     /* The game runs a hair above the card's rate under vsync: drop a frame's audio when too much is queued
      * rather than clearing the queue (a clear is a loud click). */
-    if (q > frame_bytes * 8) return;
+    if (q > frame_bytes * 8) { st_drops++; return; }
     SDL_QueueAudio(audio, s, (Uint32)n * 4);
 }
 
@@ -97,6 +122,13 @@ static uint8_t read_pad(void) {
 }
 
 void platform_frame(const uint32_t *px, int w, int h) {
+    uint64_t t_in = SDL_GetPerformanceCounter();
+    if (t_exit) {
+        uint64_t w = t_in - t_exit;
+        w_sum += w; w_n++;
+        if (w > w_max) w_max = w;
+        if ((double)w * 1000.0 / (double)freq > 16.7) w_over++;
+    }
     if (!appletMainLoop()) leave(0);
 
     SDL_Event e;
@@ -130,6 +162,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
     if (next_tick > now) SDL_Delay((Uint32)((double)(next_tick - now) * 1000.0 / (double)freq));
 
     uint32_t ms = SDL_GetTicks();
+    perf_flush(ms);
     if (ms - last_save > 2000) { psii_save_sram(SAVE_PATH); last_save = ms; }
 
     if ((held & HidNpadButton_Plus) && (held & HidNpadButton_Minus)) {
@@ -138,6 +171,8 @@ void platform_frame(const uint32_t *px, int w, int h) {
     } else {
         quit_held_ms = 0;
     }
+    t_exit = SDL_GetPerformanceCounter();
+    if (t_exit - t_in > s_max) s_max = t_exit - t_in;
 }
 
 static void show_error_and_wait(const char *msg) {
@@ -184,6 +219,12 @@ int main(int argc, char **argv) {
 
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);
     padInitializeDefault(&hid);
+
+    /* homebrew starts at the 1020 MHz CPU clock; ask for the 1785 MHz stock maximum */
+    if (R_SUCCEEDED(clkrstInitialize())) {
+        ClkrstSession cpu;
+        if (R_SUCCEEDED(clkrstOpenSession(&cpu, PcvModuleId_CpuBus, 3))) clkrstSetClockRate(&cpu, 1785000000);
+    }
 
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
         fprintf(stderr, "SDL: %s\n", SDL_GetError());
