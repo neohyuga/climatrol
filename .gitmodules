@@ -1,3 +1,4 @@
 [submodule "disasm/ps2-retranslation"]
 	path = disasm/ps2-retranslation
-	url = https://github.com/ExcalZ/ps2-retranslation.git
+	url = https://github.com/neohyuga/ps2-retranslation.git
+	branch = climatrol
