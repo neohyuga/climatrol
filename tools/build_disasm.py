@@ -8,7 +8,7 @@ using the assembler the disassembly was written for, and writes the listing
 later stages read.
 
     python tools/build_disasm.py "path/to/your dump.md"
-    python tools/build_disasm.py          # rom/psii.bin already prepared
+    python tools/build_disasm.py          # rom/climatrol.bin already prepared
 
 Prints the SHA-1 of the rebuilt image. Exits 0 only when it matches the ROM.
 Needs Wine (AS/win32/asw.exe is a 32-bit Windows binary) and gcc (for p2bin).
@@ -70,7 +70,7 @@ def pin_options(disasm: Path) -> None:
 def stock_text(copy: Path) -> None:
     """checkstock.py: regenerate the script with every `en` equal to its `us`."""
     work = copy / "work"
-    with tempfile.TemporaryDirectory(prefix="psii-stock-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="climatrol-stock-") as tmp:
         paths = {}
         for name in ("dialogue", "script"):
             doc = json.loads((work / f"{name}.json").read_text(encoding="utf-8"))

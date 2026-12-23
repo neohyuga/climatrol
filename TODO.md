@@ -1,4 +1,4 @@
-# TODO (PSII port)
+# TODO (Climatrol)
 
 Things known and not done, newest first. The PSIV half of the project has its own lists in `docs/IDEAS.md`.
 
@@ -14,7 +14,7 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 
 ## Fast forward
 - Not saved and no launcher setting. Hold-Tab was not added; Tab still taps through 1x, 2x, 4x.
-- A sound effect the game queues twice between two driver runs can be dropped at 4x. That is left as the game wrote it (`psii_sound_tick`).
+- A sound effect the game queues twice between two driver runs can be dropped at 4x. That is left as the game wrote it (`clim_sound_tick`).
 
 ## Not run in a window or on a device
 - The launcher's mouse input (hover, click, right click back, wheel, `Back (Esc)`) and the `>>` button.

@@ -17,8 +17,8 @@ def rel(key: str) -> Path:
 
 
 # An edition is a second program built from its own copy of the disassembly (the retranslation).
-# PSII_EDITION=rt makes every tool read game-rt.toml on top of game.toml: its own ROM, listing,
+# CLIM_EDITION=rt makes every tool read game-rt.toml on top of game.toml: its own ROM, listing,
 # analysis and generated C, so the stock files are never touched.
-EDITION = os.environ.get("PSII_EDITION", "")
+EDITION = os.environ.get("CLIM_EDITION", "")
 if EDITION:
     GAME.update(tomllib.loads((ROOT / f"game-{EDITION}.toml").read_text(encoding="utf-8")))

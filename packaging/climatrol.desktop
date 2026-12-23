@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Climatrol
+Comment=Play a ROM you supply. This package does not include one.
+Exec=climatrol %f
+Icon=climatrol
+Categories=Game;
+Terminal=false
+StartupWMClass=climatrol

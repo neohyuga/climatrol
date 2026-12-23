@@ -2,7 +2,7 @@
 """Turn the user's Phantasy Star II dump into a verified raw ROM.
 
 Accepts a raw dump (.bin/.md/.gen) or an interleaved SMD copier dump (.smd).
-Writes rom/psii.bin. Refuses anything other than the cartridge named in
+Writes rom/climatrol.bin. Refuses anything other than the cartridge named in
 game.toml (USA / Europe, Rev A), since every later address depends on it.
 
     python tools/prepare_rom.py "path/to/your dump.md"

@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=psii-recomp
-Comment=Play a ROM you supply. This package does not include one.
-Exec=psii %f
-Icon=psii-recomp
-Categories=Game;
-Terminal=false
-StartupWMClass=psii

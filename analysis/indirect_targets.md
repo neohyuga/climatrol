@@ -1,4 +1,4 @@
-# PSII indirect jumps (resolve.py)
+# Climatrol indirect jumps (resolve.py)
 
 121 indirect sites, 0 `trap #2` callers; 19238/19261 listed instructions reachable from the vectors; 13 unreferenced code runs (23 instructions) compiled anyway; 694 functions; 6 discovery rounds.
 

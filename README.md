@@ -42,11 +42,11 @@ original US script, prints the SHA-1, and writes `build/disasm/ps2.lst`.
 
 ## Analysis pipeline (stages 3-4)
 
-From the same checkout, with `rom/psii.bin` in place (run the commands inside a
+From the same checkout, with `rom/climatrol.bin` in place (run the commands inside a
 container that has Wine; each step reads `game.toml`):
 
 ```
-python tools/prepare_rom.py "path/to/dump.md"   # 1. check the dump, write rom/psii.bin
+python tools/prepare_rom.py "path/to/dump.md"   # 1. check the dump, write rom/climatrol.bin
 python tools/build_disasm.py                    # 2. rebuild byte-identical, write build/disasm/ps2.lst
 python tools/validate_decoder.py                # 3. 68000 decoder round trip (asw.exe under Wine)
 python tools/resolve.py                         # 4. analysis/functions.json, indirect_targets.{json,md}
@@ -57,7 +57,7 @@ same. Hand-resolved jump sites live in `analysis/manual_targets.toml`.
 
 ## Building and running the port (stage 5)
 
-The port is the recompiled game plus a small runtime in `psii/` (68000 core, bus,
+The port is the recompiled game plus a small runtime in `climatrol/` (68000 core, bus,
 VDP, frame loop, YM2612 through ymfm, a PSG, SDL3 and headless front ends). The
 older `runtime/` directory is PSIV's and is no longer built.
 
@@ -65,23 +65,21 @@ older `runtime/` directory is PSIV's and is no longer built.
 git clone --depth 1 https://github.com/aaronsgiles/ymfm third_party/ymfm   # once; BSD-3; not committed
 git clone --depth 1 https://github.com/floooh/chips third_party/chips     # once; zlib; not committed (Z80: chips/z80.h)
 python tools/build_edition.py                          # 5. the game (retranslation + field Save) and its delta from Rev A
-PSII_EDITION=rt python tools/resolve.py                # 6. its function map
-PSII_EDITION=rt python tools/emit.py                   # 7. recompile to build/gen-rt/psii_*.c
+CLIM_EDITION=rt python tools/resolve.py                # 6. its function map
+CLIM_EDITION=rt python tools/emit.py                   # 7. recompile to build/gen-rt/clim_*.c
 cmake -S . -B build/cmake -G Ninja && cmake --build build/cmake
-build/cmake/psii rom/psii.bin [save.sram]              # play: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits
-build/cmake/psii_headless rom/psii.bin --frames 1500 --shot build/shots --every 100
+build/cmake/climatrol rom/climatrol.bin [save.sram]              # play: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits
+build/cmake/climatrol_headless rom/climatrol.bin --frames 1500 --shot build/shots --every 100
 ```
 
 The port runs one game: ExcalZ's retranslation with a Save row in the field menu. The player supplies only
 the Rev A ROM; the difference from it is compiled into the port and applied in memory.
 
-The battery save is `$XDG_DATA_HOME/psii-recomp/psii-2273d62f.sram`, or
-`~/.local/share/psii-recomp/psii-2273d62f.sram` when `XDG_DATA_HOME` is unset. A save path
+The battery save is `$XDG_DATA_HOME/climatrol/climatrol.sram`, or
+`~/.local/share/climatrol/climatrol.sram` when `XDG_DATA_HOME` is unset. A save path
 on the command line is used instead. The file is the game's 8 KB (8 slots of
 1,024 bytes), the same as an emulator's `.sram`, written via a temporary file
 in that directory and then renamed. A 16 KB every-byte image is also read.
-If that file is not there yet, `psii.sram` in the same folder (the name earlier builds used) is copied to it
-with its `.times` file, or else `<rom>.sram` is. The original is never written or deleted.
 
 **Saving in the field.** The field menu has Save below Macro. It opens the game's own save-slot window, asks
 before writing over a used slot, and writes the game's own save format; Continue puts the party where it
@@ -102,7 +100,7 @@ and hide for four seconds after a physical key. `touch_opacity` in the window
 config is 0 to 100 and defaults to 65.
 
 The window remembers its size and fullscreen state in
-`$XDG_CONFIG_HOME/psii-recomp/config.ini`, or `~/.config/psii-recomp/config.ini`.
+`$XDG_CONFIG_HOME/climatrol/config.ini`, or `~/.config/climatrol/config.ini`.
 The keys are `width`, `height`, `fullscreen`, `integer_scale` and
 `touch_opacity`. A missing file or a bad value uses 960×672 in a window.
 `integer_scale=1` uses whole multiples of the frame. The frame is 320×224
@@ -113,11 +111,11 @@ that run. `--help` prints the options.
 `config.ini` also holds `widescreen` (`off`, `16:9`, or `21:9`), `rom_path`,
 `save_dir`, `music_on` and `music_pack`. A missing file, an unknown key or a value this port does not accept
 keeps that field at its default. Widescreen defaults to 16:9 and music to off. An empty `rom_path` means
-`psii.bin` in the data directory. An empty `save_dir` means the data directory.
+`climatrol.bin` in the data directory. An empty `save_dir` means the data directory.
 
 ## Launcher
 
-`psii` with no ROM argument opens the launcher. `psii ROM [SAVE]` starts the
+`climatrol` with no ROM argument opens the launcher. `climatrol ROM [SAVE]` starts the
 game, which is what the tests use. `--launcher` opens the launcher even when
 a ROM is given. `--play` skips it when the configured ROM is valid.
 `--launcher` wins over `--play`. On Android the launcher always opens, with
@@ -125,7 +123,7 @@ Start game focused.
 
 Start game stays disabled, with a one-line reason, until the ROM is 786,432
 bytes and the header checksum matches the byte-identical rebuild
-(`tools/prepare_rom.py` writes `rom/psii.bin`; `tools/build_disasm.py` rebuilds
+(`tools/prepare_rom.py` writes `rom/climatrol.bin`; `tools/build_disasm.py` rebuilds
 it and checks the SHA-1 `0711080e968490a6b8c5fafbb9db3e62ba597231`).
 
 Main has Start game, Widescreen, Settings, and Quit. Settings has the ROM, the save folder, Music (Off or an
@@ -135,7 +133,7 @@ same faces as the game: south goes back, east confirms. A tap selects a row. Bac
 Main. Back from Main quits on the desktop. On Android it saves and moves the app to the background.
 
 Choosing a ROM on the desktop stores the path and does not copy the file. On
-Android the file is copied into the app's files directory as `psii.bin` after
+Android the file is copied into the app's files directory as `climatrol.bin` after
 it checks out. A bad file is removed and the previous choice stays. Choosing
 a save folder never moves or deletes the old save. If the new folder has no
 save and the old one does, the launcher asks before copying, and the
@@ -149,7 +147,7 @@ under the data directory as `mods/music/<name>/`. Song files are named by the
 hex id, such as `81.wav`. `music.ini` in that folder can set the file name,
 loop, start, and gain. A WAV `smpl` loop is used when the ini does not set
 one. The file starts, fades, pauses, and stops with the game's song. Sound
-effects stay on the chips. `PSII_MUSIC_LOG=1` prints each song id and its
+effects stay on the chips. `CLIM_MUSIC_LOG=1` prints each song id and its
 name.
 
 The time each save slot last changed is written to a `<save>.times` file beside
@@ -164,7 +162,7 @@ opens on Main.
 presents 532. Only the logical frame changes. A 256-wide mode does not widen.
 
 Level (field) screens draw the side bars from the map in RAM
-(`psii/widemap.c`), the way the game draws its own columns: the layout, the
+(`climatrol/widemap.c`), the way the game draws its own columns: the layout, the
 chunk table, and the camera. The game streams only a 320-pixel view into the
 VDP planes, so the name table beyond it is stale and is not used. A map that
 wraps (the world maps) wraps in the bars; past the edge of one that does not
@@ -176,8 +174,8 @@ than the screen, and the map RAM past it still holds the last town.
 
 Sprites follow the bars. The game drops an object a little past the screen
 (64 pixels left, 32 right) and, in the shipped code, the moment it is left of
-the camera. While a widescreen field frame is shown, `psii_cull_x`,
-`psii_cull_lo`, and `psii_cull_hi` (`psii/wide.c`, wired in through `HOOKS` and
+the camera. While a widescreen field frame is shown, `clim_cull_x`,
+`clim_cull_lo`, and `clim_cull_hi` (`climatrol/wide.c`, wired in through `HOOKS` and
 `IMM_OVERRIDES` in `tools/emit.py`) measure the object from the camera as a
 signed distance and widen the limits to the bars. With widescreen off they
 return the shipped numbers. Changing the tables needs `python tools/emit.py`.
@@ -186,15 +184,15 @@ return the shipped numbers. Changing the tables needs `python tools/emit.py`.
 
 Tab cycles 1x, 2x, 4x (the right shoulder button on a pad; the `>>` button beside MENU on touch). The game's
 logic and picture run that many frames for each one shown. The sound driver, which is 68000 code in the ROM and
-runs once a frame from the VBlank handler, is skipped on the frames that are not shown (`psii_sound_tick` returns
+runs once a frame from the VBlank handler, is skipped on the frames that are not shown (`clim_sound_tick` returns
 non-zero and `SKIPPING` in `tools/emit.py` makes the routine return at once), so the music and the sound effects
 keep real time. What the game queues for the driver on a skipped frame waits for the next frame that runs it, so
 at 4x a very quick effect can be dropped when the game queues a second one first. The speed is not saved; each
-start is 1x. `psii_headless --speed 2` prints the game frames and the driver's ticks at the end.
+start is 1x. `climatrol_headless --speed 2` prints the game frames and the driver's ticks at the end.
 
 ## Headless options
 
-`psii_headless` takes the Rev A ROM, `--sram FILE`, `--wide off|16:9|21:9`, `--speed 1|2|4` and `--music DIR`
+`climatrol_headless` takes the Rev A ROM, `--sram FILE`, `--wide off|16:9|21:9`, `--speed 1|2|4` and `--music DIR`
 (and the testing options below).
 
 On Android the ROM, the save, and `config.ini` live in the app's private
@@ -206,20 +204,20 @@ widescreen selected.
 
 ## Android
 
-`packaging/build-apk.sh` writes `dist/psii-recomp-arm64.apk`. It is a local
-side-load for arm64, package `local.psii.recomp`, minSdk 24, targetSdk 35.
+`packaging/build-apk.sh` writes `dist/climatrol-arm64.apk`. It is a local
+side-load for arm64, package `local.climatrol`, minSdk 24, targetSdk 35.
 The activity is debuggable so the save can be copied with
-`adb exec-out run-as local.psii.recomp cat files/psii-2273d62f.sram`.
+`adb exec-out run-as local.climatrol cat files/climatrol.sram`.
 
 ```
 bash packaging/build-apk.sh third_party/SDL3-3.4.22
-adb install -r dist/psii-recomp-arm64.apk
+adb install -r dist/climatrol-arm64.apk
 ```
 
 The SDK default is `~/android-sdk` (platform `android-35`, build-tools
 `35.0.1`, an NDK). If `java` is not on `PATH`, the script uses
 `/usr/lib/jvm/java-17-openjdk` when that tree exists. The first run creates
-`~/.psii-keys/psii.jks` and `~/.psii-keys/psii.pass`. Keep both: an update
+`~/.climatrol-keys/climatrol.jks` and `~/.climatrol-keys/climatrol.pass`. Keep both: an update
 installs only over the same key.
 
 The APK does not contain a ROM, a save, or the generated C sources. What it
@@ -233,7 +231,7 @@ bundles, with the licence text in the assets:
 - stb_truetype, public domain, compiled into the launcher to draw that font
 - ExcalZ's retranslation, MIT, and the other credits (`assets/NOTICE.md`)
 
-Launcher icons are scaled from `packaging/psii-recomp.png`. Noto Sans Bold
+Launcher icons are scaled from `packaging/climatrol.png`. Noto Sans Bold
 is in `res/fonts/` with the same licence and is not packed into the APK.
 
 ## AppImage
@@ -247,18 +245,18 @@ distrobox enter grok-box -- bash packaging/build-appimage.sh
 The script downloads linuxdeploy (MIT) into `third_party/linuxdeploy/`, which
 is not committed, and bundles the SDL3 it linked (zlib) plus the libraries
 linuxdeploy copies. It also packs Noto Sans Regular and `OFL.txt` under
-`usr/share/psii-recomp/`, which is where the launcher looks next to the
+`usr/share/climatrol/`, which is where the launcher looks next to the
 binary. The AppImage does not contain a ROM or the generated C.
-`packaging/psii-recomp.png` is an original mark drawn for this port.
+`packaging/climatrol.png` is an original mark drawn for this port.
 
 PCM drums are the Z80 program `LoadPCMDrums` copies into sound RAM, run on floooh's `z80.h`
-and mixed through the YM2612 DAC. `psii_headless` takes `--press BTN@FRAME+LEN`,
+and mixed through the YM2612 DAC. `climatrol_headless` takes `--press BTN@FRAME+LEN`,
 `--fuzz SEED FROM_FRAME`, `--wav FILE` and `--music DIR`.
-`psii_headless_trace` prints registers at the blocks named in `PSII_TRACE_PC=hexaddr,...`.
+`climatrol_headless_trace` prints registers at the blocks named in `CLIM_TRACE_PC=hexaddr,...`.
 
 # PSIV Recomp
 
-<img src="res/psiv.png" alt="The port's icon: a four-point star" width="96" align="right">
+<img src="packaging/climatrol.png" alt="The Climatrol icon: a ringed planet with bands of weather" width="96" align="right">
 
 The text below is upstream's README, kept so the Phantasy Star IV pipeline it
 describes stays visible. Paths such as `ps4.lst` and `rom/psiv.bin` are not
@@ -1293,7 +1291,8 @@ Windows (`asl` on Linux) and fails unless the result is byte-identical.
 | `tools/translate/` | For translators: an editor that opens in a browser (`index.html`) and its command-line twin, and a Windows app around it (`app/`), which read the game's text out of your ROM and write a pack of your translation alone to share; a pack in a mod's folder shows in the game (Text: Modern); see its `README.md` |
 | `runtime/` | CPU (`m68k.*`), bus, VDP + renderer (`vdp.*`), frame loop, SDL3 and headless front ends; touch controls, rumble, zip reader, glibc compatibility |
 | `third_party/` | SDL3 for Windows builds, ymfm, z80.h, stb, the LZMA SDK's 7z decoder (fetched, never committed) |
-| `res/` | The app's icon: an original four-point star in the game's window colours, drawn by `tools/make_icon.py` (which also writes `runtime/icon.h` and Android's launcher icons); `fonts/`: Noto Sans and Noto Sans Bold (OFL); no game art |
+| `packaging/` | Build scripts and the app's icon, an original ringed planet (`climatrol.png`, `.jpg`; the APK build writes Android's sizes from the PNG) |
+| `res/` | `fonts/`: Noto Sans and Noto Sans Bold (OFL); no game art |
 | `android/` | Android manifest, resources and activity (`tools/build_android.sh`) |
 | `analysis/` | Generated analysis: `functions.json` (every function entry and why), `indirect_targets.{json,md}` (addresses and labels only) |
 | `docs/` | Plan, ideas, and the testers' README (`TESTERS.md`) |

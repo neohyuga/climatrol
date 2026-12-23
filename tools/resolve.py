@@ -357,7 +357,7 @@ class Resolver:
     def branch_table(self, t, limit=None):
         """Entry addresses of a table of bra/jmp/rts instructions starting at t.
 
-        PSII labels every entry (PtrScreen_Sega:, PtrObj_...:), so the next label
+        Phantasy Star II labels every entry (PtrScreen_Sega:, PtrObj_...:), so the next label
         says nothing about where the table ends. The table is the unbroken run of
         bra/jmp/rts instructions, all short or all long (an `rts` fits either), with
         `nop` padding after an entry allowed (the 8-byte `jmp (abs).l` + `nop` slots).
@@ -571,7 +571,7 @@ def near(P, a):
 
 def site_class(s):
     """static: one constant target. table: a jump table bounded by its index mask or run.
-    manual: an entry of manual_targets.toml. dynamic: only the runtime knows (none in PSII)."""
+    manual: an entry of manual_targets.toml. dynamic: only the runtime knows (none in Phantasy Star II)."""
     if s.get("manual"):
         return s["manual"]
     if not s["targets"]:
@@ -711,7 +711,7 @@ def main():
     conf = Counter(s["confidence"] for s in sites.values())
     kinds = Counter(s["kind"] for s in sites.values())
     vias = Counter(v for f in funcs for v in f["via"])
-    md = ["# PSII indirect jumps (resolve.py)\n",
+    md = ["# Climatrol indirect jumps (resolve.py)\n",
           f"{len(sites)} indirect sites, {len(traps)} `trap #2` callers; "
           f"{live_listed}/{len(lc)} listed instructions reachable from the vectors; "
           f"{len(dead)} unreferenced code runs ({len(lc) - live_listed} instructions) compiled anyway; "

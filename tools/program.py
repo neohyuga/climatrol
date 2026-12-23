@@ -121,7 +121,7 @@ class Program:
 
     def ram_vectors(self):
         """Vectors pointing into RAM (a `jmp` trampoline the game writes, target at vector+2).
-        PSII has none: every vector is in ROM (reset $206, HBlank $5C6A, VBlank $5A90,
+        Phantasy Star II has none: every vector is in ROM (reset $206, HBlank $5C6A, VBlank $5A90,
         everything else ErrorTrap $200), so this is empty."""
         return sorted({self.long(4 * v) for v in range(1, 64) if self.long(4 * v) & 0xFFFFFF >= len(self.rom)})
 

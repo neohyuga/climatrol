@@ -9,9 +9,9 @@ size = 786432
 sha1 = "0711080e968490a6b8c5fafbb9db3e62ba597231"
 crc32 = "904FA047"
 
-rom = "rom/psii.bin"
+rom = "rom/climatrol.bin"
 listing = "build/disasm/ps2.lst"
-built = "build/disasm/psii-built.bin"
+built = "build/disasm/climatrol-built.bin"
 
 # ExcalZ/ps2-retranslation. The disassembly is PSII_Disasm/; tools/ and work/
 # hold the stock-text generator (gentext.py, work/dialogue.json, work/script.json).
@@ -30,7 +30,7 @@ msg_path = "AS/win32"
 analysis = "analysis"
 gen = "build/gen"
 function_prefix = "F"
-function_table = "psii_functions_us"
+function_table = "clim_functions_us"
 # 68000 decoder round trip. asw build 89 under Wine is the same assembler the
 # stock build uses; see HANDOFF-REPORT-stage3.md for why asl was not enough.
 decoder_work = "build/decoder"

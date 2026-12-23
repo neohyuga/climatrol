@@ -8,7 +8,7 @@
 # python3 (Pillow) and a JDK 17. If java is not on PATH, this uses
 # /usr/lib/jvm/java-17-openjdk when that directory exists.
 #
-# Signing: $KEYSTORE (default ~/.psii-keys/psii.jks), created on first use
+# Signing: $KEYSTORE (default ~/.climatrol-keys/climatrol.jks), created on first use
 # with a random password beside it. Keep that key. Android installs an
 # update only over an app signed with the same one.
 set -euo pipefail
@@ -23,7 +23,7 @@ JAR=$SDK/platforms/android-35/android.jar
 MIN_API=24
 TARGET_API=35
 ABI=arm64-v8a
-KEYSTORE=${KEYSTORE:-$HOME/.psii-keys/psii.jks}
+KEYSTORE=${KEYSTORE:-$HOME/.climatrol-keys/climatrol.jks}
 PASS=${KEYSTORE%.jks}.pass
 TOOLCHAIN=$NDK/build/cmake/android.toolchain.cmake
 NM=$NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-nm
@@ -60,14 +60,14 @@ if [ -z "${VERSION_CODE:-}" ]; then
   [ "$VERSION_CODE" -gt "$LAST" ] || VERSION_CODE=$((LAST + 1))
 fi
 mkdir -p "$OUT"
-echo "PSII Recomp $VERSION ($VERSION_CODE) $ABI, NDK $(basename "$NDK")"
+echo "Climatrol $VERSION ($VERSION_CODE) $ABI, NDK $(basename "$NDK")"
 
 python3 - "$ROOT" <<'PY'
 import sys
 from pathlib import Path
 from PIL import Image
 root = Path(sys.argv[1])
-src = Image.open(root / "packaging" / "psii-recomp.png").convert("RGBA")
+src = Image.open(root / "packaging" / "climatrol.png").convert("RGBA")
 sizes = {
     "mipmap-mdpi": 48,
     "mipmap-hdpi": 72,
@@ -89,18 +89,18 @@ cmake -S "$SDL_SRC" -B "$OUT/sdl3-$ABI" -G Ninja -DCMAKE_BUILD_TYPE=Release \
 ninja -C "$OUT/sdl3-$ABI" install >> "$OUT/sdl3-$ABI.log" 2>&1
 
 echo "== $ABI: the port"
-cmake -S "$ROOT" -B "$OUT/psii-$ABI" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+cmake -S "$ROOT" -B "$OUT/climatrol-$ABI" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_TOOLCHAIN_FILE="$TOOLCHAIN" -DANDROID_ABI="$ABI" -DANDROID_PLATFORM="android-$MIN_API" \
   -DANDROID_STL=c++_static -DSDL3_DIR="$OUT/sdl3-$ABI-install/lib/cmake/SDL3" \
-  -DCMAKE_FIND_ROOT_PATH="$OUT/sdl3-$ABI-install" > "$OUT/psii-$ABI.log" 2>&1
-if ! ninja -C "$OUT/psii-$ABI" main >> "$OUT/psii-$ABI.log" 2>&1; then
-  grep -E "error:|FAILED" "$OUT/psii-$ABI.log" | head -30 >&2 || true
+  -DCMAKE_FIND_ROOT_PATH="$OUT/sdl3-$ABI-install" > "$OUT/climatrol-$ABI.log" 2>&1
+if ! ninja -C "$OUT/climatrol-$ABI" main >> "$OUT/climatrol-$ABI.log" 2>&1; then
+  grep -E "error:|FAILED" "$OUT/climatrol-$ABI.log" | head -30 >&2 || true
   exit 1
 fi
 
 rm -rf "$OUT/apk"
 mkdir -p "$OUT/apk/lib/$ABI"
-cp "$OUT/sdl3-$ABI-install/lib/libSDL3.so" "$OUT/psii-$ABI/libmain.so" "$OUT/apk/lib/$ABI/"
+cp "$OUT/sdl3-$ABI-install/lib/libSDL3.so" "$OUT/climatrol-$ABI/libmain.so" "$OUT/apk/lib/$ABI/"
 "$STRIP" --strip-unneeded "$OUT/apk/lib/$ABI/"*.so
 "$NM" -D "$OUT/apk/lib/$ABI/libmain.so" > "$OUT/libmain.sym"
 if ! grep -q ' T SDL_main$' "$OUT/libmain.sym"; then
@@ -129,7 +129,7 @@ echo "== java"
 # The old com.psilok.psiv activity stays in the tree and is not compiled.
 javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$JAR" -classpath "$JAR" -d "$J/classes" -nowarn -Xlint:-options \
   $(find "$SDL_SRC/android-project/app/src/main/java" "$J/gen" -name '*.java') \
-  "$ROOT/android/java/local/psii/recomp/PsiiActivity.java"
+  "$ROOT/android/java/local/climatrol/ClimatrolActivity.java"
 (cd "$J/classes" && jar cf "$J/classes.jar" .)
 "$BT/d8" --release --min-api "$MIN_API" --lib "$JAR" --output "$J" "$J/classes.jar"
 
@@ -155,7 +155,7 @@ if [ ! -f "$KEYSTORE" ]; then
   (umask 077 && head -c 24 /dev/urandom | base64 | tr -d '/+=\n' > "$PASS")
   chmod 600 "$PASS"
   keytool -genkeypair -keystore "$KEYSTORE" -storetype PKCS12 -storepass:file "$PASS" -keypass:file "$PASS" \
-    -alias psii -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=PSII Recomp, O=Local" -noprompt
+    -alias climatrol -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Climatrol, O=Local" -noprompt
   chmod 600 "$KEYSTORE"
 fi
 if [ ! -f "$PASS" ]; then
@@ -163,10 +163,10 @@ if [ ! -f "$PASS" ]; then
   exit 1
 fi
 mkdir -p "$ROOT/dist"
-APK=$ROOT/dist/psii-recomp-arm64.apk
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "file:$PASS" --ks-key-alias psii --out "$APK" "$OUT/aligned.apk"
+APK=$ROOT/dist/climatrol-arm64.apk
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-pass "file:$PASS" --ks-key-alias climatrol --out "$APK" "$OUT/aligned.apk"
 "$BT/apksigner" verify --verbose "$APK"
-if unzip -l "$APK" | grep -E '(^|/)(psii\.bin|save\.sram|psii_[0-9]+\.c)$'; then
+if unzip -l "$APK" | grep -E '(^|/)(climatrol\.bin|save\.sram|clim_[0-9]+\.c)$'; then
   echo "APK contains a ROM, a save, or generated C" >&2
   exit 1
 fi

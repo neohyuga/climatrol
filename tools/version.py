@@ -1,6 +1,6 @@
 """Paths and names the analysis tools share, read from game.toml.
 
-PSII has one cartridge (USA / Europe Rev A), so there is no version switch:
+Phantasy Star II has one cartridge (USA / Europe Rev A), so there is no version switch:
 everything comes from `game.toml` through tools/game.py. The names below are
 the ones program.py, resolve.py and emit.py already import.
 """

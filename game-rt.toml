@@ -1,5 +1,5 @@
 # The English retranslation (ExcalZ, v1.0.6) as an edition: a second recompiled program.
-# Overlay on game.toml, read when PSII_EDITION=rt (tools/game.py). The ROM is the
+# Overlay on game.toml, read when CLIM_EDITION=rt (tools/game.py). The ROM is the
 # retranslation built from source with the port's options on. This is the game the port
 # runs; it carries the difference from Rev A to it (tools/build_edition.py).
 title = "Phantasy Star II: English Retranslation v1.0.6"
@@ -10,12 +10,12 @@ sha1 = ""
 crc32 = "155D1A78"
 base_crc32 = "0423E0E2"
 
-rom = "rom/psii-rt.bin"
+rom = "rom/climatrol-rt.bin"
 listing = "build/disasm-rt/ps2.lst"
-built = "build/disasm-rt/psii-built.bin"
+built = "build/disasm-rt/climatrol-built.bin"
 
 analysis = "analysis-rt"
 gen = "build/gen-rt"
 function_prefix = "R"
-function_table = "psii_functions_rt"
+function_table = "clim_functions_rt"
 decoder_work = "build/decoder-rt"
