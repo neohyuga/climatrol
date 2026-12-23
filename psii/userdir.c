@@ -82,6 +82,37 @@ int psii_mkdir_p(const char *path) {
     return 0;
 }
 
+/* tmp takes path's name. The Switch's filesystem will not rename onto a file that exists, so there the old
+ * one is moved to path.bak first (and stays there); a crash between the two renames leaves path.bak, which
+ * restore_backup puts back. 1 on success. */
+static int replace_file(const char *tmp, const char *path) {
+#ifdef PSII_SWITCH
+    char bak[4200];
+    int w = snprintf(bak, sizeof bak, "%s.bak", path);
+    if (w < 0 || (size_t)w >= sizeof bak) return 0;
+    int had = access(path, F_OK) == 0;
+    if (had) {
+        remove(bak);
+        if (rename(path, bak) != 0) return 0;
+    }
+    if (rename(tmp, path) == 0) return 1;
+    if (had) rename(bak, path);
+    return 0;
+#else
+    return rename(tmp, path) == 0;
+#endif
+}
+
+static void restore_backup(const char *path) {
+#ifdef PSII_SWITCH
+    char bak[4200];
+    int w = snprintf(bak, sizeof bak, "%s.bak", path);
+    if (w > 0 && (size_t)w < sizeof bak && access(path, F_OK) != 0) rename(bak, path);
+#else
+    (void)path;
+#endif
+}
+
 int psii_write_atomic(const char *path, const void *data, size_t n) {
     char tmp[4096];
     char dir[4096];
@@ -96,7 +127,7 @@ int psii_write_atomic(const char *path, const void *data, size_t n) {
     if (ok && fsync(fileno(f)) != 0) ok = 0;
     if (fclose(f) != 0) ok = 0;
     if (!ok) { unlink(tmp); return 0; }
-    if (rename(tmp, path) != 0) { unlink(tmp); return 0; }
+    if (!replace_file(tmp, path)) { unlink(tmp); return 0; }
 
     /* The new name is only durable once the directory entry itself is. */
     wrote = snprintf(dir, sizeof dir, "%s", path);
@@ -184,6 +215,7 @@ static int seed_save(const char *dir, char *out, size_t n) {
     char old[4096], from[4200], to[4200];
     int w = snprintf(out, n, "%s/" PSII_SAVE_NAME, dir);
     if (w < 0 || (size_t)w >= n) return -1;
+    restore_backup(out);
     if (access(out, F_OK) == 0) return 1;
     w = snprintf(old, sizeof old, "%s/" PSII_OLD_SAVE_NAME, dir);
     if (w < 0 || (size_t)w >= sizeof old || access(old, F_OK) != 0) return 0;

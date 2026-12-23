@@ -56,20 +56,24 @@ static char sram_path[512];
 static jmp_buf game_jmp;
 static int in_game, wide_on, pad_armed;
 
-/* Timing log, /switch/psii/perf.log: one line every 2 s (first 150 lines). work = the game's own time between
+/* Timing log, /switch/psii/perf.log: one line every 2 s (first 900 lines, half an hour). work = the game's own time between
  * frames; show = drawing, vsync and the pacing wait. pads = silence added for an underrun, drops = audio skipped. */
 static FILE *perf;
 static int perf_lines;
+static ClkrstSession cpu;
+static int cpu_open;
 static uint64_t t_exit, w_sum, w_max, s_max, w_over;
 static unsigned w_n, st_pads, st_drops, st_qmin = ~0u;
 
 static void perf_flush(uint32_t ms) {
     static uint32_t last;
     if (!perf) { perf = fopen(ROOT "/perf.log", "w"); last = ms; }
-    if (!perf || perf_lines >= 150 || ms - last < 2000) return;
+    if (!perf || perf_lines >= 900 || ms - last < 2000) return;
     double us = 1e6 / (double)freq;
-    fprintf(perf, "t=%us frames=%u work avg %.1f max %.1f ms, over16.7=%llu, show max %.1f ms, pads=%u drops=%u qmin=%u\n",
-            ms / 1000, w_n, w_n ? (double)w_sum * us / w_n / 1000.0 : 0.0, (double)w_max * us / 1000.0,
+    u32 hz = 0;
+    if (cpu_open) clkrstGetClockRate(&cpu, &hz);
+    fprintf(perf, "t=%us cpu=%uMHz frames=%u work avg %.1f max %.1f ms, over16.7=%llu, show max %.1f ms, pads=%u drops=%u qmin=%u\n",
+            ms / 1000, (unsigned)(hz / 1000000), w_n, w_n ? (double)w_sum * us / w_n / 1000.0 : 0.0, (double)w_max * us / 1000.0,
             (unsigned long long)w_over, (double)s_max * us / 1000.0, st_pads, st_drops, st_qmin == ~0u ? 0 : st_qmin);
     fflush(perf);
     perf_lines++;
@@ -281,9 +285,9 @@ int main(int argc, char **argv) {
 
     /* homebrew starts at the 1020 MHz CPU clock; ask for the 1785 MHz stock maximum */
     /* an empty file named noboost in ROOT keeps the default clock (to compare timing logs) */
-    if (access(ROOT "/noboost", F_OK) != 0 && R_SUCCEEDED(clkrstInitialize())) {
-        ClkrstSession cpu;
-        if (R_SUCCEEDED(clkrstOpenSession(&cpu, PcvModuleId_CpuBus, 3))) clkrstSetClockRate(&cpu, 1785000000);
+    if (R_SUCCEEDED(clkrstInitialize()) && R_SUCCEEDED(clkrstOpenSession(&cpu, PcvModuleId_CpuBus, 3))) {
+        cpu_open = 1;                                  /* (also read by the timing log) */
+        if (access(ROOT "/noboost", F_OK) != 0) clkrstSetClockRate(&cpu, 1785000000);
     }
 
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
