@@ -16,6 +16,7 @@
 #include "vdp.h"
 #include "wide.h"
 #include "widemap.h"
+#include "desc.h"
 
 #define VBLANK_ROUTINE 0xF62Au         /* vblank_routine = $FFFFF62A */
 #define SPIN_PC 0x6B90u                /* WaitForVBlank's `tst.b`: where the interrupted code resumes */
@@ -39,6 +40,7 @@ void frame_run(void) {
             vdp_render_line(y, &line);
             vdp_compose_line(&line, &frame_pixels[y * VDP_MAX_W], w);
         }
+        clim_desc_draw(frame_pixels, VDP_MAX_W, w, h);
         platform_frame(frame_pixels, w, h);
     } else {
         int planes = clim_wide_use_planes();
@@ -71,6 +73,7 @@ void frame_run(void) {
             }
         }
         (void)right;
+        clim_desc_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
         platform_frame(frame_pixels, out_w, h);
     }
     if (!hidden) {

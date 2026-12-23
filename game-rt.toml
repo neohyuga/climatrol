@@ -7,7 +7,7 @@ size = 1048576
 sha1 = ""
 # crc32: the ROM the edition is lifted from (the retranslation plus the port's own options).
 # base_crc32: what PS2_Retranslation_v1.0.6.bps makes, and what the source builds with that option off.
-crc32 = "155D1A78"
+crc32 = "6CA2F918"
 base_crc32 = "0423E0E2"
 
 rom = "rom/climatrol-rt.bin"

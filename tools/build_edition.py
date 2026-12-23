@@ -59,6 +59,7 @@ def main() -> int:
     OUT_ROM.write_bytes(rom)
     OUT_LST.write_bytes(listing)
     write_delta(rom)
+    write_descriptions(rom, listing)
     shutil.rmtree(ROOT / "build" / "disasm-rt" / "src", ignore_errors=True)
     print(f"OK: {OUT_ROM.relative_to(ROOT)} {len(rom)} bytes, CRC-32 {zlib.crc32(rom):08X}; "
           f"listing {OUT_LST.relative_to(ROOT)}; {OUT_DELTA.relative_to(ROOT)}")
@@ -110,6 +111,14 @@ def assemble(wine, gcc, port_options):
     sys.path[:0] = [str(work / "tools"), str(work / "tools" / "md")]
     import expand                                        # the retranslation's own header-checksum fix
     return expand.fix_checksum((dis / "ps2built.bin").read_bytes()), (dis / "ps2.lst").read_bytes()
+
+
+def write_descriptions(rom, listing):
+    import gen_desc
+    sys.path[:0] = [str(game.rel("retranslation") / "tools")]
+    import ps2text
+    gen_desc.generate(rom, listing, game.rel("retranslation") / "work" / "script.json", ps2text.encode_us,
+                      OUT_DELTA.with_name("rt_desc.c"))
 
 
 def write_delta(rom):

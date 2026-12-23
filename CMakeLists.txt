@@ -23,6 +23,8 @@ set(CLIM_DELTA ${CMAKE_SOURCE_DIR}/build/delta-rt/rt_delta.c)
 if(NOT EXISTS ${CLIM_DELTA})
   message(FATAL_ERROR "No build/delta-rt/rt_delta.c: run tools/build_edition.py first")
 endif()
+# Item and technique descriptions the port draws (tools/gen_desc.py, run by build_edition.py).
+set(CLIM_DESC ${CMAKE_SOURCE_DIR}/build/delta-rt/rt_desc.c)
 
 # Recompiled game code + CPU semantics
 add_library(clim_code STATIC ${GEN_SOURCES} climatrol/m68k.c climatrol/diag.c)
@@ -50,7 +52,7 @@ find_package(Threads REQUIRED)
 find_package(ZLIB REQUIRED)
 
 add_library(clim_hw STATIC climatrol/bus.c climatrol/vdp.c climatrol/sound.c climatrol/psg.c climatrol/frame.c climatrol/run.c climatrol/userdir.c climatrol/wide.c climatrol/widemap.c climatrol/speed.c climatrol/z80_impl.c
-  climatrol/music.c climatrol/patch.c ${CLIM_DELTA} climatrol/slots.c climatrol/mods.c
+  climatrol/music.c climatrol/patch.c ${CLIM_DELTA} climatrol/desc.c ${CLIM_DESC} climatrol/slots.c climatrol/mods.c
   climatrol/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
 target_include_directories(clim_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
 target_include_directories(clim_hw PUBLIC climatrol)
