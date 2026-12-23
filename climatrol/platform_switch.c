@@ -34,9 +34,16 @@
 static int sockets_open;
 static int nxlink_sock = -1;
 
+static ClkrstSession cpu;
+static int cpu_service, cpu_open;
+static u32 cpu_hz_before;                  /* what to put back; 0: nothing was changed */
+
 /* libnx hook. nxlinkStdio copied the socket onto stdout and stderr: close all three before the socket
  * service goes down, or bsdsocket aborts and takes hbmenu with it. */
 void userAppExit(void) {
+    if (cpu_hz_before) clkrstSetClockRate(&cpu, cpu_hz_before);
+    if (cpu_open) clkrstCloseSession(&cpu);
+    if (cpu_service) clkrstExit();
     if (sockets_open) {
         fflush(NULL);
         if (nxlink_sock >= 0) { close(STDOUT_FILENO); close(STDERR_FILENO); close(nxlink_sock); }
@@ -60,10 +67,23 @@ static int in_game, wide_on, pad_armed;
  * frames; show = drawing, vsync and the pacing wait. pads = silence added for an underrun, drops = audio skipped. */
 static FILE *perf;
 static int perf_lines;
-static ClkrstSession cpu;
-static int cpu_open;
 static uint64_t t_exit, w_sum, w_max, s_max, w_over;
 static unsigned w_n, st_pads, st_drops, st_qmin = ~0u;
+
+/* Sleep leaves the CPU back at its default clock, so look once a second and ask again. */
+static void keep_boost(uint32_t ms) {
+    static uint32_t last;
+    if (!cpu_hz_before || ms - last < 1000) return;
+    last = ms;
+    u32 hz = 0;
+    if (R_FAILED(clkrstGetClockRate(&cpu, &hz)) || hz >= 1785000000) return;
+    Result rc = clkrstSetClockRate(&cpu, 1785000000);
+    if (perf) {
+        fprintf(perf, "t=%us cpu was %uMHz, asked for 1785 again (result 0x%x)\n", ms / 1000,
+                (unsigned)(hz / 1000000), (unsigned)rc);
+        fflush(perf);
+    }
+}
 
 static void perf_flush(uint32_t ms) {
     static uint32_t last;
@@ -113,6 +133,7 @@ static void leave(int code) {
     if (ren) SDL_DestroyRenderer(ren);
     if (win) SDL_DestroyWindow(win);
     SDL_Quit();
+    if (perf) fclose(perf);
     exit(code);
 }
 
@@ -219,6 +240,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
 
     uint32_t ms = SDL_GetTicks();
     perf_flush(ms);
+    keep_boost(ms);
     if (ms - last_save > 2000) { clim_save_sram(sram_path); last_save = ms; }
 
     if (quit_combo(held, ms)) {
@@ -285,9 +307,13 @@ int main(int argc, char **argv) {
 
     /* homebrew starts at the 1020 MHz CPU clock; ask for the 1785 MHz stock maximum */
     /* an empty file named noboost in ROOT keeps the default clock (to compare timing logs) */
-    if (R_SUCCEEDED(clkrstInitialize()) && R_SUCCEEDED(clkrstOpenSession(&cpu, PcvModuleId_CpuBus, 3))) {
+    /* userAppExit puts the clock back and closes the service */
+    cpu_service = R_SUCCEEDED(clkrstInitialize());
+    if (cpu_service && R_SUCCEEDED(clkrstOpenSession(&cpu, PcvModuleId_CpuBus, 3))) {
         cpu_open = 1;                                  /* (also read by the timing log) */
-        if (access(ROOT "/noboost", F_OK) != 0) clkrstSetClockRate(&cpu, 1785000000);
+        if (access(ROOT "/noboost", F_OK) != 0 && R_SUCCEEDED(clkrstGetClockRate(&cpu, &cpu_hz_before))) {
+            clkrstSetClockRate(&cpu, 1785000000);
+        }
     }
 
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO) != 0) {
