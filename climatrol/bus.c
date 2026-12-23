@@ -7,10 +7,12 @@
  *   $A00000-$A01FFF  Z80 RAM          $A04000-$A04003  YM2612
  *   $A10001          version          $A10003/5        pad data
  *   $A11100          Z80 bus request  $A11200          Z80 reset
+ *   $A15000-$A15011  bestiary counts (bestiary.h; words only, the port's own)
  *   $C00000-$C00003  VDP data         $C00004-$C00007  VDP control/status
  *   $C00008-$C0000F  HV counter       $C00011          PSG
  */
 #include "bus.h"
+#include "bestiary.h"
 #include "m68k.h"
 #include "sound.h"
 #include "vdp.h"
@@ -100,6 +102,7 @@ uint16_t bus_rd16(uint32_t a) {
         }
         return 0;
     }
+    if (a >= CLIM_BESTIARY_BASE && a < CLIM_BESTIARY_END) return clim_bestiary_read(a);
     return (uint16_t)(bus_rd8(a) << 8 | bus_rd8(a + 1));
 }
 
@@ -133,6 +136,7 @@ void bus_wr16(uint32_t a, uint16_t v) {
         else if ((a & 0x0C) == 0x04) vdp_write_control(v);
         return;
     }
+    if (a >= CLIM_BESTIARY_BASE && a < CLIM_BESTIARY_END) { clim_bestiary_write(a, v); return; }
     if (a == 0xA11100) { sound_busreq_write(v); return; }
     if (a == 0xA11200) { sound_reset_write(v); return; }
     if (a >= 0xC00010 && a < 0xC00018) { sound_psg_write((uint8_t)v); return; }

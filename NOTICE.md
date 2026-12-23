@@ -13,7 +13,7 @@ Climatrol is GPL-3.0 (`LICENSE`). It contains no ROM. A build also contains the 
 - **Centred field camera:** EvilJagaGenius.
 - **Phantasy Star II disassembly:** lory90 (lorenzo), distributed by Phantasy Star Cave, under the author's
   own terms (`PSII_Disasm/README.txt` in the submodule): informational use, no commercial use.
-- The save-anywhere "Save" row in the field menu is this port's own change to that source.
+- The save-anywhere "Save" row and the "Bestiary" in the field menu are this port's own changes to that source.
 
 ## Libraries and fonts
 

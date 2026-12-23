@@ -85,6 +85,11 @@ in that directory and then renamed. A 16 KB every-byte image is also read.
 before writing over a used slot, and writes the game's own save format; Continue puts the party where it
 stood. The menu only opens on the map screen, so there is no Save inside buildings, battles or scenes.
 
+**Bestiary.** Below Save. It lists the enemies the party has met in this save slot, with their stats and how
+many have been defeated (left and right turn the page). The counts are not in the 8 KB save, which is full:
+they are in `<save>.kills` beside it. Copy both files, or the bestiary starts over. They reach the file
+when the game is saved.
+
 Keys in the game are the arrows, Z/X/C for A/B/C, Enter for Start, Esc to quit,
 and F10 to return to the launcher. A gamepad is read at the same time, and one
 plugged in later is picked up. The D-pad and the left stick both move; the

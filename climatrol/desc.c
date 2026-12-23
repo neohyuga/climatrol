@@ -15,7 +15,7 @@
 
 enum {
     OBJECTS = 0xE000, WINDOWS = 0xDF00, WINDOW_COUNT = 0xDE04, MESSAGE_UP = 0xCD10,
-    SCROLL_Y = 0xF718, SCROLL_X = 0xF71A,
+    SCROLL_Y = 0xF718, SCROLL_X = 0xF71A, INPUT_WINDOW = 0xDE54,
     RUNS = 0x8C00, RUNS_N = 48,
     INFO_OFF = 0xC7E0,              /* PO_RATE: bit 4 item info off, bit 5 technique info off */
     PARTY_NUM = 0xC600, PARTY_ID = 0xC608, NAMES = 0xC660, NAME_EXT = 0xC686,
@@ -33,6 +33,8 @@ static const ClimDesc *find(int *win_row, int *win_rows) {
     if (!n) return NULL;
     unsigned obj = OBJECTS + (n - 1) * 0x40, win = WINDOWS + (n - 1) * 16;
     if (!RAM16(obj)) return NULL;                                /* a window with no cursor */
+    /* In a shop the box stands where the shopkeeper speaks: gone once the list gives up the input. */
+    if (m68k_ram[GAME_SCREEN] == SCREEN_BUILDING && !RAM16(INPUT_WINDOW)) return NULL;
     int cx = (int)RAM16(obj + 0xA) - 128, cy = (int)RAM16(obj + 0xE) - 128;
     if (cx < 0 || cy < 0 || cx >= 320 || cy >= 240) return NULL;  /* hidden */
     cx /= 8;

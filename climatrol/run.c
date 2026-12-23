@@ -1,4 +1,5 @@
 #include "run.h"
+#include "bestiary.h"
 #include "bus.h"
 #include "frame.h"
 #include "m68k.h"
@@ -120,6 +121,7 @@ int clim_load(const char *rom_path, const char *sram_path) {
         }
     }
     clim_slots_bind(sram_path, bus_sram);
+    clim_bestiary_bind(sram_path);
     return 1;
 }
 

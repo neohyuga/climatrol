@@ -3,7 +3,7 @@
 
 ExcalZ's retranslation is a source patch over the disassembly, so the same assembler that rebuilds the
 stock ROM (tools/build_disasm.py) builds it, with the repo's own options and script instead of the pinned
-stock ones. This game is that with the port's own options (player_options, field_save) on. The port carries
+stock ones. This game is that with the port's own options (player_options, field_save, bestiary) on. The port carries
 one difference, from the player's Rev A ROM to this result, written here as build/delta-rt/rt_delta.c.
 With the port's options off the source must still give the bytes of PS2_Retranslation_v1.0.6.bps
 (1 MiB, CRC-32 "base_crc32"): that is checked, so a wrong submodule or an ungated change stops the build.
@@ -74,7 +74,7 @@ def check(rom, want_hex, what):
 
 
 def assemble(wine, gcc, port_options):
-    """The retranslation with the port's options (player_options, field_save) on or off: (ROM, listing)."""
+    """The retranslation with the port's options (player_options, field_save, bestiary) on or off: (ROM, listing)."""
     work = ROOT / "build" / "disasm-rt" / "src"
     shutil.rmtree(work, ignore_errors=True)
     shutil.copytree(game.rel("retranslation"), work, ignore=shutil.ignore_patterns(
@@ -83,7 +83,7 @@ def assemble(wine, gcc, port_options):
     shutil.copyfile(STOCK, dis / "ps2original.bin")       # the diff base some build steps read
     opts = dis / "ps2.options.asm"
     text = opts.read_text(encoding="latin-1")
-    for name in ("player_options", "field_save"):
+    for name in ("player_options", "field_save", "bestiary"):
         text, n = re.subn(rf"(?m)^({name}\s*=\s*)\d", rf"\g<1>{port_options}", text)
         if n != 1:
             raise SystemExit(f"ps2.options.asm has no {name} line")

@@ -2,6 +2,11 @@
 
 Things known and not done, newest first. The PSIV half of the project has its own lists in `docs/IDEAS.md`.
 
+## Bestiary
+- Not run on hardware. No enemy picture yet (the owner's idea for later: the attack animation, on a keypress).
+- `<save>.kills` does not travel with a copied or imported `.sram`; a `.sram` swapped in under the same name keeps the old counts.
+- An enemy put back into its group after dying (a path in the battle code, not tried) would be counted again.
+
 ## Save in the field menu
 - Checked headless only: town, overworld (on foot and on the Jet Scooter), a multi-floor dungeon (Shure), Dezolis surface and a Dezolis town. Test starting points were made by editing a copy of a save. Other dungeons, the other Algo maps and hardware are untried.
 - It writes the position only. The return points (Escapipe, Hinas, Telepipe) stay as the game set them.

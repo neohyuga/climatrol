@@ -5,7 +5,7 @@
  *                 [--battle FRAME[:FORMATION]]      force a battle at that frame (pictures only)
  *                 [--ram FRAME:FILE ...]             write the 64 KB of work RAM at that frame
  *                 [--poke FRAME:ADDR:BYTE ...]       set a byte of work RAM (hex) at that frame
- *                 [--call FRAME:ADDR:D0]             run the ROM routine at ADDR (hex) with d0 = d5 = D0
+ *                 [--call FRAME:ADDR:D0 ...]         run the ROM routine at ADDR (hex) with d0 = d5 = D0
  *                 [--press BTN@FRAME+LEN ...]      BTN: up down left right a b c start
  */
 #include "bus.h"
@@ -31,10 +31,10 @@ static int npress;
 static long fuzz_seed, fuzz_from;
 static struct { long at; const char *file; } dumps[512];
 static int ndump;
-static long call_at = -1;
+static struct { long at; unsigned addr, d0; } calls[8];
+static int ncall;
 static struct { long at; unsigned addr, byte; } pokes[64];
 static int npoke;
-static unsigned call_addr, call_d0;
 static long battle_at = -1, battle_formation;   /* --battle FRAME[:FORMATION]: start a battle by hand (for pictures) */
 
 static FILE *wav;
@@ -93,7 +93,8 @@ void platform_frame(const uint32_t *px, int w, int h) {
         }
     for (int i = 0; i < npoke; i++)
         if (n == pokes[i].at) m68k_ram[pokes[i].addr & 0xFFFF] = (uint8_t)pokes[i].byte;
-    if (n == call_at) { D(0) = call_d0; D(5) = call_d0; m68k_call(call_addr); }
+    for (int i = 0; i < ncall; i++)
+        if (n == calls[i].at) { D(0) = calls[i].d0; D(5) = calls[i].d0; m68k_call(calls[i].addr); }
     if (n == battle_at) {                      /* Enemy_formation $CB00, Game_mode_index $F600 = GameModeID_Battle */
         m68k_ram[0xCB00] = (uint8_t)(battle_formation >> 8);
         m68k_ram[0xCB01] = (uint8_t)battle_formation;
@@ -130,7 +131,9 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--poke") && i + 1 < argc && npoke < 64) {
             if (sscanf(argv[++i], "%ld:%x:%x", &pokes[npoke].at, &pokes[npoke].addr, &pokes[npoke].byte) == 3) npoke++;
         }
-        else if (!strcmp(argv[i], "--call") && i + 1 < argc) sscanf(argv[++i], "%ld:%x:%u", &call_at, &call_addr, &call_d0);
+        else if (!strcmp(argv[i], "--call") && i + 1 < argc && ncall < 8) {
+            if (sscanf(argv[++i], "%ld:%x:%u", &calls[ncall].at, &calls[ncall].addr, &calls[ncall].d0) == 3) ncall++;
+        }
         else if (!strcmp(argv[i], "--battle") && i + 1 < argc) {
             char *end = NULL;
             battle_at = strtol(argv[++i], &end, 10);

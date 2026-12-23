@@ -38,14 +38,14 @@ addr = 0x6136
 targets = [0x616E, 0x6178, 0x6184, 0x618E]
 evidence = "NemDec_WriteAndStay $616E, _XOR $6178, WriteAndAdvance $6184, _XOR $618E (labels in ps2.lst)"
 
-# PM_Stock ($CF3DC, retranslation engine): the stock window dispatch, which was `jmp WindowsIndexTable(pc,d0)`,
+# PM_Stock ($CF3E4, retranslation engine): the stock window dispatch, which was `jmp WindowsIndexTable(pc,d0)`,
 # now pushes the table entry and returns into it:
 #   lsl.w #2,d0 / andi.w #$3FC,d0 / subq.l #4,sp / move.l a0,-(sp) / lea (WindowsIndexTable).l,a0 /
 #   adda.w d0,a0 / move.l a0,4(sp) / movea.l (sp)+,a0 / rts
-# so the `rts` at $CF3F4 pops a table entry, and the entry's own `rts` returns to PM_Stock's caller.
+# so the `rts` at $CF3FC pops a table entry, and the entry's own `rts` returns to PM_Stock's caller.
 # WindowsIndexTable ($F5EE) is the run of bra.w entries up to Win_Null ($F7C2): 117 entries.
 [[site]]
-addr = 0xCF3F4
+addr = 0xCF3FC
 rts_jump = true
 table = 0xF5EE
 entries = 117
