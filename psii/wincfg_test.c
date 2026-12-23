@@ -109,43 +109,28 @@ int main(void) {
     expect("old fs", cfg.win.fullscreen, 0);
     expect("old int", cfg.win.integer_scale, 1);
     expect("old opacity", cfg.win.touch_opacity, 70);
-    expect("old wide", cfg.widescreen, PSII_WIDE_OFF);
-    expect("old modern menus", cfg.modern_menus, 0);
+    expect("old wide", cfg.widescreen, PSII_WIDE_16_9);
     expect_str("old rom", cfg.rom_path, "");
     expect_str("old save", cfg.save_dir, "");
-    expect("old exp", cfg.exp_mult, 1);
-    expect("old mst", cfg.mst_mult, 1);
 
+    /* A config.ini written by an earlier build: the keys of removed features are ignored. */
     if (!write_cfg(tmpl,
-                   "widescreen=nope\nwidescreen=21:9\nrom_path=/tmp/psii-one.bin\n"
-                   "save_dir=/tmp/psii-saves\nexp_mult=3\nmst_mult=8\n"
-                   "exp_mult=5\nmst_mult=0\nexp_mult=7\n"))
+                   "widescreen=off\nrom_path=/tmp/psii-one.bin\nsave_dir=/tmp/psii-saves\nexp_mult=4\n"
+                   "mst_mult=8\nmusic_on=1\nmusic_pack=town\nxlat_on=1\nxlat_patch=story.bps\nmodern_menus=1\n"
+                   "new_walk=1\nnew_center=0\nnew_battle_speed=5\nsomething=else\ntouch_opacity=40\n"))
         return 1;
     psii_launcher_cfg_load(&cfg);
-    expect("junk wide kept", cfg.widescreen, PSII_WIDE_21_9);
+    expect("kept off", cfg.widescreen, PSII_WIDE_OFF);
     expect_str("rom path", cfg.rom_path, "/tmp/psii-one.bin");
     expect_str("save dir", cfg.save_dir, "/tmp/psii-saves");
-    /* 5, 0, and 7 are not multipliers, so the earlier 3 and 8 stay. */
-    expect("exp stays 3", cfg.exp_mult, 3);
-    expect("mst stays 8", cfg.mst_mult, 8);
+    expect("music on", cfg.music_on, 1);
+    expect_str("music pack", cfg.music_pack, "town");
+    expect("opacity after unknown keys", cfg.win.touch_opacity, 40);
 
-    if (!write_cfg(tmpl, "widescreen=wide\nexp_mult=nope\nmst_mult=9\nrom_path=\n")) return 1;
+    if (!write_cfg(tmpl, "widescreen=nope\nwidescreen=21:9\nwidescreen=wide\nrom_path=\n")) return 1;
     psii_launcher_cfg_load(&cfg);
-    expect("bad wide", cfg.widescreen, PSII_WIDE_OFF);
-    expect("bad exp", cfg.exp_mult, 1);
-    expect("bad mst", cfg.mst_mult, 1);
+    expect("junk wide kept", cfg.widescreen, PSII_WIDE_21_9);
     expect_str("empty rom", cfg.rom_path, "");
-
-    static const int mults[] = {1, 2, 3, 4, 8};
-    for (int i = 0; i < 5; i++) {
-        char text[64];
-        snprintf(text, sizeof text, "exp_mult=%d\nmst_mult=%d\nwidescreen=16:9\n", mults[i], mults[4 - i]);
-        if (!write_cfg(tmpl, text)) return 1;
-        psii_launcher_cfg_load(&cfg);
-        expect("each exp", cfg.exp_mult, mults[i]);
-        expect("each mst", cfg.mst_mult, mults[4 - i]);
-        expect("each wide", cfg.widescreen, PSII_WIDE_16_9);
-    }
 
     cfg.win.width = 960;
     cfg.win.height = 672;
@@ -153,21 +138,19 @@ int main(void) {
     cfg.win.integer_scale = 0;
     cfg.win.touch_opacity = 65;
     cfg.widescreen = PSII_WIDE_16_9;
-    cfg.modern_menus = 1;
+    cfg.music_on = 1;
+    snprintf(cfg.music_pack, sizeof cfg.music_pack, "town");
     snprintf(cfg.rom_path, sizeof cfg.rom_path, "%s", "/games/psii.bin");
     snprintf(cfg.save_dir, sizeof cfg.save_dir, "%s", "/games/saves");
-    cfg.exp_mult = 4;
-    cfg.mst_mult = 2;
     if (!psii_launcher_cfg_save(&cfg)) { fprintf(stderr, "FAIL cfg save\n"); return 1; }
     PsiiLauncherCfg back;
     psii_launcher_cfg_load(&back);
     expect("cfg w", back.win.width, 960);
     expect("cfg wide", back.widescreen, PSII_WIDE_16_9);
-    expect("cfg modern menus", back.modern_menus, 1);
+    expect("cfg music on", back.music_on, 1);
+    expect_str("cfg pack", back.music_pack, "town");
     expect_str("cfg rom", back.rom_path, "/games/psii.bin");
     expect_str("cfg save", back.save_dir, "/games/saves");
-    expect("cfg exp", back.exp_mult, 4);
-    expect("cfg mst", back.mst_mult, 2);
 
     /* Saving the window alone must not drop the new keys. */
     back.win.width = 1000;
@@ -175,28 +158,9 @@ int main(void) {
     psii_launcher_cfg_load(&cfg);
     expect("kept w", cfg.win.width, 1000);
     expect("kept wide", cfg.widescreen, PSII_WIDE_16_9);
-    expect("kept modern menus", cfg.modern_menus, 1);
+    expect("kept music", cfg.music_on, 1);
+    expect_str("kept pack", cfg.music_pack, "town");
     expect_str("kept rom", cfg.rom_path, "/games/psii.bin");
-    expect("kept exp", cfg.exp_mult, 4);
-
-    cfg.music_on = 1;
-    cfg.xlat_on = 1;
-    snprintf(cfg.music_pack, sizeof cfg.music_pack, "town");
-    snprintf(cfg.xlat_patch, sizeof cfg.xlat_patch, "story.ips");
-    if (!psii_launcher_cfg_save(&cfg)) { fprintf(stderr, "FAIL mod cfg save\n"); return 1; }
-    psii_launcher_cfg_load(&back);
-    expect("music on", back.music_on, 1);
-    expect("xlat on", back.xlat_on, 1);
-    expect_str("music pack", back.music_pack, "town");
-    expect_str("xlat patch", back.xlat_patch, "story.ips");
-    back.win.width = 1100;
-    if (!psii_window_save(&back.win)) { fprintf(stderr, "FAIL window keeps mods\n"); return 1; }
-    psii_launcher_cfg_load(&cfg);
-    expect("mods kept w", cfg.win.width, 1100);
-    expect("mods kept music", cfg.music_on, 1);
-    expect_str("mods kept pack", cfg.music_pack, "town");
-    expect_str("mods kept patch", cfg.xlat_patch, "story.ips");
-    expect("mods kept exp", cfg.exp_mult, 4);
 
     char data_tmpl[] = "/tmp/psii-data-XXXXXX";
     char rom_tmpl[] = "/tmp/psii-rom-XXXXXX";
@@ -223,39 +187,56 @@ int main(void) {
     expect_str("blank rom", got, want_rom);
 
     if (!psii_resolve_save_path_in(NULL, rom, custom_tmpl, got, sizeof got)) return 1;
-    snprintf(custom_save, sizeof custom_save, "%s/psii.sram", custom_tmpl);
+    snprintf(custom_save, sizeof custom_save, "%s/" PSII_SAVE_NAME, custom_tmpl);
     expect_str("custom save", got, custom_save);
     if (access(custom_save, F_OK) == 0) {
         fprintf(stderr, "FAIL custom save was created\n");
         fails++;
     }
-    if (access(legacy, F_OK) != 0) {
-        fprintf(stderr, "FAIL legacy save was removed\n");
-        fails++;
-    }
     if (!psii_resolve_save_path_in("/explicit/save.sram", rom, custom_tmpl, got, sizeof got)) return 1;
     expect_str("explicit save", got, "/explicit/save.sram");
 
-    char def_save[512];
-    snprintf(def_save, sizeof def_save, "%s/psii-recomp/psii.sram", data_tmpl);
+    /* no save yet, but a rom.sram beside the ROM: copied to the new name */
+    char def_save[512], old_save[512], side[600];
+    snprintf(def_save, sizeof def_save, "%s/psii-recomp/" PSII_SAVE_NAME, data_tmpl);
+    snprintf(old_save, sizeof old_save, "%s/psii-recomp/psii.sram", data_tmpl);
     if (!psii_resolve_save_path(NULL, rom, got, sizeof got)) return 1;
     expect_str("default save", got, def_save);
-    if (!psii_save_file_ok(def_save)) {
-        fprintf(stderr, "FAIL default save was not copied\n");
-        fails++;
-    }
-    if (!psii_save_file_ok(legacy)) {
-        fprintf(stderr, "FAIL legacy save missing after copy\n");
-        fails++;
-    }
-    if (!psii_copy_save_file(legacy, custom_save) || !psii_save_file_ok(custom_save)) {
-        fprintf(stderr, "FAIL copy into the new folder\n");
-        fails++;
-    }
-    if (!psii_save_file_ok(legacy)) {
-        fprintf(stderr, "FAIL copy deleted the old save\n");
-        fails++;
-    }
+    expect("copied from rom.sram", psii_save_file_ok(def_save), 1);
+    expect("rom.sram kept", psii_save_file_ok(legacy), 1);
+    expect("no psii.sram made", access(old_save, F_OK) == 0, 0);
+
+    /* an earlier build's psii.sram wins over rom.sram, and its slot dates come with it */
+    if (unlink(def_save) != 0) return 1;
+    char old_bytes[8192], read_back[8192];
+    memset(old_bytes, 0x33, sizeof old_bytes);
+    if (!write_file(old_save, old_bytes, sizeof old_bytes)) return 1;
+    snprintf(side, sizeof side, "%s.times", old_save);
+    if (!write_file(side, "PSII1\n0 1700000000\n", 19)) return 1;
+    if (!psii_resolve_save_path(NULL, rom, got, sizeof got)) return 1;
+    FILE *f = fopen(def_save, "rb");
+    expect("copied from psii.sram", f && fread(read_back, 1, sizeof read_back, f) == sizeof read_back &&
+                                    !memcmp(read_back, old_bytes, sizeof old_bytes), 1);
+    if (f) fclose(f);
+    expect("old save kept", psii_save_file_ok(old_save), 1);
+    snprintf(side, sizeof side, "%s.times", def_save);
+    expect("dates copied", access(side, F_OK) == 0, 1);
+
+    /* the new file exists: psii.sram is not copied over it again */
+    memset(old_bytes, 0x44, sizeof old_bytes);
+    if (!write_file(old_save, old_bytes, sizeof old_bytes)) return 1;
+    if (!psii_resolve_save_path(NULL, rom, got, sizeof got)) return 1;
+    f = fopen(def_save, "rb");
+    expect("not overwritten", f && fgetc(f) == 0x33, 1);
+    if (f) fclose(f);
+
+    /* the same in a chosen folder */
+    char custom_old[512];
+    snprintf(custom_old, sizeof custom_old, "%s/psii.sram", custom_tmpl);
+    if (!write_file(custom_old, old_bytes, sizeof old_bytes)) return 1;
+    if (!psii_resolve_save_path_in(NULL, rom, custom_tmpl, got, sizeof got)) return 1;
+    expect("chosen folder copy", psii_save_file_ok(custom_save), 1);
+    expect("chosen folder old kept", psii_save_file_ok(custom_old), 1);
 
     if (fails) return 1;
     fprintf(stderr, "window config ok\n");

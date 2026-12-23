@@ -1,6 +1,5 @@
 #include "run.h"
 #include "bus.h"
-#include "cheats.h"
 #include "frame.h"
 #include "m68k.h"
 #include "mods.h"
@@ -13,21 +12,14 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define ROM_SIZE 786432u
+#define ROM_SIZE PSII_ROM_BYTES
 
 static uint8_t *rom;
-static char patch_path[4096];
 static char load_error[192];
 
 static void load_fail(const char *s) {
     snprintf(load_error, sizeof load_error, "%s", s ? s : "");
     if (s && s[0]) fprintf(stderr, "%s\n", s);
-}
-
-void psii_load_set_patch(const char *path) {
-    patch_path[0] = 0;
-    if (!path || !path[0]) return;
-    snprintf(patch_path, sizeof patch_path, "%s", path);
 }
 
 const char *psii_load_error(void) { return load_error; }
@@ -97,21 +89,18 @@ int psii_load(const char *rom_path, const char *sram_path) {
         free(fresh);
         return 0;
     }
-    uint8_t *image = fresh;
-    uint32_t image_n = (uint32_t)n;
-    if (patch_path[0]) {
-        uint8_t *patched = NULL;
-        char err[192];
-        err[0] = 0;
-        if (!psii_patch_file(rom_path, patch_path, &patched, err, sizeof err)) {
-            load_fail(err[0] ? err : "The patch could not be applied.");
-            free(fresh);
-            return 0;
-        }
+    /* the game runs from the edition: Rev A with the compiled-in difference applied */
+    uint8_t *image = calloc(1, PSII_EDITION_BYTES);
+    char err[192];
+    err[0] = 0;
+    if (!image || !psii_bps_apply(psii_edition_delta, psii_edition_delta_size, fresh, ROM_SIZE, image,
+                                  PSII_EDITION_BYTES, err, sizeof err)) {
+        load_fail(err[0] ? err : "not enough memory");
+        free(image);
         free(fresh);
-        image = patched;
-        image_n = PSII_ROM_BYTES;
+        return 0;
     }
+    free(fresh);
     free(rom);
     rom = image;
     memset(&m68k, 0, sizeof m68k);
@@ -120,9 +109,8 @@ int psii_load(const char *rom_path, const char *sram_path) {
     memset(bus_sram, 0, sizeof bus_sram);
     bus_sram_dirty = 0;
     bus_pad[0] = bus_pad[1] = 0;
-    psii_cheat_reset();
     psii_music_reset();
-    bus_init(rom, image_n);
+    bus_init(rom, PSII_EDITION_BYTES);
     if (sram_path) {
         size_t m;
         uint8_t *s = read_file(sram_path, &m);
@@ -135,53 +123,16 @@ int psii_load(const char *rom_path, const char *sram_path) {
     return 1;
 }
 
-int psii_choose_save(const char *explicit, const char *rom, const char *save_dir,
-                     int xlat_on, const char *xlat_id, char *out, size_t n) {
-    if (!psii_resolve_save_path_in(explicit, rom, save_dir, out, n)) return 0;
-    if (explicit && explicit[0]) return 1;
-    if (!xlat_on || !xlat_id || !xlat_id[0]) return 1;
-    char patch[4096];
-    if (!psii_mods_xlat_path(xlat_id, patch, sizeof patch)) return 1;
-    char edition[4096];
-    if (!psii_edition_save_path(out, patch, edition, sizeof edition)) return 0;
-    if (strlen(edition) + 1 > n) return 0;
-    memcpy(out, edition, strlen(edition) + 1);
-    return 1;
-}
-
 int psii_boot_prepare(const char *rom, const char *save_explicit, const char *save_dir,
-                      int music_on, const char *music_id, int xlat_on, const char *xlat_id,
+                      int music_on, const char *music_id,
                       char *save_out, size_t save_n, char *err, size_t err_n) {
     if (err && err_n) err[0] = 0;
-    if (music_on && music_id && music_id[0]) {
-        char dir[4096];
-        if (psii_mods_music_path(music_id, dir, sizeof dir)) psii_music_set_folder(dir);
-        else psii_music_set_folder(NULL);
-    } else {
+    char dir[4096];
+    if (music_on && music_id && music_id[0] && psii_mods_music_path(music_id, dir, sizeof dir))
+        psii_music_set_folder(dir);
+    else
         psii_music_set_folder(NULL);
-    }
-    if (xlat_on && xlat_id && xlat_id[0]) {
-        char patch[4096];
-        char why[192];
-        why[0] = 0;
-        if (!psii_mods_xlat_path(xlat_id, patch, sizeof patch)) {
-            psii_load_set_patch(NULL);
-            if (err && err_n) snprintf(err, err_n, "That translation is not installed.");
-            return 0;
-        }
-        uint8_t *img = NULL;
-        if (!rom || !psii_patch_file(rom, patch, &img, why, sizeof why)) {
-            psii_load_set_patch(NULL);
-            if (err && err_n) snprintf(err, err_n, "%s", why[0] ? why : "The patch could not be applied.");
-            return 0;
-        }
-        free(img);
-        psii_load_set_patch(patch);
-    } else {
-        psii_load_set_patch(NULL);
-    }
-    if (!save_out || !save_n ||
-        !psii_choose_save(save_explicit, rom, save_dir, xlat_on, xlat_id, save_out, save_n)) {
+    if (!save_out || !save_n || !psii_resolve_save_path_in(save_explicit, rom, save_dir, save_out, save_n)) {
         if (err && err_n) snprintf(err, err_n, "Could not choose a save file.");
         return 0;
     }

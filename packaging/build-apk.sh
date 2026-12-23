@@ -113,6 +113,7 @@ J=$OUT/java
 rm -rf "$J" "$OUT/assets"
 mkdir -p "$J/gen" "$J/classes" "$OUT/assets"
 cp "$ROOT/LICENSE" "$OUT/assets/LICENSE-GPL-3.0.txt"
+cp "$ROOT/NOTICE.md" "$OUT/assets/NOTICE.md"
 cp "$SDL_SRC/LICENSE.txt" "$OUT/assets/LICENSE-SDL3.txt"
 cp "$ROOT/third_party/chips/LICENSE" "$OUT/assets/LICENSE-chips.txt"
 cp "$ROOT/third_party/ymfm/LICENSE" "$OUT/assets/LICENSE-ymfm.txt"

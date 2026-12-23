@@ -23,15 +23,21 @@ int psii_mkdir_p(const char *path);
  * leave a half-written file in its place. 1 on success. */
 int psii_write_atomic(const char *path, const void *data, size_t n);
 
+/* The save's file name (the id of ExcalZ's v1.0.6 patch, which named this game's save in earlier builds),
+ * and the name before that. */
+#define PSII_SAVE_NAME     "psii-2273d62f.sram"
+#define PSII_OLD_SAVE_NAME "psii.sram"
+
 /* Choose the battery-save path. An explicit path is used as given. Otherwise
- * the file is <data dir>/psii.sram, and the directory is created. If that
- * file does not exist yet and rom_path.sram does (8 KB or 16 KB), it is
- * copied once; the original is never deleted. 0 only when out is too small. */
+ * the file is <data dir>/PSII_SAVE_NAME, and the directory is created. If that
+ * file does not exist yet, <data dir>/psii.sram is copied to it (with its
+ * .times), or else rom_path.sram (8 KB or 16 KB). An original is never written
+ * or deleted. 0 only when out is too small. */
 int psii_resolve_save_path(const char *explicit_path, const char *rom_path, char *out, size_t n);
 
 /* Same as psii_resolve_save_path, but a non-empty save_dir is used instead of
- * the data directory. Nothing is copied into that folder: the caller offers
- * a copy. The directory is created. On Android save_dir is ignored, because
+ * the data directory. Only a psii.sram already in that folder is copied to the
+ * new name there: the caller offers a copy from the old folder. The directory is created. On Android save_dir is ignored, because
  * the save stays in the app's files directory. An explicit path still wins. */
 int psii_resolve_save_path_in(const char *explicit_path, const char *rom_path,
                               const char *save_dir, char *out, size_t n);

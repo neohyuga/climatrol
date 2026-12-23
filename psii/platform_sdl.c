@@ -1,6 +1,5 @@
 /* SDL3 front end: window, keyboard, 60 Hz pacing, battery save. */
 #include "bus.h"
-#include "cheats.h"
 #include "diag.h"
 #include "frame.h"
 #include "padmap.h"
@@ -12,10 +11,7 @@
 #include "wincfg.h"
 #include "wide.h"
 #include "speed.h"
-#include "modern.h"
-#include "modern_draw.h"
 #include "launcher.h"
-#include "quicksave.h"
 #ifdef __ANDROID__
 #include "platform_android.h"
 #endif
@@ -242,36 +238,6 @@ static int finger_to_output(float nx, float ny, float *ox, float *oy) {
     return 1;
 }
 
-/* A mouse click uses the same output pixels as a finger. SDL also synthesizes a mouse event from a touch,
- * and that one is ignored so a tap is not queued twice. */
-static int mouse_to_output(float x, float y, float *ox, float *oy) {
-    SDL_Event ev;
-    memset(&ev, 0, sizeof ev);
-    ev.type = SDL_EVENT_MOUSE_MOTION;
-    ev.motion.x = x;
-    ev.motion.y = y;
-    if (!SDL_ConvertEventToRenderCoordinates(ren, &ev)) return 0;
-    int lw = 0, lh = 0;
-    SDL_RendererLogicalPresentation mode = SDL_LOGICAL_PRESENTATION_DISABLED;
-    SDL_GetRenderLogicalPresentation(ren, &lw, &lh, &mode);
-    if (mode != SDL_LOGICAL_PRESENTATION_DISABLED && lw > 0 && lh > 0) {
-        SDL_FRect pres;
-        if (!SDL_GetRenderLogicalPresentationRect(ren, &pres)) return 0;
-        *ox = pres.x + ev.motion.x * pres.w / (float)lw;
-        *oy = pres.y + ev.motion.y * pres.h / (float)lh;
-        return 1;
-    }
-    *ox = ev.motion.x;
-    *oy = ev.motion.y;
-    return 1;
-}
-
-static void tap_save_card(float ox, float oy) {
-    if (game_out.w < 1.f || game_out.h < 1.f) return;
-    int card = psii_modern_slot_hit(game_out.x, game_out.y, game_out.w, game_out.h, ox, oy);
-    if (card >= 0) psii_modern_slot_tap(card);
-}
-
 static void touch_points_from_fingers(void) {
     touch_n = 0;
     for (int i = 0; i < PSII_TOUCH_SLOTS; i++) {
@@ -394,24 +360,6 @@ static void draw_touch_controls(void) {
         SDL_SetRenderLogicalPresentation(ren, lw, lh, mode);
 }
 
-/* The Modern menus, drawn over the picture in output pixels (as the touch controls are). */
-static void draw_modern(void) {
-    if (!psii_modern_on() || psii_modern_shown() <= 0.f || out_w < 1 || out_h < 1) return;
-    int lw = 0, lh = 0;
-    SDL_RendererLogicalPresentation mode = SDL_LOGICAL_PRESENTATION_DISABLED;
-    SDL_GetRenderLogicalPresentation(ren, &lw, &lh, &mode);
-    float sx = 1.f, sy = 1.f;
-    SDL_GetRenderScale(ren, &sx, &sy);
-    SDL_SetRenderLogicalPresentation(ren, out_w, out_h, SDL_LOGICAL_PRESENTATION_DISABLED);
-    SDL_SetRenderScale(ren, 1.f, 1.f);
-    psii_modern_draw(ren, &game_out);
-    SDL_SetRenderScale(ren, sx, sy);
-    if (mode == SDL_LOGICAL_PRESENTATION_DISABLED)
-        SDL_SetRenderLogicalPresentation(ren, out_w, out_h, SDL_LOGICAL_PRESENTATION_DISABLED);
-    else
-        SDL_SetRenderLogicalPresentation(ren, lw, lh, mode);
-}
-
 /* ">> 4x" in the corner while fast forward is on (the touch controls say it on their own button). */
 static void draw_speed_note(void) {
     int sp = psii_speed_get();
@@ -448,7 +396,7 @@ static uint8_t read_touch(void) {
 }
 
 static uint8_t read_pad(void) {
-    return (uint8_t)(read_keyboard() | read_gamepad() | read_touch() | psii_modern_slot_pad());
+    return (uint8_t)(read_keyboard() | read_gamepad() | read_touch());
 }
 
 #ifdef __ANDROID__
@@ -562,9 +510,6 @@ void platform_frame(const uint32_t *px, int w, int h) {
             psii_speed_cycle();
         if (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)
             psii_speed_cycle();
-        if ((e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F5 && !e.key.repeat) ||
-            (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER))
-            psii_quicksave_open();
         if (e.type == SDL_EVENT_WINDOW_RESIZED) remember_size();
         if (e.type == SDL_EVENT_GAMEPAD_ADDED) open_pad(e.gdevice.which);
         if (e.type == SDL_EVENT_GAMEPAD_REMOVED && pad && SDL_GetGamepadID(pad) == e.gdevice.which) {
@@ -587,9 +532,6 @@ void platform_frame(const uint32_t *px, int w, int h) {
             int on_ff = placed && ff_btn_on &&
                         ox >= ff_btn.x && oy >= ff_btn.y &&
                         ox < ff_btn.x + ff_btn.w && oy < ff_btn.y + ff_btn.h;
-            int on_card = 0;
-            if (placed && game_out.w > 0.f)
-                on_card = psii_modern_slot_hit(game_out.x, game_out.y, game_out.w, game_out.h, ox, oy) >= 0;
             touch_is_active = 1;
             pad_used = 0;
             if (on_ff) {
@@ -601,15 +543,9 @@ void platform_frame(const uint32_t *px, int w, int h) {
                 menu_finger = e.tfinger.fingerID;
                 menu_down_x = ox;
                 menu_down_y = oy;
-            } else if (on_card) {
-                tap_save_card(ox, oy);
             } else {
                 touch_slot(e.tfinger.fingerID, e.tfinger.x, e.tfinger.y, 1);
             }
-        } else if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN && e.button.button == SDL_BUTTON_LEFT &&
-                   e.button.which != SDL_TOUCH_MOUSEID) {
-            float ox, oy;
-            if (mouse_to_output(e.button.x, e.button.y, &ox, &oy)) tap_save_card(ox, oy);
         } else if (e.type == SDL_EVENT_FINGER_MOTION) {
             if (!(menu_finger_down && e.tfinger.fingerID == menu_finger) &&
                 !(ff_finger_down && e.tfinger.fingerID == ff_finger))
@@ -654,7 +590,6 @@ void platform_frame(const uint32_t *px, int w, int h) {
     }
 #endif
     touch_points_from_fingers();
-    draw_modern();
     draw_touch_controls();
     draw_speed_note();
     SDL_RenderPresent(ren);
@@ -707,15 +642,14 @@ PSII_DESKTOP_ONLY static void usage(FILE *out) {
         "With no ROM, psii opens the launcher. psii ROM [SAVE] starts the game.\n"
         "--launcher overrides --play. A save path overrides the chosen folder\n"
         "for this run. The save file otherwise defaults to\n"
-        "$XDG_DATA_HOME/psii-recomp/psii.sram (or ~/.local/share/psii-recomp/).\n"
+        "$XDG_DATA_HOME/psii-recomp/" PSII_SAVE_NAME " (or ~/.local/share/psii-recomp/).\n"
         "Settings are kept in $XDG_CONFIG_HOME/psii-recomp/config.ini\n"
         "(or ~/.config/psii-recomp/).\n"
         "\n"
         "Launcher: arrows, Enter or C confirms, Esc or X goes back.\n"
-        "Mods installs a music pack or a data-only translation. Saves lists\n"
-        "each slot with the date it last changed.\n"
+        "Settings picks the ROM and save folder and installs a music pack.\n"
         "Game: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits, F10 returns\n"
-        "to the launcher, F5 (left shoulder on a pad) saves anywhere on the map, F11 fullscreen, Tab cycles fast forward (1x, 2x, 4x;\n"
+        "to the launcher, F11 fullscreen, Tab cycles fast forward (1x, 2x, 4x;\n"
         "the music stays at 1x; right shoulder on a pad, the >> button on touch). Hold Start on a pad for 1.5 seconds\n"
         "to return to the launcher.\n"
         "Pad: D-pad and left stick, west = A, south = B, east = C, Start = Start.\n");
@@ -737,7 +671,7 @@ static int boot_game(const char *rom, const char *save_explicit) {
     char err[192];
     err[0] = 0;
     if (!psii_boot_prepare(rom, save_explicit, cfg.save_dir, cfg.music_on, cfg.music_pack,
-                           cfg.xlat_on, cfg.xlat_patch, sram_path, sizeof sram_path, err, sizeof err)) {
+                           sram_path, sizeof sram_path, err, sizeof err)) {
         fprintf(stderr, "%s\n", err[0] ? err : "could not start");
         snprintf(boot_note, sizeof boot_note, "%s", err[0] ? err : "could not start");
         return 0;
@@ -746,10 +680,7 @@ static int boot_game(const char *rom, const char *save_explicit) {
     wcfg = cfg.win;
     psii_wide_set(cfg.widescreen);
     psii_touch_set_opacity(wcfg.touch_opacity / 100.f);
-    psii_cheat_set_exp(cfg.exp_mult);
-    psii_cheat_set_mst(cfg.mst_mult);
     psii_speed_set(1);
-    psii_modern_set(cfg.modern_menus);
     if (!psii_load(rom, sram_path)) {
         const char *why = psii_load_error();
         snprintf(boot_note, sizeof boot_note, "%s", why && why[0] ? why : "could not start");
@@ -908,13 +839,13 @@ int main(int argc, char **argv) {
     if (!direct && !rom) {
         char path[4096];
         if (!(psii_resolve_rom_path(NULL, cfg.rom_path, path, sizeof path) && psii_rom_check(path, NULL, 0)))
-            open_page = PSII_PAGE_GAME;
+            open_page = PSII_PAGE_SETTINGS;
     }
     int booted = 0;
     if (direct && !boot_game(session, save_arg)) {
         if (supplied) return 1;
         direct = 0;
-        open_page = PSII_PAGE_GAME;
+        open_page = PSII_PAGE_SETTINGS;
     } else if (direct) {
         booted = 1;
     }

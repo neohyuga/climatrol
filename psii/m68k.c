@@ -225,12 +225,12 @@ void m68k_set_sr(uint32_t v) {
 
 /* ------------------------------------------------------------------ calls and exceptions */
 m68k_fn m68k_lookup(uint32_t addr) {
-    int lo = 0, hi = psii_function_count_us - 1;
+    int lo = 0, hi = psii_function_count_rt - 1;
     addr &= 0xFFFFFF;
     while (lo <= hi) {
         int mid = (lo + hi) / 2;
-        if (psii_functions_us[mid].addr == addr) return psii_functions_us[mid].fn;
-        if (psii_functions_us[mid].addr < addr) lo = mid + 1; else hi = mid - 1;
+        if (psii_functions_rt[mid].addr == addr) return psii_functions_rt[mid].fn;
+        if (psii_functions_rt[mid].addr < addr) lo = mid + 1; else hi = mid - 1;
     }
     return NULL;
 }

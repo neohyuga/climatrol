@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds dist/psii.nro inside the devkitA64 container (podman). Needs build/gen from tools/emit.py.
+# Builds dist/psii.nro inside the devkitA64 container (podman). Needs build/gen-rt and build/delta-rt (tools/build_edition.py, emit.py).
 # The ROM is not bundled: the player puts it at sdmc:/switch/psii/psii.bin.
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p dist

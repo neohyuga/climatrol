@@ -110,6 +110,16 @@ int psii_write_atomic(const char *path, const void *data, size_t n) {
     return 1;
 }
 
+/* A small side file (the slot dates): copied when it is there, silently left otherwise. */
+static void copy_file_once(const char *src, const char *dst) {
+    char buf[4096];
+    FILE *f = fopen(src, "rb");
+    if (!f) return;
+    size_t n = fread(buf, 1, sizeof buf, f);
+    fclose(f);
+    if (n && n < sizeof buf) psii_write_atomic(dst, buf, n);
+}
+
 static int copy_save_once(const char *src, const char *dst) {
     FILE *f = fopen(src, "rb");
     if (!f) return 0;
@@ -168,6 +178,22 @@ int psii_copy_save_file(const char *src, const char *dst) {
     return ok;
 }
 
+/* dir/PSII_SAVE_NAME into out. When it is missing and dir/psii.sram exists, that is copied to it, with its
+ * slot dates; neither file is ever written over or removed. 1: the save is there. 0: not yet. -1: too long. */
+static int seed_save(const char *dir, char *out, size_t n) {
+    char old[4096], from[4200], to[4200];
+    int w = snprintf(out, n, "%s/" PSII_SAVE_NAME, dir);
+    if (w < 0 || (size_t)w >= n) return -1;
+    if (access(out, F_OK) == 0) return 1;
+    w = snprintf(old, sizeof old, "%s/" PSII_OLD_SAVE_NAME, dir);
+    if (w < 0 || (size_t)w >= sizeof old || access(old, F_OK) != 0) return 0;
+    if (!copy_save_once(old, out)) return 0;
+    snprintf(from, sizeof from, "%s.times", old);
+    snprintf(to, sizeof to, "%s.times", out);
+    if (access(to, F_OK) != 0) copy_file_once(from, to);
+    return 1;
+}
+
 static int default_save_path(const char *rom_path, char *out, size_t n) {
     char dir[4096];
     char legacy[4096];
@@ -186,10 +212,10 @@ static int default_save_path(const char *rom_path, char *out, size_t n) {
         int wrote = snprintf(out, n, "%s.sram", rom_path);
         return wrote > 0 && (size_t)wrote < n;
     }
-    int wrote = snprintf(out, n, "%s/psii.sram", dir);
-    if (wrote < 0 || (size_t)wrote >= n) return 0;
-    if (access(out, F_OK) == 0) return 1;
-    wrote = snprintf(legacy, sizeof legacy, "%s.sram", rom_path);
+    int seeded = seed_save(dir, out, n);
+    if (seeded < 0) return 0;
+    if (seeded) return 1;
+    int wrote = snprintf(legacy, sizeof legacy, "%s.sram", rom_path);
     if (wrote > 0 && (size_t)wrote < sizeof legacy && access(legacy, F_OK) == 0)
         copy_save_once(legacy, out);
     return 1;
@@ -214,8 +240,7 @@ int psii_resolve_save_path_in(const char *explicit_path, const char *rom_path,
             fprintf(stderr, "cannot create %s (%s); using the default save folder\n",
                     save_dir, strerror(errno));
         } else {
-            int wrote = snprintf(out, n, "%s/psii.sram", save_dir);
-            return wrote > 0 && (size_t)wrote < n;
+            return seed_save(save_dir, out, n) >= 0;
         }
     }
 #endif

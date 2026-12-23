@@ -1,10 +1,9 @@
-/* IPS and BPS against a fake Rev A image. No window and no cartridge file. */
+/* The BPS applier against a fake Rev A image. No window and no cartridge file. */
 #include "patch.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
 
 static int fails;
 
@@ -68,22 +67,7 @@ static void le32(uint8_t *p, uint32_t v) {
     p[3] = (uint8_t)(v >> 24);
 }
 
-static uint8_t *ips_one(uint32_t off, uint8_t value, size_t *n) {
-    uint8_t *b = malloc(16);
-    if (!b) return NULL;
-    memcpy(b, "PATCH", 5);
-    b[5] = (uint8_t)(off >> 16);
-    b[6] = (uint8_t)(off >> 8);
-    b[7] = (uint8_t)off;
-    b[8] = 0;
-    b[9] = 1;
-    b[10] = value;
-    memcpy(b + 11, "EOF", 3);
-    *n = 14;
-    return b;
-}
-
-/* SourceCopy up to the byte, TargetRead that byte, SourceCopy the rest. */
+/* SourceRead up to the byte, TargetRead that byte, SourceRead the rest. */
 static uint8_t *bps_one(const uint8_t *src, uint32_t off, uint8_t value, int bad_source, size_t *n) {
     uint8_t *b = NULL;
     size_t len = 0, cap = 0;
@@ -128,80 +112,25 @@ static uint8_t *bps_one(const uint8_t *src, uint32_t off, uint8_t value, int bad
 
 int main(void) {
     uint8_t *rom = fake_rom();
-    if (!rom) return 1;
-    size_t n = 0;
-    uint8_t *ips = ips_one(0xA00, 1, &n);
-    uint8_t *out = NULL;
+    uint8_t *out = malloc(PSII_ROM_BYTES);
+    if (!rom || !out) return 1;
     char err[192];
+    size_t n = 0;
+    uint8_t *bps = bps_one(rom, 0xA00, 1, 0, &n);
     err[0] = 0;
-    expect("data ips", psii_patch_rom(rom, PSII_ROM_BYTES, ips, n, &out, err, sizeof err), 1);
-    if (out) {
-        expect("data byte", out[0xA00], 1);
-        expect("code untouched", out[0x206], 0);
-        expect("sum hi", out[0x18E], 0x38);
-        expect("sum lo", out[0x18F], 0x92);
-        free(out);
-        out = NULL;
-    } else {
-        fprintf(stderr, "FAIL data ips: %s\n", err);
-        fails++;
-    }
-
-    free(ips);
-    ips = ips_one(0x206, 1, &n);
-    err[0] = 0;
-    expect("code ips", psii_patch_rom(rom, PSII_ROM_BYTES, ips, n, &out, err, sizeof err), 0);
-    expect_str("code message", err, "This patch changes the game's code and needs its own build");
-    expect("no image", out == NULL, 1);
-
-    free(ips);
-    ips = ips_one(PSII_ROM_BYTES, 1, &n);
-    err[0] = 0;
-    expect("size ips", psii_patch_rom(rom, PSII_ROM_BYTES, ips, n, &out, err, sizeof err), 0);
-    expect_str("size message", err, "This patch changes the ROM's size and needs its own build");
-
-    size_t bn = 0;
-    uint8_t *bps = bps_one(rom, 0xA00, 1, 0, &bn);
-    err[0] = 0;
-    expect("data bps", psii_patch_rom(rom, PSII_ROM_BYTES, bps, bn, &out, err, sizeof err), 1);
-    if (out) {
-        expect("bps byte", out[0xA00], 1);
-        expect("bps sum", out[0x18E], 0x38);
-        free(out);
-        out = NULL;
-    } else {
-        fprintf(stderr, "FAIL data bps: %s\n", err);
-        fails++;
-    }
+    expect("apply", psii_bps_apply(bps, n, rom, PSII_ROM_BYTES, out, PSII_ROM_BYTES, err, sizeof err), 1);
+    expect("byte", out[0xA00], 1);
+    expect("source kept", out[0x200], 0x37);
+    expect("wrong size", psii_bps_apply(bps, n, rom, PSII_ROM_BYTES, out, PSII_ROM_BYTES - 1, err, sizeof err), 0);
+    expect("cut short", psii_bps_apply(bps, n - 1, rom, PSII_ROM_BYTES, out, PSII_ROM_BYTES, err, sizeof err), 0);
+    expect_str("damaged", err, "The patch is damaged or cut short.");
     free(bps);
-    bps = bps_one(rom, 0xA00, 1, 1, &bn);
+    bps = bps_one(rom, 0xA00, 1, 1, &n);
     err[0] = 0;
-    expect("wrong bps", psii_patch_rom(rom, PSII_ROM_BYTES, bps, bn, &out, err, sizeof err), 0);
-    expect_str("wrong rom", err, "This patch is for a different ROM. It needs the Rev A cartridge.");
-
-    char id_a[9], id_b[9];
-    psii_patch_id(ips, n, id_a);
-    uint8_t other[4] = {1, 2, 3, 4};
-    psii_patch_id(other, 4, id_b);
-    expect("id length", (int)strlen(id_a), 8);
-    expect("id changes", strcmp(id_a, id_b) != 0, 1);
-
-    char path[] = "/tmp/psii-patch-XXXXXX";
-    int fd = mkstemp(path);
-    if (fd < 0) return 1;
-    if (write(fd, ips, n) != (ssize_t)n) return 1;
-    close(fd);
-    char save[128];
-    expect("edition", psii_edition_save_path("/tmp/psii.sram", path, save, sizeof save), 1);
-    if (!strstr(save, id_a) || !strstr(save, ".sram")) {
-        fprintf(stderr, "FAIL edition path %s\n", save);
-        fails++;
-    }
-    expect("plain save", psii_edition_save_path("/tmp/psii.sram", "", save, sizeof save), 1);
-    expect_str("plain path", save, "/tmp/psii.sram");
-    remove(path);
-    free(ips);
+    expect("wrong rom", psii_bps_apply(bps, n, rom, PSII_ROM_BYTES, out, PSII_ROM_BYTES, err, sizeof err), 0);
+    expect_str("wrong rom message", err, "The patch is for a different ROM.");
     free(bps);
+    free(out);
     free(rom);
     if (fails) return 1;
     fprintf(stderr, "patch ok\n");

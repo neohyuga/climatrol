@@ -467,10 +467,10 @@ class Resolver:
     def resolve_site(self, a):
         P = self.P
         i = P.insn(a)
-        o = i.ops[0]
         site = dict(addr=a, insn=i.text(), kind=None, targets=[], confidence="none", notes=[])
         if a in self.manual:
             return self.manual_site(site, self.manual[a])
+        o = i.ops[0]
         if o.kind == "pcidx":
             t = o.val
             idx = self.value(o.xreg, a)
@@ -547,10 +547,15 @@ class Resolver:
     def sites(self):
         P = self.P
         out = []
+        for a, m in self.manual.items():      # a stale rts_jump address builds a game that quits without a word
+            if m.get("rts_jump") and P.insn(a).mnem != "rts":
+                raise SystemExit(f"manual_targets.toml: ${a:X} is not an rts; the code has moved")
         for a in sorted(self.reached):
             i = P.insn(a)
             if i.mnem in ("jmp", "jsr") and i.ops[0].kind not in DIRECT_EA:
                 out.append(a)
+            elif i.mnem == "rts" and self.manual.get(a, {}).get("rts_jump"):
+                out.append(a)           # `move.l target,(sp)` then `rts`: a jump, not a return
         return out
 
 

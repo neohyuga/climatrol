@@ -1,22 +1,18 @@
 /* Nintendo Switch front end (devkitA64, libnx, switch-sdl2). The same launcher as the desktop, then the game.
  *
  *   sdmc:/switch/psii/psii.bin     the Rev A ROM (never bundled); more images can sit in psii/roms/
- *   sdmc:/switch/psii/psii.sram    the battery save
+ *   sdmc:/switch/psii/psii-2273d62f.sram  the battery save (copied once from psii.sram)
  *   sdmc:/switch/psii/config.ini   the launcher's settings
  *
  * Launcher: D-pad or left stick moves, A confirms, B goes back; the touch screen taps rows. Hold + and - together
  * for a second to return to the Homebrew Menu.
  * Game: D-pad or left stick; Y/B/A = Genesis A/B/C (west/south/east, the desktop places); + = Start.
- * R cycles fast forward (1x, 2x, 4x); L toggles 16:9 widescreen; ZR saves anywhere on the map. Hold + and - for a second to return to the
+ * R cycles fast forward (1x, 2x, 4x); L toggles 16:9 widescreen. Hold + and - for a second to return to the
  * launcher. `nxlink -s` shows stdout and stderr on the PC. */
 #include "bus.h"
-#include "cheats.h"
 #include "frame.h"
 #include "launcher.h"
-#include "modern.h"
-#include "modern_draw.h"
 #include "padmap.h"
-#include "quicksave.h"
 #include "run.h"
 #include "settings.h"
 #include "sound.h"
@@ -187,7 +183,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
 
     SDL_UpdateTexture(tex, NULL, px, VDP_MAX_W * 4);
     SDL_Rect src = {0, 0, w, h};
-    /* letterbox by hand: the Modern menus draw in output pixels and need the picture's rectangle */
+    /* letterbox by hand: the picture is placed in output pixels (integer scale) */
     int ow = 1280, oh = 720;
     SDL_GetRendererOutputSize(ren, &ow, &oh);
     float k = (float)ow / (float)w;
@@ -199,7 +195,6 @@ void platform_frame(const uint32_t *px, int w, int h) {
     SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
     SDL_RenderClear(ren);
     SDL_RenderCopyF(ren, tex, &src, &game);
-    psii_modern_draw(ren, &game);
     SDL_RenderPresent(ren);
 
     bus_pad[0] = read_pad();
@@ -207,7 +202,6 @@ void platform_frame(const uint32_t *px, int w, int h) {
     uint64_t d = padGetButtonsDown(&hid);
     uint64_t held = padGetButtons(&hid);
     if (d & HidNpadButton_R) psii_speed_cycle();
-    if (d & HidNpadButton_ZR) psii_quicksave_open();
     if (d & HidNpadButton_L) {
         wide_on = !wide_on;
         psii_wide_set(wide_on ? PSII_WIDE_16_9 : PSII_WIDE_OFF);
@@ -251,7 +245,7 @@ static char boot_note[192];
 static int boot_game(const char *rom) {
     char err[192];
     err[0] = 0;
-    if (!psii_boot_prepare(rom, NULL, cfg.save_dir, cfg.music_on, cfg.music_pack, cfg.xlat_on, cfg.xlat_patch,
+    if (!psii_boot_prepare(rom, NULL, cfg.save_dir, cfg.music_on, cfg.music_pack,
                            sram_path, sizeof sram_path, err, sizeof err)) {
         snprintf(boot_note, sizeof boot_note, "%s", err[0] ? err : "could not start");
         return 0;
@@ -259,10 +253,7 @@ static int boot_game(const char *rom) {
     fprintf(stderr, "save: %s\n", sram_path);
     wide_on = cfg.widescreen != PSII_WIDE_OFF;
     psii_wide_set(cfg.widescreen);
-    psii_cheat_set_exp(cfg.exp_mult);
-    psii_cheat_set_mst(cfg.mst_mult);
     psii_speed_set(1);
-    psii_modern_set(cfg.modern_menus);
     if (!psii_load(rom, sram_path)) {
         const char *why = psii_load_error();
         snprintf(boot_note, sizeof boot_note, "%s", why && why[0] ? why : "could not start");
@@ -329,7 +320,7 @@ int main(int argc, char **argv) {
     {
         char path[512];
         if (!(psii_resolve_rom_path(NULL, cfg.rom_path, path, sizeof path) && psii_rom_check(path, NULL, 0)))
-            open_page = PSII_PAGE_GAME;
+            open_page = PSII_PAGE_SETTINGS;
     }
     for (;;) {
         PsiiLauncherHost host;
@@ -347,7 +338,7 @@ int main(int argc, char **argv) {
         int rc = psii_launcher_run(&cfg, &host, save_buf, sizeof save_buf);
         open_page = PSII_PAGE_MAIN;
         if (!rc) leave(0);
-        if (!boot_game(session)) { open_page = PSII_PAGE_GAME; continue; }
+        if (!boot_game(session)) { open_page = PSII_PAGE_SETTINGS; continue; }
         play_game();
     }
 }

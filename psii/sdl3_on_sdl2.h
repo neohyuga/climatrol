@@ -1,6 +1,6 @@
 #ifndef PSII_SDL3_ON_SDL2_H
 #define PSII_SDL3_ON_SDL2_H
-/* SDL3 names over SDL2 2.28, only the ones launcher.c, modern_draw.c and uifont.c use. Switch build only. */
+/* SDL3 names over SDL2 2.28, only the ones launcher.c uses. Switch build only. */
 #include <SDL.h>
 #include <stdbool.h>
 #include <stddef.h>

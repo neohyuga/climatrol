@@ -1,6 +1,7 @@
 #include "settings.h"
 #include "userdir.h"
 
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -22,10 +23,6 @@ static int parse_int(const char *s, int *out) {
     return 1;
 }
 
-int psii_mult_ok(int n) {
-    return n == 1 || n == 2 || n == 3 || n == 4 || n == 8;
-}
-
 const char *psii_wide_name(int mode) {
     if (mode == PSII_WIDE_16_9) return "16:9";
     if (mode == PSII_WIDE_21_9) return "21:9";
@@ -44,10 +41,7 @@ int psii_wide_from_name(const char *s) {
 void psii_launcher_cfg_default(PsiiLauncherCfg *c) {
     memset(c, 0, sizeof *c);
     psii_window_default(&c->win);
-    c->widescreen = PSII_WIDE_OFF;
-    c->modern_menus = 0;
-    c->exp_mult = 1;
-    c->mst_mult = 1;
+    c->widescreen = PSII_WIDE_16_9;
 }
 
 static int path_ok(const char *s) {
@@ -64,10 +58,6 @@ static void apply_key(PsiiLauncherCfg *c, const char *key, const char *val) {
         if (wide >= 0) c->widescreen = wide;
         return;
     }
-    if (!strcmp(key, "modern_menus")) {
-        if (!strcmp(val, "0") || !strcmp(val, "1")) c->modern_menus = val[0] - '0';
-        return;
-    }
     if (!strcmp(key, "rom_path")) {
         if (path_ok(val)) snprintf(c->rom_path, sizeof c->rom_path, "%s", val);
         return;
@@ -76,26 +66,12 @@ static void apply_key(PsiiLauncherCfg *c, const char *key, const char *val) {
         if (path_ok(val)) snprintf(c->save_dir, sizeof c->save_dir, "%s", val);
         return;
     }
-    if (!strcmp(key, "exp_mult") || !strcmp(key, "mst_mult")) {
-        if (parse_int(val, &n) && psii_mult_ok(n)) {
-            if (!strcmp(key, "exp_mult")) c->exp_mult = n;
-            else c->mst_mult = n;
-        }
-        return;
-    }
-    if (!strcmp(key, "music_on") || !strcmp(key, "xlat_on")) {
-        if (parse_int(val, &n) && (n == 0 || n == 1)) {
-            if (!strcmp(key, "music_on")) c->music_on = n;
-            else c->xlat_on = n;
-        }
+    if (!strcmp(key, "music_on")) {
+        if (parse_int(val, &n) && (n == 0 || n == 1)) c->music_on = n;
         return;
     }
     if (!strcmp(key, "music_pack")) {
         if (path_ok(val)) snprintf(c->music_pack, sizeof c->music_pack, "%s", val);
-        return;
-    }
-    if (!strcmp(key, "xlat_patch")) {
-        if (path_ok(val)) snprintf(c->xlat_patch, sizeof c->xlat_patch, "%s", val);
         return;
     }
     if (!parse_int(val, &n)) return;
@@ -136,20 +112,15 @@ int psii_launcher_cfg_save(const PsiiLauncherCfg *c) {
     char body[PSII_CFG_PATH * 4 + 1024];
     const char *wide = psii_wide_name(c->widescreen);
     if (!wide) wide = "off";
-    int exp = psii_mult_ok(c->exp_mult) ? c->exp_mult : 1;
-    int mst = psii_mult_ok(c->mst_mult) ? c->mst_mult : 1;
     if (!psii_config_dir(dir, sizeof dir) || psii_mkdir_p(dir) != 0) return 0;
     int wrote = snprintf(path, sizeof path, "%s/config.ini", dir);
     if (wrote < 0 || (size_t)wrote >= sizeof path) return 0;
     wrote = snprintf(body, sizeof body,
                      "width=%d\nheight=%d\nfullscreen=%d\ninteger_scale=%d\ntouch_opacity=%d\n"
-                     "widescreen=%s\nrom_path=%s\nsave_dir=%s\nexp_mult=%d\nmst_mult=%d\n"
-                     "music_on=%d\nmusic_pack=%s\nxlat_on=%d\nxlat_patch=%s\nmodern_menus=%d\n",
+                     "widescreen=%s\nrom_path=%s\nsave_dir=%s\nmusic_on=%d\nmusic_pack=%s\n",
                      c->win.width, c->win.height, c->win.fullscreen ? 1 : 0,
                      c->win.integer_scale ? 1 : 0, c->win.touch_opacity,
-                     wide, c->rom_path, c->save_dir, exp, mst,
-                     c->music_on ? 1 : 0, c->music_pack, c->xlat_on ? 1 : 0, c->xlat_patch,
-                     c->modern_menus ? 1 : 0);
+                     wide, c->rom_path, c->save_dir, c->music_on ? 1 : 0, c->music_pack);
     if (wrote < 0 || (size_t)wrote >= sizeof body) return 0;
     return psii_write_atomic(path, body, (size_t)wrote);
 }

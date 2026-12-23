@@ -1,0 +1,6546 @@
+{
+ "rounds": 6,
+ "reached": 25392,
+ "listed_code": 25787,
+ "reached_listed": 25390,
+ "unreferenced_runs": 47,
+ "functions": 888,
+ "sites": [
+  {
+   "addr": "$2A8",
+   "func": "EntryPoint",
+   "label": "MainGameLoop+$A",
+   "insn": "jsr\t$2AE(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$2AE",
+     "label": "GameScreenTable",
+     "final": "$72B0"
+    },
+    {
+     "addr": "$2B6",
+     "label": "PtrScreen_Title",
+     "final": "$7348"
+    },
+    {
+     "addr": "$2BE",
+     "label": "PtrScreen_Ending",
+     "final": "$7590"
+    },
+    {
+     "addr": "$2C6",
+     "label": "PtrScreen_Level",
+     "final": "$7C14"
+    },
+    {
+     "addr": "$2CE",
+     "label": "PtrScreen_Building",
+     "final": "$8266"
+    },
+    {
+     "addr": "$2D6",
+     "label": "PtrScreen_Battle",
+     "final": "$84CC"
+    },
+    {
+     "addr": "$2DE",
+     "label": "PtrScreen_Intro",
+     "final": "$88E6"
+    }
+   ]
+  },
+  {
+   "addr": "$326",
+   "func": "RunObject",
+   "label": "RunObject+$E",
+   "insn": "jsr\t(a1,d0.w)",
+   "kind": "manual_table",
+   "klass": "manual",
+   "confidence": "high",
+   "notes": [
+    "manual: RunObject: ObjectTable-4 base, id 0 returns early, ids $01-$45 run to loc_796"
+   ],
+   "targets": [
+    {
+     "addr": "$682",
+     "label": "ObjectTable",
+     "final": "$14EE"
+    },
+    {
+     "addr": "$686",
+     "label": "PtrObj_InputWinBlinkCurs",
+     "final": "$15D6"
+    },
+    {
+     "addr": "$68A",
+     "label": "PtrObj_NameDestinationTile",
+     "final": "$1780"
+    },
+    {
+     "addr": "$68E",
+     "label": "PtrObj_RedRectCursBattle",
+     "final": "$180A"
+    },
+    {
+     "addr": "$692",
+     "label": "PtrObj_TriCursCharSelect",
+     "final": "$1882"
+    },
+    {
+     "addr": "$696",
+     "label": "PtrObj_TriCursCommSelect",
+     "final": "$1964"
+    },
+    {
+     "addr": "$69A",
+     "label": "PtrObj_ExpTylerSpaceship",
+     "final": "$19FC"
+    },
+    {
+     "addr": "$69E",
+     "label": "PtrObj_EndingUFO",
+     "final": "$1A5C"
+    },
+    {
+     "addr": "$6A2",
+     "label": "PtrObj_Null1",
+     "final": "rts"
+    },
+    {
+     "addr": "$6A6",
+     "label": "PtrObj_CharactersBattle",
+     "final": "$1ACA"
+    },
+    {
+     "addr": "$6AA",
+     "label": "sub_6AA",
+     "final": "$289E"
+    },
+    {
+     "addr": "$6AE",
+     "label": "sub_6AE",
+     "final": "$28F2"
+    },
+    {
+     "addr": "$6B2",
+     "label": "sub_6B2",
+     "final": "$292A"
+    },
+    {
+     "addr": "$6B6",
+     "label": "PtrObj_Null2",
+     "final": "rts"
+    },
+    {
+     "addr": "$6BA",
+     "label": "PtrObj_EnemiesBattle",
+     "final": "$2964"
+    },
+    {
+     "addr": "$6BE",
+     "label": "sub_6BE",
+     "final": "$3166"
+    },
+    {
+     "addr": "$6C2",
+     "label": "sub_6C2",
+     "final": "$31BC"
+    },
+    {
+     "addr": "$6C6",
+     "label": "sub_6C6",
+     "final": "$321E"
+    },
+    {
+     "addr": "$6CA",
+     "label": "sub_6CA",
+     "final": "$3250"
+    },
+    {
+     "addr": "$6CE",
+     "label": "PtrObj_CharactersLevel",
+     "final": "$36CC"
+    },
+    {
+     "addr": "$6D2",
+     "label": "PtrObj_FollowingChars",
+     "final": "$3AEE"
+    },
+    {
+     "addr": "$6D6",
+     "label": "PtrObj_MotaYoungMan",
+     "final": "$3BBA"
+    },
+    {
+     "addr": "$6DA",
+     "label": "PtrObj_MotaYoungWoman",
+     "final": "$3D7E"
+    },
+    {
+     "addr": "$6DE",
+     "label": "PtrObj_MotaOldMan",
+     "final": "$3F42"
+    },
+    {
+     "addr": "$6E2",
+     "label": "PtrObj_MotaChild",
+     "final": "$3F8E"
+    },
+    {
+     "addr": "$6E6",
+     "label": "PtrObj_Dezolian",
+     "final": "$3FDA"
+    },
+    {
+     "addr": "$6EA",
+     "label": "sub_6EA",
+     "final": "$4288"
+    },
+    {
+     "addr": "$6EE",
+     "label": "PtrObj_MuskCat",
+     "final": "$454E"
+    },
+    {
+     "addr": "$6F2",
+     "label": "PtrObj_MotaYoungMan2",
+     "final": "$47CA"
+    },
+    {
+     "addr": "$6F6",
+     "label": "PtrObj_MotaYoungMan3",
+     "final": "$47CA"
+    },
+    {
+     "addr": "$6FA",
+     "label": "PtrObj_MotaYoungWoman2",
+     "final": "$4816"
+    },
+    {
+     "addr": "$6FE",
+     "label": "PtrObj_MotaOldMan2",
+     "final": "$4862"
+    },
+    {
+     "addr": "$702",
+     "label": "PtrObj_MotaChild2",
+     "final": "$48AE"
+    },
+    {
+     "addr": "$706",
+     "label": "PtrObj_JetScooter",
+     "final": "$48FA"
+    },
+    {
+     "addr": "$70A",
+     "label": "sub_70A",
+     "final": "$4B28"
+    },
+    {
+     "addr": "$70E",
+     "label": "sub_70E",
+     "final": "$4BB0"
+    },
+    {
+     "addr": "$712",
+     "label": "sub_712",
+     "final": "$4C38"
+    },
+    {
+     "addr": "$716",
+     "label": "sub_716",
+     "final": "$4CC0"
+    },
+    {
+     "addr": "$71A",
+     "label": "sub_71A",
+     "final": "$4CFC"
+    },
+    {
+     "addr": "$71E",
+     "label": "sub_71E",
+     "final": "$4DD8"
+    },
+    {
+     "addr": "$722",
+     "label": "PtrObj_Darum",
+     "final": "$4E04"
+    },
+    {
+     "addr": "$726",
+     "label": "PtrObj_Teim",
+     "final": "$4F08"
+    },
+    {
+     "addr": "$72A",
+     "label": "sub_72A",
+     "final": "$504C"
+    },
+    {
+     "addr": "$72E",
+     "label": "sub_72E",
+     "final": "$50AE"
+    },
+    {
+     "addr": "$732",
+     "label": "PtrObj_RandomExplosion",
+     "final": "$51B6"
+    },
+    {
+     "addr": "$736",
+     "label": "PtrObj_Esper",
+     "final": "$5266"
+    },
+    {
+     "addr": "$73A",
+     "label": "PtrObj_DeadBody",
+     "final": "$52C2"
+    },
+    {
+     "addr": "$73E",
+     "label": "PtrObj_MovingEsper",
+     "final": "$5306"
+    },
+    {
+     "addr": "$742",
+     "label": "sub_742",
+     "final": "$5408"
+    },
+    {
+     "addr": "$746",
+     "label": "PtrObj_Neifirst",
+     "final": "$544C"
+    },
+    {
+     "addr": "$74A",
+     "label": "sub_74A",
+     "final": "$549A"
+    },
+    {
+     "addr": "$74E",
+     "label": "sub_74E",
+     "final": "$54FA"
+    },
+    {
+     "addr": "$752",
+     "label": "sub_752",
+     "final": "$5532"
+    },
+    {
+     "addr": "$756",
+     "label": "sub_756",
+     "final": "$556A"
+    },
+    {
+     "addr": "$75A",
+     "label": "PtrObj_InvisibleBlock",
+     "final": "$55A2"
+    },
+    {
+     "addr": "$75E",
+     "label": "PtrObj_InvisibleBlock2",
+     "final": "$55DE"
+    },
+    {
+     "addr": "$762",
+     "label": "PtrObj_DezoTreasureChest",
+     "final": "$561C"
+    },
+    {
+     "addr": "$766",
+     "label": "PtrObj_MotaTreasureChest",
+     "final": "$567C"
+    },
+    {
+     "addr": "$76A",
+     "label": "PtrObj_OpenableDoor",
+     "final": "$56C2"
+    },
+    {
+     "addr": "$76E",
+     "label": "PtrObj_DestroyableDoor",
+     "final": "$575E"
+    },
+    {
+     "addr": "$772",
+     "label": "sub_772",
+     "final": "$580A"
+    },
+    {
+     "addr": "$776",
+     "label": "PtrObj_PushStartButton1",
+     "final": "$58B2"
+    },
+    {
+     "addr": "$77A",
+     "label": "PtrObj_PushStartButton2",
+     "final": "$58B2"
+    },
+    {
+     "addr": "$77E",
+     "label": "PtrObj_PushStartButton3",
+     "final": "$58B2"
+    },
+    {
+     "addr": "$782",
+     "label": "PtrObj_PushStartButton4",
+     "final": "$58B2"
+    },
+    {
+     "addr": "$786",
+     "label": "PtrObj_PushStartButton5",
+     "final": "$58B2"
+    },
+    {
+     "addr": "$78A",
+     "label": "PtrObj_CopyrightText",
+     "final": "$5928"
+    },
+    {
+     "addr": "$78E",
+     "label": "PtrObj_Spaceship",
+     "final": "$5966"
+    },
+    {
+     "addr": "$792",
+     "label": "sub_792",
+     "final": "$59FA"
+    }
+   ]
+  },
+  {
+   "addr": "$14F4",
+   "func": "ObjectTable",
+   "label": "Obj_RedRectangleCursor+$6",
+   "insn": "jsr\t$14FA(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$14FA",
+     "label": "ObjRRC_Index",
+     "final": "$1502"
+    },
+    {
+     "addr": "$14FE",
+     "label": "sub_14FE",
+     "final": "$1538"
+    }
+   ]
+  },
+  {
+   "addr": "$15DC",
+   "func": "PtrObj_InputWinBlinkCurs",
+   "label": "Obj_InputWindowBlinkCursor+$6",
+   "insn": "jsr\t$15E2(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$15E2",
+     "label": "ObjIWBC_Index",
+     "final": "$15EA"
+    },
+    {
+     "addr": "$15E6",
+     "label": "sub_15E6",
+     "final": "$1622"
+    }
+   ]
+  },
+  {
+   "addr": "$1786",
+   "func": "PtrObj_NameDestinationTile",
+   "label": "Obj_NameDestinationTile+$6",
+   "insn": "jsr\t$178C(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$178C",
+     "label": "ObjQMBC_Index",
+     "final": "$1794"
+    },
+    {
+     "addr": "$1790",
+     "label": "sub_1790",
+     "final": "$17C6"
+    }
+   ]
+  },
+  {
+   "addr": "$1810",
+   "func": "PtrObj_RedRectCursBattle",
+   "label": "Obj_RedRectCursorBattle+$6",
+   "insn": "jsr\t$1816(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$1816",
+     "label": "ObjRRCB_Index",
+     "final": "$181E"
+    },
+    {
+     "addr": "$181A",
+     "label": "sub_181A",
+     "final": "$CEE92"
+    }
+   ]
+  },
+  {
+   "addr": "$1888",
+   "func": "PtrObj_TriCursCharSelect",
+   "label": "Obj_TriangleCursCharSelection+$6",
+   "insn": "jsr\t$188E(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$188E",
+     "label": "ObjTCCSel_Index",
+     "final": "$1896"
+    },
+    {
+     "addr": "$1892",
+     "label": "sub_1892",
+     "final": "$18B8"
+    }
+   ]
+  },
+  {
+   "addr": "$196A",
+   "func": "PtrObj_TriCursCommSelect",
+   "label": "Obj_TriangleCursCommSelect+$6",
+   "insn": "jsr\t$1970(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$1970",
+     "label": "ObjTCCS_Index",
+     "final": "$1978"
+    },
+    {
+     "addr": "$1974",
+     "label": "sub_1974",
+     "final": "$19AE"
+    }
+   ]
+  },
+  {
+   "addr": "$1A02",
+   "func": "PtrObj_ExpTylerSpaceship",
+   "label": "Obj_ExplosionTylerSpaceship+$6",
+   "insn": "jsr\t$1A08(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$1A08",
+     "label": "ObjETS_Index",
+     "final": "$1A10"
+    },
+    {
+     "addr": "$1A0C",
+     "label": "sub_1A0C",
+     "final": "$1A3C"
+    }
+   ]
+  },
+  {
+   "addr": "$1A62",
+   "func": "PtrObj_EndingUFO",
+   "label": "Obj_EndingUFO+$6",
+   "insn": "jsr\t$1A68(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$1A68",
+     "label": "ObjEU_Index",
+     "final": "$1A70"
+    },
+    {
+     "addr": "$1A6C",
+     "label": "sub_1A6C",
+     "final": "$1AA2"
+    }
+   ]
+  },
+  {
+   "addr": "$1AD0",
+   "func": "PtrObj_CharactersBattle",
+   "label": "Obj_CharactersBattle+$6",
+   "insn": "jsr\t$1AD6(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$1AD6",
+     "label": "ObjCB_Index",
+     "final": "$1AE6"
+    },
+    {
+     "addr": "$1ADA",
+     "label": "sub_1ADA",
+     "final": "$1B2E"
+    },
+    {
+     "addr": "$1ADE",
+     "label": "sub_1ADE",
+     "final": "$26B4"
+    },
+    {
+     "addr": "$1AE2",
+     "label": "sub_1AE2",
+     "final": "$26E2"
+    }
+   ]
+  },
+  {
+   "addr": "$1D4C",
+   "func": "sub_1ADA",
+   "label": "loc_1D34+$18",
+   "insn": "jmp\t$1D50(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $C: 4 of 4 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$1D50",
+     "label": "Battle_CommandUsedIndex",
+     "final": "$1D60"
+    },
+    {
+     "addr": "$1D54",
+     "label": "sub_1D54",
+     "final": "$1F70"
+    },
+    {
+     "addr": "$1D58",
+     "label": "sub_1D58",
+     "final": "$2570"
+    },
+    {
+     "addr": "$1D5C",
+     "label": "sub_1D5C",
+     "final": "$2694"
+    }
+   ]
+  },
+  {
+   "addr": "$1FE6",
+   "func": "sub_1ADA",
+   "label": "loc_1FDA+$C",
+   "insn": "jmp\t$1FF4(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($1FF4) is not a table entry; table starts at $1FF8",
+    "index mask $FC: 52 of 52 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$1FF8",
+     "label": "TechniqueActionIndex",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$1FFC",
+     "label": "sub_1FFC",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2000",
+     "label": "sub_2000",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2004",
+     "label": "sub_2004",
+     "final": "$20F0"
+    },
+    {
+     "addr": "$2008",
+     "label": "sub_2008",
+     "final": "$20F0"
+    },
+    {
+     "addr": "$200C",
+     "label": "sub_200C",
+     "final": "$20F0"
+    },
+    {
+     "addr": "$2010",
+     "label": "sub_2010",
+     "final": "$2142"
+    },
+    {
+     "addr": "$2014",
+     "label": "sub_2014",
+     "final": "$2142"
+    },
+    {
+     "addr": "$2018",
+     "label": "sub_2018",
+     "final": "$2142"
+    },
+    {
+     "addr": "$201C",
+     "label": "sub_201C",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2020",
+     "label": "sub_2020",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2024",
+     "label": "sub_2024",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2028",
+     "label": "sub_2028",
+     "final": "$21A4"
+    },
+    {
+     "addr": "$202C",
+     "label": "sub_202C",
+     "final": "$21D8"
+    },
+    {
+     "addr": "$2030",
+     "label": "sub_2030",
+     "final": "$20F0"
+    },
+    {
+     "addr": "$2034",
+     "label": "sub_2034",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2038",
+     "label": "sub_2038",
+     "final": "$2212"
+    },
+    {
+     "addr": "$203C",
+     "label": "sub_203C",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2040",
+     "label": "sub_2040",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2044",
+     "label": "sub_2044",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2048",
+     "label": "sub_2048",
+     "final": "$2142"
+    },
+    {
+     "addr": "$204C",
+     "label": "sub_204C",
+     "final": "$2142"
+    },
+    {
+     "addr": "$2050",
+     "label": "sub_2050",
+     "final": "$2142"
+    },
+    {
+     "addr": "$2054",
+     "label": "sub_2054",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2058",
+     "label": "sub_2058",
+     "final": "$2142"
+    },
+    {
+     "addr": "$205C",
+     "label": "sub_205C",
+     "final": "$20C8"
+    },
+    {
+     "addr": "$2060",
+     "label": "sub_2060",
+     "final": "$20F0"
+    },
+    {
+     "addr": "$2064",
+     "label": "sub_2064",
+     "final": "$2212"
+    },
+    {
+     "addr": "$2068",
+     "label": "sub_2068",
+     "final": "$222C"
+    },
+    {
+     "addr": "$206C",
+     "label": "sub_206C",
+     "final": "$226C"
+    },
+    {
+     "addr": "$2070",
+     "label": "sub_2070",
+     "final": "$22BA"
+    },
+    {
+     "addr": "$2074",
+     "label": "sub_2074",
+     "final": "$221A"
+    },
+    {
+     "addr": "$2078",
+     "label": "sub_2078",
+     "final": "$226C"
+    },
+    {
+     "addr": "$207C",
+     "label": "sub_207C",
+     "final": "$22EE"
+    },
+    {
+     "addr": "$2080",
+     "label": "sub_2080",
+     "final": "$22F2"
+    },
+    {
+     "addr": "$2084",
+     "label": "sub_2084",
+     "final": "$2324"
+    },
+    {
+     "addr": "$2088",
+     "label": "sub_2088",
+     "final": "$2350"
+    },
+    {
+     "addr": "$208C",
+     "label": "sub_208C",
+     "final": "$2354"
+    },
+    {
+     "addr": "$2090",
+     "label": "sub_2090",
+     "final": "$2386"
+    },
+    {
+     "addr": "$2094",
+     "label": "sub_2094",
+     "final": "$2386"
+    },
+    {
+     "addr": "$2098",
+     "label": "sub_2098",
+     "final": "$2386"
+    },
+    {
+     "addr": "$209C",
+     "label": "sub_209C",
+     "final": "$238A"
+    },
+    {
+     "addr": "$20A0",
+     "label": "sub_20A0",
+     "final": "$238A"
+    },
+    {
+     "addr": "$20A4",
+     "label": "sub_20A4",
+     "final": "$238A"
+    },
+    {
+     "addr": "$20A8",
+     "label": "sub_20A8",
+     "final": "$23E0"
+    },
+    {
+     "addr": "$20AC",
+     "label": "sub_20AC",
+     "final": "$23E4"
+    },
+    {
+     "addr": "$20B0",
+     "label": "sub_20B0",
+     "final": "$243C"
+    },
+    {
+     "addr": "$20B4",
+     "label": "sub_20B4",
+     "final": "$245E"
+    },
+    {
+     "addr": "$20B8",
+     "label": "sub_20B8",
+     "final": "$2492"
+    },
+    {
+     "addr": "$20BC",
+     "label": "sub_20BC",
+     "final": "$2492"
+    },
+    {
+     "addr": "$20C0",
+     "label": "sub_20C0",
+     "final": "$2492"
+    },
+    {
+     "addr": "$20C4",
+     "label": "sub_20C4",
+     "final": "$2492"
+    }
+   ]
+  },
+  {
+   "addr": "$2600",
+   "func": "sub_1ADA",
+   "label": "loc_25FA+$6",
+   "insn": "jmp\t(a2,d0.w)",
+   "kind": "manual_table",
+   "klass": "manual",
+   "confidence": "high",
+   "notes": [
+    "manual: ItemUsedIndex table, lea at $2588/$2594, run of 14 bra.w ends at $263C"
+   ],
+   "targets": [
+    {
+     "addr": "$2604",
+     "label": "ItemUsedIndex",
+     "final": "$25DC"
+    },
+    {
+     "addr": "$2608",
+     "label": "sub_2608",
+     "final": "$25DC"
+    },
+    {
+     "addr": "$260C",
+     "label": "sub_260C",
+     "final": "$25DC"
+    },
+    {
+     "addr": "$2610",
+     "label": "sub_2610",
+     "final": "$263C"
+    },
+    {
+     "addr": "$2614",
+     "label": "sub_2614",
+     "final": "$2642"
+    },
+    {
+     "addr": "$2618",
+     "label": "sub_2618",
+     "final": "$2648"
+    },
+    {
+     "addr": "$261C",
+     "label": "sub_261C",
+     "final": "$264E"
+    },
+    {
+     "addr": "$2620",
+     "label": "sub_2620",
+     "final": "$2654"
+    },
+    {
+     "addr": "$2624",
+     "label": "sub_2624",
+     "final": "$265A"
+    },
+    {
+     "addr": "$2628",
+     "label": "sub_2628",
+     "final": "$2660"
+    },
+    {
+     "addr": "$262C",
+     "label": "sub_262C",
+     "final": "$266A"
+    },
+    {
+     "addr": "$2630",
+     "label": "sub_2630",
+     "final": "$2670"
+    },
+    {
+     "addr": "$2634",
+     "label": "sub_2634",
+     "final": "$2676"
+    },
+    {
+     "addr": "$2638",
+     "label": "sub_2638",
+     "final": "$267C"
+    }
+   ]
+  },
+  {
+   "addr": "$28A4",
+   "func": "sub_6AA",
+   "label": "loc_289E+$6",
+   "insn": "jsr\t$28AA(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$28AA",
+     "label": "loc_28AA",
+     "final": "$28B2"
+    },
+    {
+     "addr": "$28AE",
+     "label": "sub_28AE",
+     "final": "$28E6"
+    }
+   ]
+  },
+  {
+   "addr": "$28F8",
+   "func": "sub_6AE",
+   "label": "loc_28F2+$6",
+   "insn": "jsr\t$28FE(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$28FE",
+     "label": "loc_28FE",
+     "final": "$2906"
+    },
+    {
+     "addr": "$2902",
+     "label": "sub_2902",
+     "final": "$291E"
+    }
+   ]
+  },
+  {
+   "addr": "$2930",
+   "func": "sub_6B2",
+   "label": "loc_292A+$6",
+   "insn": "jsr\t$2936(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$2936",
+     "label": "loc_2936",
+     "final": "$293E"
+    },
+    {
+     "addr": "$293A",
+     "label": "sub_293A",
+     "final": "$2956"
+    }
+   ]
+  },
+  {
+   "addr": "$296A",
+   "func": "PtrObj_EnemiesBattle",
+   "label": "Obj_EnemiesBattle+$6",
+   "insn": "jsr\t$2970(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$2970",
+     "label": "ObjEnmBattle_Index",
+     "final": "$2984"
+    },
+    {
+     "addr": "$2974",
+     "label": "sub_2974",
+     "final": "$29A4"
+    },
+    {
+     "addr": "$2978",
+     "label": "sub_2978",
+     "final": "$30E8"
+    },
+    {
+     "addr": "$297C",
+     "label": "sub_297C",
+     "final": "$3102"
+    },
+    {
+     "addr": "$2980",
+     "label": "sub_2980",
+     "final": "$311C"
+    }
+   ]
+  },
+  {
+   "addr": "$2C9E",
+   "func": "sub_2974",
+   "label": "Enemy_ProcessTechnique+$10",
+   "insn": "jmp\t$2C9A(pc,d6.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($2C9A) is not a table entry; table starts at $2CA2",
+    "index mask $7C: 18 of 18 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$2CA2",
+     "label": "EnemyTechniqueTable",
+     "final": "$2D08"
+    },
+    {
+     "addr": "$2CA6",
+     "label": "sub_2CA6",
+     "final": "$2D3E"
+    },
+    {
+     "addr": "$2CAA",
+     "label": "sub_2CAA",
+     "final": "$2D7C"
+    },
+    {
+     "addr": "$2CAE",
+     "label": "sub_2CAE",
+     "final": "$2DA4"
+    },
+    {
+     "addr": "$2CB2",
+     "label": "sub_2CB2",
+     "final": "$2DCC"
+    },
+    {
+     "addr": "$2CB6",
+     "label": "sub_2CB6",
+     "final": "$2E24"
+    },
+    {
+     "addr": "$2CBA",
+     "label": "sub_2CBA",
+     "final": "$2E82"
+    },
+    {
+     "addr": "$2CBE",
+     "label": "sub_2CBE",
+     "final": "$2F10"
+    },
+    {
+     "addr": "$2CC2",
+     "label": "sub_2CC2",
+     "final": "$2F44"
+    },
+    {
+     "addr": "$2CC6",
+     "label": "sub_2CC6",
+     "final": "$2F5C"
+    },
+    {
+     "addr": "$2CCA",
+     "label": "sub_2CCA",
+     "final": "$2F6C"
+    },
+    {
+     "addr": "$2CCE",
+     "label": "sub_2CCE",
+     "final": "$3004"
+    },
+    {
+     "addr": "$2CD2",
+     "label": "sub_2CD2",
+     "final": "$3014"
+    },
+    {
+     "addr": "$2CD6",
+     "label": "sub_2CD6",
+     "final": "$302C"
+    },
+    {
+     "addr": "$2CDA",
+     "label": "sub_2CDA",
+     "final": "$3060"
+    },
+    {
+     "addr": "$2CDE",
+     "label": "sub_2CDE",
+     "final": "$307E"
+    },
+    {
+     "addr": "$2CE2",
+     "label": "sub_2CE2",
+     "final": "$30A4"
+    },
+    {
+     "addr": "$2CE6",
+     "label": "sub_2CE6",
+     "final": "$30CA"
+    }
+   ]
+  },
+  {
+   "addr": "$316C",
+   "func": "sub_6BE",
+   "label": "loc_3166+$6",
+   "insn": "jsr\t$3172(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$3172",
+     "label": "loc_3172",
+     "final": "$317A"
+    },
+    {
+     "addr": "$3176",
+     "label": "sub_3176",
+     "final": "$31B0"
+    }
+   ]
+  },
+  {
+   "addr": "$31C2",
+   "func": "sub_6C2",
+   "label": "loc_31BC+$6",
+   "insn": "jsr\t$31C8(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$31C8",
+     "label": "loc_31C8",
+     "final": "$31D0"
+    },
+    {
+     "addr": "$31CC",
+     "label": "sub_31CC",
+     "final": "$3212"
+    }
+   ]
+  },
+  {
+   "addr": "$3224",
+   "func": "sub_6C6",
+   "label": "loc_321E+$6",
+   "insn": "jsr\t$322A(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$322A",
+     "label": "loc_322A",
+     "final": "$3232"
+    },
+    {
+     "addr": "$322E",
+     "label": "sub_322E",
+     "final": "$3244"
+    }
+   ]
+  },
+  {
+   "addr": "$3256",
+   "func": "sub_6CA",
+   "label": "loc_3250+$6",
+   "insn": "jsr\t$325C(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$325C",
+     "label": "loc_325C",
+     "final": "$3264"
+    },
+    {
+     "addr": "$3260",
+     "label": "sub_3260",
+     "final": "$3276"
+    }
+   ]
+  },
+  {
+   "addr": "$36DE",
+   "func": "PtrObj_CharactersLevel",
+   "label": "loc_36D8+$6",
+   "insn": "jsr\t$36EC(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$36EC",
+     "label": "ObjCL_Index",
+     "final": "$36F4"
+    },
+    {
+     "addr": "$36F0",
+     "label": "sub_36F0",
+     "final": "$3754"
+    }
+   ]
+  },
+  {
+   "addr": "$3B00",
+   "func": "PtrObj_FollowingChars",
+   "label": "loc_3AFA+$6",
+   "insn": "jsr\t$3B0E(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$3B0E",
+     "label": "ObjFlwngChar_Index",
+     "final": "$3B1A"
+    },
+    {
+     "addr": "$3B12",
+     "label": "sub_3B12",
+     "final": "$D214E"
+    },
+    {
+     "addr": "$3B16",
+     "label": "sub_3B16",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$3BC6",
+   "func": "PtrObj_MotaYoungMan",
+   "label": "Obj_MotaYoungMan+$C",
+   "insn": "jsr\t$3BCC(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$3BCC",
+     "label": "ObjMtYngMan_index",
+     "final": "$3BD8"
+    },
+    {
+     "addr": "$3BD0",
+     "label": "sub_3BD0",
+     "final": "$3C06"
+    },
+    {
+     "addr": "$3BD4",
+     "label": "sub_3BD4",
+     "final": "$3D30"
+    }
+   ]
+  },
+  {
+   "addr": "$3D8A",
+   "func": "PtrObj_MotaYoungWoman",
+   "label": "Obj_MotaYoungWoman+$C",
+   "insn": "jsr\t$3D90(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$3D90",
+     "label": "ObjMtYngWoman_index",
+     "final": "$3D9C"
+    },
+    {
+     "addr": "$3D94",
+     "label": "sub_3D94",
+     "final": "$3DCA"
+    },
+    {
+     "addr": "$3D98",
+     "label": "sub_3D98",
+     "final": "$3EF4"
+    }
+   ]
+  },
+  {
+   "addr": "$3F4E",
+   "func": "PtrObj_MotaOldMan",
+   "label": "Obj_MotaOldMan+$C",
+   "insn": "jsr\t$3F54(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$3F54",
+     "label": "ObjMtOldMan_Index",
+     "final": "$3F60"
+    },
+    {
+     "addr": "$3F58",
+     "label": "sub_3F58",
+     "final": "$3DCA"
+    },
+    {
+     "addr": "$3F5C",
+     "label": "sub_3F5C",
+     "final": "$3EF4"
+    }
+   ]
+  },
+  {
+   "addr": "$3F9A",
+   "func": "PtrObj_MotaChild",
+   "label": "Obj_MotaChild+$C",
+   "insn": "jsr\t$3FA0(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$3FA0",
+     "label": "ObjMtChild_Index",
+     "final": "$3FAC"
+    },
+    {
+     "addr": "$3FA4",
+     "label": "sub_3FA4",
+     "final": "$3C06"
+    },
+    {
+     "addr": "$3FA8",
+     "label": "sub_3FA8",
+     "final": "$3D30"
+    }
+   ]
+  },
+  {
+   "addr": "$3FE6",
+   "func": "PtrObj_Dezolian",
+   "label": "Obj_Dezolian+$C",
+   "insn": "jsr\t$3FEC(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$3FEC",
+     "label": "loc_3FEC",
+     "final": "$3FF8"
+    },
+    {
+     "addr": "$3FF0",
+     "label": "sub_3FF0",
+     "final": "$402C"
+    },
+    {
+     "addr": "$3FF4",
+     "label": "sub_3FF4",
+     "final": "$4234"
+    }
+   ]
+  },
+  {
+   "addr": "$4294",
+   "func": "sub_6EA",
+   "label": "loc_4288+$C",
+   "insn": "jsr\t$429A(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$429A",
+     "label": "loc_429A",
+     "final": "$42A6"
+    },
+    {
+     "addr": "$429E",
+     "label": "sub_429E",
+     "final": "$42F8"
+    },
+    {
+     "addr": "$42A2",
+     "label": "sub_42A2",
+     "final": "$44F6"
+    }
+   ]
+  },
+  {
+   "addr": "$455A",
+   "func": "PtrObj_MuskCat",
+   "label": "Obj_MuskCat+$C",
+   "insn": "jsr\t$4560(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4560",
+     "label": "ObjMuskCat_Index",
+     "final": "$456C"
+    },
+    {
+     "addr": "$4564",
+     "label": "sub_4564",
+     "final": "$45A0"
+    },
+    {
+     "addr": "$4568",
+     "label": "sub_4568",
+     "final": "$475C"
+    }
+   ]
+  },
+  {
+   "addr": "$47D6",
+   "func": "PtrObj_MotaYoungMan2",
+   "label": "Obj_MotaYoungMan2+$C",
+   "insn": "jsr\t$47DC(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$47DC",
+     "label": "loc_47DC",
+     "final": "$47E8"
+    },
+    {
+     "addr": "$47E0",
+     "label": "sub_47E0",
+     "final": "$3C06"
+    },
+    {
+     "addr": "$47E4",
+     "label": "sub_47E4",
+     "final": "$3D30"
+    }
+   ]
+  },
+  {
+   "addr": "$4822",
+   "func": "PtrObj_MotaYoungWoman2",
+   "label": "Obj_MotaYoungWoman2+$C",
+   "insn": "jsr\t$4828(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4828",
+     "label": "loc_4828",
+     "final": "$4834"
+    },
+    {
+     "addr": "$482C",
+     "label": "sub_482C",
+     "final": "$3DCA"
+    },
+    {
+     "addr": "$4830",
+     "label": "sub_4830",
+     "final": "$3EF4"
+    }
+   ]
+  },
+  {
+   "addr": "$486E",
+   "func": "PtrObj_MotaOldMan2",
+   "label": "Obj_MotaOldMan2+$C",
+   "insn": "jsr\t$4874(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4874",
+     "label": "loc_4874",
+     "final": "$4880"
+    },
+    {
+     "addr": "$4878",
+     "label": "sub_4878",
+     "final": "$3DCA"
+    },
+    {
+     "addr": "$487C",
+     "label": "sub_487C",
+     "final": "$3EF4"
+    }
+   ]
+  },
+  {
+   "addr": "$48BA",
+   "func": "PtrObj_MotaChild2",
+   "label": "Obj_MotaChild2+$C",
+   "insn": "jsr\t$48C0(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$48C0",
+     "label": "loc_48C0",
+     "final": "$48CC"
+    },
+    {
+     "addr": "$48C4",
+     "label": "sub_48C4",
+     "final": "$3C06"
+    },
+    {
+     "addr": "$48C8",
+     "label": "sub_48C8",
+     "final": "$3D30"
+    }
+   ]
+  },
+  {
+   "addr": "$4906",
+   "func": "PtrObj_JetScooter",
+   "label": "Obj_JetScooter+$C",
+   "insn": "jsr\t$490C(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$490C",
+     "label": "ObjJetSctr_Index",
+     "final": "$4914"
+    },
+    {
+     "addr": "$4910",
+     "label": "sub_4910",
+     "final": "$496A"
+    }
+   ]
+  },
+  {
+   "addr": "$4B2E",
+   "func": "sub_70A",
+   "label": "loc_4B28+$6",
+   "insn": "jsr\t$4B34(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4B34",
+     "label": "loc_4B34",
+     "final": "$4B40"
+    },
+    {
+     "addr": "$4B38",
+     "label": "sub_4B38",
+     "final": "$4B78"
+    },
+    {
+     "addr": "$4B3C",
+     "label": "sub_4B3C",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$4BB6",
+   "func": "sub_70E",
+   "label": "loc_4BB0+$6",
+   "insn": "jsr\t$4BBC(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4BBC",
+     "label": "loc_4BBC",
+     "final": "$4BC8"
+    },
+    {
+     "addr": "$4BC0",
+     "label": "sub_4BC0",
+     "final": "$4C00"
+    },
+    {
+     "addr": "$4BC4",
+     "label": "sub_4BC4",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$4C3E",
+   "func": "sub_712",
+   "label": "loc_4C38+$6",
+   "insn": "jsr\t$4C44(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4C44",
+     "label": "loc_4C44",
+     "final": "$4C50"
+    },
+    {
+     "addr": "$4C48",
+     "label": "sub_4C48",
+     "final": "$4C88"
+    },
+    {
+     "addr": "$4C4C",
+     "label": "sub_4C4C",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$4CC6",
+   "func": "sub_716",
+   "label": "loc_4CC0+$6",
+   "insn": "jsr\t$4CCC(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4CCC",
+     "label": "loc_4CCC",
+     "final": "$4CD0"
+    }
+   ]
+  },
+  {
+   "addr": "$4D02",
+   "func": "sub_71A",
+   "label": "loc_4CFC+$6",
+   "insn": "jsr\t$4D08(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4D08",
+     "label": "loc_4D08",
+     "final": "$4D18"
+    },
+    {
+     "addr": "$4D0C",
+     "label": "sub_4D0C",
+     "final": "$4D4A"
+    },
+    {
+     "addr": "$4D10",
+     "label": "sub_4D10",
+     "final": "$4D92"
+    },
+    {
+     "addr": "$4D14",
+     "label": "sub_4D14",
+     "final": "$4DBE"
+    }
+   ]
+  },
+  {
+   "addr": "$4DE4",
+   "func": "sub_71E",
+   "label": "loc_4DD8+$C",
+   "insn": "jsr\t$4DEA(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4DEA",
+     "label": "loc_4DEA",
+     "final": "$4DEE"
+    }
+   ]
+  },
+  {
+   "addr": "$4E10",
+   "func": "PtrObj_Darum",
+   "label": "Obj_Darum+$C",
+   "insn": "jsr\t$4E16(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4E16",
+     "label": "ObjDarum_Index",
+     "final": "$4E2A"
+    },
+    {
+     "addr": "$4E1A",
+     "label": "sub_4E1A",
+     "final": "$4E5E"
+    },
+    {
+     "addr": "$4E1E",
+     "label": "sub_4E1E",
+     "final": "$4EAC"
+    },
+    {
+     "addr": "$4E22",
+     "label": "sub_4E22",
+     "final": "$4ECC"
+    },
+    {
+     "addr": "$4E26",
+     "label": "sub_4E26",
+     "final": "$4EFA"
+    }
+   ]
+  },
+  {
+   "addr": "$4F14",
+   "func": "PtrObj_Teim",
+   "label": "Obj_Teim+$C",
+   "insn": "jsr\t$4F1A(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$4F1A",
+     "label": "ObjTeim_Index",
+     "final": "$4F36"
+    },
+    {
+     "addr": "$4F1E",
+     "label": "sub_4F1E",
+     "final": "$4F6E"
+    },
+    {
+     "addr": "$4F22",
+     "label": "sub_4F22",
+     "final": "$4F8E"
+    },
+    {
+     "addr": "$4F26",
+     "label": "sub_4F26",
+     "final": "$4FD4"
+    },
+    {
+     "addr": "$4F2A",
+     "label": "sub_4F2A",
+     "final": "$4FF2"
+    },
+    {
+     "addr": "$4F2E",
+     "label": "sub_4F2E",
+     "final": "rts"
+    },
+    {
+     "addr": "$4F32",
+     "label": "sub_4F32",
+     "final": "$501E"
+    }
+   ]
+  },
+  {
+   "addr": "$5052",
+   "func": "sub_72A",
+   "label": "loc_504C+$6",
+   "insn": "jsr\t$5058(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5058",
+     "label": "loc_5058",
+     "final": "$5060"
+    },
+    {
+     "addr": "$505C",
+     "label": "sub_505C",
+     "final": "$508E"
+    }
+   ]
+  },
+  {
+   "addr": "$50BA",
+   "func": "sub_72E",
+   "label": "loc_50AE+$C",
+   "insn": "jsr\t$50C0(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$50C0",
+     "label": "loc_50C0",
+     "final": "$50D0"
+    },
+    {
+     "addr": "$50C4",
+     "label": "sub_50C4",
+     "final": "$5110"
+    },
+    {
+     "addr": "$50C8",
+     "label": "sub_50C8",
+     "final": "$5124"
+    },
+    {
+     "addr": "$50CC",
+     "label": "sub_50CC",
+     "final": "$5166"
+    }
+   ]
+  },
+  {
+   "addr": "$51BC",
+   "func": "PtrObj_RandomExplosion",
+   "label": "Obj_RandomExplosion+$6",
+   "insn": "jsr\t$51C2(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$51C2",
+     "label": "loc_51C2",
+     "final": "$51CA"
+    },
+    {
+     "addr": "$51C6",
+     "label": "sub_51C6",
+     "final": "$51F8"
+    }
+   ]
+  },
+  {
+   "addr": "$5272",
+   "func": "PtrObj_Esper",
+   "label": "Obj_Esper+$C",
+   "insn": "jsr\t$5278(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5278",
+     "label": "loc_5278",
+     "final": "$5280"
+    },
+    {
+     "addr": "$527C",
+     "label": "sub_527C",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$52CE",
+   "func": "PtrObj_DeadBody",
+   "label": "Obj_DeadBody+$C",
+   "insn": "jsr\t$52D4(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$52D4",
+     "label": "loc_52D4",
+     "final": "$52DC"
+    },
+    {
+     "addr": "$52D8",
+     "label": "sub_52D8",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$5312",
+   "func": "PtrObj_MovingEsper",
+   "label": "Obj_MovingEsper+$C",
+   "insn": "jsr\t$5318(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5318",
+     "label": "loc_5318",
+     "final": "$532C"
+    },
+    {
+     "addr": "$531C",
+     "label": "sub_531C",
+     "final": "$5388"
+    },
+    {
+     "addr": "$5320",
+     "label": "sub_5320",
+     "final": "$5396"
+    },
+    {
+     "addr": "$5324",
+     "label": "sub_5324",
+     "final": "$53C0"
+    },
+    {
+     "addr": "$5328",
+     "label": "sub_5328",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$5414",
+   "func": "sub_742",
+   "label": "loc_5408+$C",
+   "insn": "jsr\t$541A(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$541A",
+     "label": "loc_541A",
+     "final": "$5422"
+    },
+    {
+     "addr": "$541E",
+     "label": "sub_541E",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$5458",
+   "func": "PtrObj_Neifirst",
+   "label": "Obj_Neifirst+$C",
+   "insn": "jsr\t$545E(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$545E",
+     "label": "ObjNeifirst_Index",
+     "final": "$5466"
+    },
+    {
+     "addr": "$5462",
+     "label": "sub_5462",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$54A6",
+   "func": "sub_74A",
+   "label": "loc_549A+$C",
+   "insn": "jsr\t$54AC(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$54AC",
+     "label": "loc_54AC",
+     "final": "$54B4"
+    },
+    {
+     "addr": "$54B0",
+     "label": "sub_54B0",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$5500",
+   "func": "sub_74E",
+   "label": "loc_54FA+$6",
+   "insn": "jsr\t$5506(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5506",
+     "label": "loc_5506",
+     "final": "$550E"
+    },
+    {
+     "addr": "$550A",
+     "label": "sub_550A",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$5538",
+   "func": "sub_752",
+   "label": "loc_5532+$6",
+   "insn": "jsr\t$553E(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$553E",
+     "label": "loc_553E",
+     "final": "$5546"
+    },
+    {
+     "addr": "$5542",
+     "label": "sub_5542",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$5570",
+   "func": "sub_756",
+   "label": "loc_556A+$6",
+   "insn": "jsr\t$5576(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5576",
+     "label": "loc_5576",
+     "final": "$557E"
+    },
+    {
+     "addr": "$557A",
+     "label": "sub_557A",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$55AE",
+   "func": "PtrObj_InvisibleBlock",
+   "label": "Obj_InvisibleBlock+$C",
+   "insn": "jsr\t$55B4(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$55B4",
+     "label": "loc_55B4",
+     "final": "$55BC"
+    },
+    {
+     "addr": "$55B8",
+     "label": "sub_55B8",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$55EA",
+   "func": "PtrObj_InvisibleBlock2",
+   "label": "Obj_InvisibleBlock2+$C",
+   "insn": "jsr\t$55F0(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$55F0",
+     "label": "loc_55F0",
+     "final": "$55F8"
+    },
+    {
+     "addr": "$55F4",
+     "label": "sub_55F4",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$5622",
+   "func": "PtrObj_DezoTreasureChest",
+   "label": "Obj_DezoTreasureChest+$6",
+   "insn": "jsr\t$5628(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5628",
+     "label": "loc_5628",
+     "final": "$5630"
+    },
+    {
+     "addr": "$562C",
+     "label": "sub_562C",
+     "final": "$5656"
+    }
+   ]
+  },
+  {
+   "addr": "$5682",
+   "func": "PtrObj_MotaTreasureChest",
+   "label": "Obj_MotaTreasureChest+$6",
+   "insn": "jsr\t$5688(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5688",
+     "label": "loc_5688",
+     "final": "$5690"
+    },
+    {
+     "addr": "$568C",
+     "label": "sub_568C",
+     "final": "$5656"
+    }
+   ]
+  },
+  {
+   "addr": "$56CE",
+   "func": "PtrObj_OpenableDoor",
+   "label": "Obj_OpenableDoor+$C",
+   "insn": "jsr\t$56D4(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$56D4",
+     "label": "loc_56D4",
+     "final": "$56E4"
+    },
+    {
+     "addr": "$56D8",
+     "label": "sub_56D8",
+     "final": "rts"
+    },
+    {
+     "addr": "$56DC",
+     "label": "sub_56DC",
+     "final": "$5730"
+    },
+    {
+     "addr": "$56E0",
+     "label": "sub_56E0",
+     "final": "$5750"
+    }
+   ]
+  },
+  {
+   "addr": "$576A",
+   "func": "PtrObj_DestroyableDoor",
+   "label": "Obj_DestroyableDoor+$C",
+   "insn": "jsr\t$5770(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5770",
+     "label": "loc_5770",
+     "final": "$5780"
+    },
+    {
+     "addr": "$5774",
+     "label": "sub_5774",
+     "final": "rts"
+    },
+    {
+     "addr": "$5778",
+     "label": "sub_5778",
+     "final": "$57C6"
+    },
+    {
+     "addr": "$577C",
+     "label": "sub_577C",
+     "final": "$57FC"
+    }
+   ]
+  },
+  {
+   "addr": "$5810",
+   "func": "sub_772",
+   "label": "loc_580A+$6",
+   "insn": "jsr\t$5816(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5816",
+     "label": "loc_5816",
+     "final": "$5822"
+    },
+    {
+     "addr": "$581A",
+     "label": "sub_581A",
+     "final": "$585C"
+    },
+    {
+     "addr": "$581E",
+     "label": "sub_581E",
+     "final": "$588A"
+    }
+   ]
+  },
+  {
+   "addr": "$58B8",
+   "func": "PtrObj_PushStartButton1",
+   "label": "Obj_PushStartButton+$6",
+   "insn": "jsr\t$58BE(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$58BE",
+     "label": "ObjPSB_Index",
+     "final": "$58C6"
+    },
+    {
+     "addr": "$58C2",
+     "label": "sub_58C2",
+     "final": "$5904"
+    }
+   ]
+  },
+  {
+   "addr": "$592E",
+   "func": "PtrObj_CopyrightText",
+   "label": "Obj_CopyrightText+$6",
+   "insn": "jsr\t$5934(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5934",
+     "label": "ObjCT_Index",
+     "final": "$593C"
+    },
+    {
+     "addr": "$5938",
+     "label": "sub_5938",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$596C",
+   "func": "PtrObj_Spaceship",
+   "label": "Obj_Spaceship+$6",
+   "insn": "jsr\t$5972(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5972",
+     "label": "loc_5972",
+     "final": "$597A"
+    },
+    {
+     "addr": "$5976",
+     "label": "sub_5976",
+     "final": "$59A4"
+    }
+   ]
+  },
+  {
+   "addr": "$5A00",
+   "func": "sub_792",
+   "label": "loc_59FA+$6",
+   "insn": "jsr\t$5A06(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$5A06",
+     "label": "loc_5A06",
+     "final": "$5A12"
+    },
+    {
+     "addr": "$5A0A",
+     "label": "sub_5A0A",
+     "final": "$5A3A"
+    },
+    {
+     "addr": "$5A0E",
+     "label": "sub_5A0E",
+     "final": "$5A54"
+    }
+   ]
+  },
+  {
+   "addr": "$5AF4",
+   "func": "VBlank",
+   "label": "VBlank+$64",
+   "insn": "jsr\t$5B18(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($5B18) is not a table entry; table starts at $5B1C",
+    "index mask $3C: 9 of 9 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$5B1C",
+     "label": "VBlankIndexTable",
+     "final": "$5B40"
+    },
+    {
+     "addr": "$5B20",
+     "label": "sub_5B20",
+     "final": "$5B40"
+    },
+    {
+     "addr": "$5B24",
+     "label": "sub_5B24",
+     "final": "$5B52"
+    },
+    {
+     "addr": "$5B28",
+     "label": "sub_5B28",
+     "final": "$5B5E"
+    },
+    {
+     "addr": "$5B2C",
+     "label": "sub_5B2C",
+     "final": "$5BA6"
+    },
+    {
+     "addr": "$5B30",
+     "label": "sub_5B30",
+     "final": "$5BB0"
+    },
+    {
+     "addr": "$5B34",
+     "label": "sub_5B34",
+     "final": "$5C14"
+    },
+    {
+     "addr": "$5B38",
+     "label": "sub_5B38",
+     "final": "$5B58"
+    },
+    {
+     "addr": "$5B3C",
+     "label": "sub_5B3C",
+     "final": "$5C14"
+    }
+   ]
+  },
+  {
+   "addr": "$6136",
+   "func": "NemDec_Run",
+   "label": "loc_612E+$8",
+   "insn": "jmp\t(a3)",
+   "kind": "manual",
+   "klass": "manual",
+   "confidence": "high",
+   "notes": [
+    "manual: NemDec_WriteAndStay $616E, _XOR $6178, WriteAndAdvance $6184, _XOR $618E (labels in ps2.lst)"
+   ],
+   "targets": [
+    {
+     "addr": "$616E",
+     "label": "NemDec_WriteAndStay",
+     "final": "$616E"
+    },
+    {
+     "addr": "$6178",
+     "label": "NemDec_WriteAndStay_XOR",
+     "final": "$6178"
+    },
+    {
+     "addr": "$6184",
+     "label": "NemDec_WriteAndAdvance",
+     "final": "$6184"
+    },
+    {
+     "addr": "$618E",
+     "label": "NemDec_WriteAndAdvance_XOR",
+     "final": "$618E"
+    }
+   ]
+  },
+  {
+   "addr": "$9A2A",
+   "func": "ProcessPlayerMenu",
+   "label": "loc_9A20+$A",
+   "insn": "jmp\t$9A2E(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $1C: 5 of 5 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$9A2E",
+     "label": "Menu_FirstWindowEntries",
+     "final": "$9A42"
+    },
+    {
+     "addr": "$9A32",
+     "label": "sub_9A32",
+     "final": "$A560"
+    },
+    {
+     "addr": "$9A36",
+     "label": "sub_9A36",
+     "final": "$CFFD0"
+    },
+    {
+     "addr": "$9A3A",
+     "label": "sub_9A3A",
+     "final": "$AABC"
+    },
+    {
+     "addr": "$9A3E",
+     "label": "sub_9A3E",
+     "final": "$AABC"
+    }
+   ]
+  },
+  {
+   "addr": "$9A48",
+   "func": "ProcessPlayerMenu",
+   "label": "Menu_ItemEntry+$6",
+   "insn": "jmp\t$9A48(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($9A48) is not a table entry; table starts at $9A4C",
+    "index mask $1C: 4 of 4 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$9A4C",
+     "label": "Menu_Item_RoutineIndex",
+     "final": "$9A5C"
+    },
+    {
+     "addr": "$9A50",
+     "label": "sub_9A50",
+     "final": "$9A68"
+    },
+    {
+     "addr": "$9A54",
+     "label": "sub_9A54",
+     "final": "$9A9E"
+    },
+    {
+     "addr": "$9A58",
+     "label": "sub_9A58",
+     "final": "$9AAA"
+    }
+   ]
+  },
+  {
+   "addr": "$9AB4",
+   "func": "ProcessPlayerMenu",
+   "label": "Menu_Item_RoutineItemActionEntries+$A",
+   "insn": "jmp\t$9AB8(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $C: 3 of 3 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$9AB8",
+     "label": "ItemActionEntries",
+     "final": "$9AC4"
+    },
+    {
+     "addr": "$9ABC",
+     "label": "sub_9ABC",
+     "final": "$A2A4"
+    },
+    {
+     "addr": "$9AC0",
+     "label": "sub_9AC0",
+     "final": "$A36C"
+    }
+   ]
+  },
+  {
+   "addr": "$9B36",
+   "func": "ProcessPlayerMenu",
+   "label": "ItemAction_UseEntry+$72",
+   "insn": "jmp\t$9B3A(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $1FC: 23 of 23 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$9B3A",
+     "label": "UsedItemActionIndex",
+     "final": "$9B96"
+    },
+    {
+     "addr": "$9B3E",
+     "label": "sub_9B3E",
+     "final": "$9BB4"
+    },
+    {
+     "addr": "$9B42",
+     "label": "sub_9B42",
+     "final": "$9C30"
+    },
+    {
+     "addr": "$9B46",
+     "label": "sub_9B46",
+     "final": "$9C76"
+    },
+    {
+     "addr": "$9B4A",
+     "label": "sub_9B4A",
+     "final": "$9CB2"
+    },
+    {
+     "addr": "$9B4E",
+     "label": "sub_9B4E",
+     "final": "$9D18"
+    },
+    {
+     "addr": "$9B52",
+     "label": "sub_9B52",
+     "final": "$9D22"
+    },
+    {
+     "addr": "$9B56",
+     "label": "sub_9B56",
+     "final": "$9D2C"
+    },
+    {
+     "addr": "$9B5A",
+     "label": "sub_9B5A",
+     "final": "$9D36"
+    },
+    {
+     "addr": "$9B5E",
+     "label": "sub_9B5E",
+     "final": "$9DB0"
+    },
+    {
+     "addr": "$9B62",
+     "label": "sub_9B62",
+     "final": "$9DBE"
+    },
+    {
+     "addr": "$9B66",
+     "label": "sub_9B66",
+     "final": "$9DCE"
+    },
+    {
+     "addr": "$9B6A",
+     "label": "sub_9B6A",
+     "final": "$9DDC"
+    },
+    {
+     "addr": "$9B6E",
+     "label": "sub_9B6E",
+     "final": "$9DEA"
+    },
+    {
+     "addr": "$9B72",
+     "label": "sub_9B72",
+     "final": "$9DF8"
+    },
+    {
+     "addr": "$9B76",
+     "label": "sub_9B76",
+     "final": "$9EBA"
+    },
+    {
+     "addr": "$9B7A",
+     "label": "sub_9B7A",
+     "final": "$9F0C"
+    },
+    {
+     "addr": "$9B7E",
+     "label": "sub_9B7E",
+     "final": "$9F56"
+    },
+    {
+     "addr": "$9B82",
+     "label": "sub_9B82",
+     "final": "$9F56"
+    },
+    {
+     "addr": "$9B86",
+     "label": "sub_9B86",
+     "final": "$9F56"
+    },
+    {
+     "addr": "$9B8A",
+     "label": "sub_9B8A",
+     "final": "$A038"
+    },
+    {
+     "addr": "$9B8E",
+     "label": "sub_9B8E",
+     "final": "$A0F6"
+    },
+    {
+     "addr": "$9B92",
+     "label": "sub_9B92",
+     "final": "$A164"
+    }
+   ]
+  },
+  {
+   "addr": "$A34C",
+   "func": "ProcessPlayerMenu",
+   "label": "loc_A342+$A",
+   "insn": "jmp\t$A350(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $C: 2 of 2 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$A350",
+     "label": "loc_A350",
+     "final": "$A358"
+    },
+    {
+     "addr": "$A354",
+     "label": "sub_A354",
+     "final": "$110C0"
+    }
+   ]
+  },
+  {
+   "addr": "$A3D8",
+   "func": "ProcessPlayerMenu",
+   "label": "ItemToss_ProcessAction+$A",
+   "insn": "jmp\t$A3DC(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $4: 2 of 3 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$A3DC",
+     "label": "ItemToss_ResultIndex",
+     "final": "$110C0"
+    },
+    {
+     "addr": "$A3E0",
+     "label": "sub_A3E0",
+     "final": "$A3E8"
+    }
+   ]
+  },
+  {
+   "addr": "$A566",
+   "func": "ProcessPlayerMenu",
+   "label": "Menu_TechEntry+$6",
+   "insn": "jmp\t$A566(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($A566) is not a table entry; table starts at $A56A",
+    "index mask $1C: 3 of 3 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$A56A",
+     "label": "TechEntry_ActionIndex",
+     "final": "$A576"
+    },
+    {
+     "addr": "$A56E",
+     "label": "sub_A56E",
+     "final": "$A584"
+    },
+    {
+     "addr": "$A572",
+     "label": "sub_A572",
+     "final": "$A5D4"
+    }
+   ]
+  },
+  {
+   "addr": "$A624",
+   "func": "ProcessPlayerMenu",
+   "label": "loc_A5D4+$50",
+   "insn": "jmp\t$A628(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $FC: 13 of 13 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$A628",
+     "label": "Level_TechEffectIndex",
+     "final": "$A670"
+    },
+    {
+     "addr": "$A62C",
+     "label": "sub_A62C",
+     "final": "$A670"
+    },
+    {
+     "addr": "$A630",
+     "label": "sub_A630",
+     "final": "$A670"
+    },
+    {
+     "addr": "$A634",
+     "label": "sub_A634",
+     "final": "$A74C"
+    },
+    {
+     "addr": "$A638",
+     "label": "sub_A638",
+     "final": "$A74C"
+    },
+    {
+     "addr": "$A63C",
+     "label": "sub_A63C",
+     "final": "$A74C"
+    },
+    {
+     "addr": "$A640",
+     "label": "sub_A640",
+     "final": "$A7DC"
+    },
+    {
+     "addr": "$A644",
+     "label": "sub_A644",
+     "final": "$A87A"
+    },
+    {
+     "addr": "$A648",
+     "label": "sub_A648",
+     "final": "$A8F6"
+    },
+    {
+     "addr": "$A64C",
+     "label": "sub_A64C",
+     "final": "$A990"
+    },
+    {
+     "addr": "$A650",
+     "label": "sub_A650",
+     "final": "$A9C8"
+    },
+    {
+     "addr": "$A654",
+     "label": "sub_A654",
+     "final": "$A9D8"
+    },
+    {
+     "addr": "$A658",
+     "label": "sub_A658",
+     "final": "$A9E8"
+    }
+   ]
+  },
+  {
+   "addr": "$AAC2",
+   "func": "ProcessPlayerMenu",
+   "label": "Menu_EqpEntry+$6",
+   "insn": "jmp\t$AAC2(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($AAC2) is not a table entry; table starts at $AAC6",
+    "index mask $1C: 5 of 5 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$AAC6",
+     "label": "EqpEntry_ActionIndex",
+     "final": "$AADA"
+    },
+    {
+     "addr": "$AACA",
+     "label": "sub_AACA",
+     "final": "$AAE6"
+    },
+    {
+     "addr": "$AACE",
+     "label": "sub_AACE",
+     "final": "$AB6A"
+    },
+    {
+     "addr": "$AAD2",
+     "label": "sub_AAD2",
+     "final": "$AC42"
+    },
+    {
+     "addr": "$AAD6",
+     "label": "sub_AAD6",
+     "final": "$AD00"
+    }
+   ]
+  },
+  {
+   "addr": "$AF24",
+   "func": "Building_CheckRoutine",
+   "label": "loc_AF1A+$A",
+   "insn": "jmp\t$AF28(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $7C: 19 of 19 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$AF28",
+     "label": "BuildingIndex",
+     "final": "$AF74"
+    },
+    {
+     "addr": "$AF2C",
+     "label": "PtrBuilding_RolfHouse",
+     "final": "$B018"
+    },
+    {
+     "addr": "$AF30",
+     "label": "PtrBuilding_DataMemory",
+     "final": "$B3EA"
+    },
+    {
+     "addr": "$AF34",
+     "label": "PtrBuilding_CloneLabs",
+     "final": "$B666"
+    },
+    {
+     "addr": "$AF38",
+     "label": "PtrBuilding_Hospital",
+     "final": "$B828"
+    },
+    {
+     "addr": "$AF3C",
+     "label": "PtrBuilding_WeaponStore",
+     "final": "$D1336"
+    },
+    {
+     "addr": "$AF40",
+     "label": "PtrBuilding_ArmorStore",
+     "final": "$D139C"
+    },
+    {
+     "addr": "$AF44",
+     "label": "PtrBuilding_ItemStore",
+     "final": "$D1274"
+    },
+    {
+     "addr": "$AF48",
+     "label": "PtrBuilding_CentralTowerOutside",
+     "final": "$C044"
+    },
+    {
+     "addr": "$AF4C",
+     "label": "PtrBuilding_CentralTowerRoom",
+     "final": "$C136"
+    },
+    {
+     "addr": "$AF50",
+     "label": "PtrBuilding_Library",
+     "final": "$C396"
+    },
+    {
+     "addr": "$AF54",
+     "label": "PtrBuilding_CentralTowerRoof",
+     "final": "$C4EE"
+    },
+    {
+     "addr": "$AF58",
+     "label": "PtrBuilding_UstvestiaHouse",
+     "final": "$C640"
+    },
+    {
+     "addr": "$AF5C",
+     "label": "PtrBuilding_InventorHouse",
+     "final": "$C8A0"
+    },
+    {
+     "addr": "$AF60",
+     "label": "PtrBuilding_CentralTowerGovernor",
+     "final": "$C968"
+    },
+    {
+     "addr": "$AF64",
+     "label": "PtrBuilding_TeleportStation",
+     "final": "$D1402"
+    },
+    {
+     "addr": "$AF68",
+     "label": "PtrBuilding_GairaControlPanel",
+     "final": "$CBCE"
+    },
+    {
+     "addr": "$AF6C",
+     "label": "PtrBuilding_TylerSpaceship",
+     "final": "$CC4A"
+    },
+    {
+     "addr": "$AF70",
+     "label": "PtrBuilding_EsperMansion",
+     "final": "$CEE0"
+    }
+   ]
+  },
+  {
+   "addr": "$AF7A",
+   "func": "Building_CheckRoutine",
+   "label": "Building_RolfHouseStart+$6",
+   "insn": "jmp\t$AF7A(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($AF7A) is not a table entry; table starts at $AF7E",
+    "index mask $1C: 4 of 4 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$AF7E",
+     "label": "RolfHouseSt_EventIndex",
+     "final": "$AF8E"
+    },
+    {
+     "addr": "$AF82",
+     "label": "sub_AF82",
+     "final": "$AFA4"
+    },
+    {
+     "addr": "$AF86",
+     "label": "sub_AF86",
+     "final": "$AFC2"
+    },
+    {
+     "addr": "$AF8A",
+     "label": "sub_AF8A",
+     "final": "$AFE6"
+    }
+   ]
+  },
+  {
+   "addr": "$B01E",
+   "func": "Building_CheckRoutine",
+   "label": "Building_RolfHouse+$6",
+   "insn": "jmp\t$B01E(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($B01E) is not a table entry; table starts at $B022",
+    "index mask $3C: 11 of 11 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$B022",
+     "label": "RolfHouse_EventIndex",
+     "final": "$B04E"
+    },
+    {
+     "addr": "$B026",
+     "label": "sub_B026",
+     "final": "$B0A6"
+    },
+    {
+     "addr": "$B02A",
+     "label": "sub_B02A",
+     "final": "$B0B2"
+    },
+    {
+     "addr": "$B02E",
+     "label": "sub_B02E",
+     "final": "$B0DA"
+    },
+    {
+     "addr": "$B032",
+     "label": "sub_B032",
+     "final": "$B0EC"
+    },
+    {
+     "addr": "$B036",
+     "label": "sub_B036",
+     "final": "$B282"
+    },
+    {
+     "addr": "$B03A",
+     "label": "sub_B03A",
+     "final": "$B2EC"
+    },
+    {
+     "addr": "$B03E",
+     "label": "sub_B03E",
+     "final": "$B306"
+    },
+    {
+     "addr": "$B042",
+     "label": "sub_B042",
+     "final": "$B350"
+    },
+    {
+     "addr": "$B046",
+     "label": "sub_B046",
+     "final": "$B35C"
+    },
+    {
+     "addr": "$B04A",
+     "label": "sub_B04A",
+     "final": "$B398"
+    }
+   ]
+  },
+  {
+   "addr": "$B0F6",
+   "func": "Building_CheckRoutine",
+   "label": "loc_B0EC+$A",
+   "insn": "jmp\t$B0FA(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $C: 3 of 3 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$B0FA",
+     "label": "RolfHouse_OptionIndex",
+     "final": "$B106"
+    },
+    {
+     "addr": "$B0FE",
+     "label": "sub_B0FE",
+     "final": "$B17E"
+    },
+    {
+     "addr": "$B102",
+     "label": "sub_B102",
+     "final": "$B27A"
+    }
+   ]
+  },
+  {
+   "addr": "$B3F8",
+   "func": "Building_CheckRoutine",
+   "label": "Building_DataMemory+$E",
+   "insn": "jmp\t$B40E(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($B40E) is not a table entry; table starts at $B412",
+    "index mask $3C: 14 of 14 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$B412",
+     "label": "DataMemEventIndex",
+     "final": "$B44A"
+    },
+    {
+     "addr": "$B416",
+     "label": "sub_B416",
+     "final": "$B48A"
+    },
+    {
+     "addr": "$B41A",
+     "label": "sub_B41A",
+     "final": "$B4EE"
+    },
+    {
+     "addr": "$B41E",
+     "label": "sub_B41E",
+     "final": "$B50C"
+    },
+    {
+     "addr": "$B422",
+     "label": "sub_B422",
+     "final": "$B518"
+    },
+    {
+     "addr": "$B426",
+     "label": "sub_B426",
+     "final": "$B530"
+    },
+    {
+     "addr": "$B42A",
+     "label": "sub_B42A",
+     "final": "$B53C"
+    },
+    {
+     "addr": "$B42E",
+     "label": "sub_B42E",
+     "final": "$B568"
+    },
+    {
+     "addr": "$B432",
+     "label": "sub_B432",
+     "final": "$B574"
+    },
+    {
+     "addr": "$B436",
+     "label": "sub_B436",
+     "final": "$B598"
+    },
+    {
+     "addr": "$B43A",
+     "label": "sub_B43A",
+     "final": "$B5A4"
+    },
+    {
+     "addr": "$B43E",
+     "label": "sub_B43E",
+     "final": "$B628"
+    },
+    {
+     "addr": "$B442",
+     "label": "sub_B442",
+     "final": "$B63C"
+    },
+    {
+     "addr": "$B446",
+     "label": "sub_B446",
+     "final": "$B654"
+    }
+   ]
+  },
+  {
+   "addr": "$B674",
+   "func": "Building_CheckRoutine",
+   "label": "Building_CloneLab+$E",
+   "insn": "jmp\t$B68A(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($B68A) is not a table entry; table starts at $B68E",
+    "index mask $3C: 8 of 8 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$B68E",
+     "label": "CloneLabEventIndex",
+     "final": "$B6AE"
+    },
+    {
+     "addr": "$B692",
+     "label": "sub_B692",
+     "final": "$B6FA"
+    },
+    {
+     "addr": "$B696",
+     "label": "sub_B696",
+     "final": "$B750"
+    },
+    {
+     "addr": "$B69A",
+     "label": "sub_B69A",
+     "final": "$B7A6"
+    },
+    {
+     "addr": "$B69E",
+     "label": "sub_B69E",
+     "final": "$B7B2"
+    },
+    {
+     "addr": "$B6A2",
+     "label": "sub_B6A2",
+     "final": "$B7EE"
+    },
+    {
+     "addr": "$B6A6",
+     "label": "sub_B6A6",
+     "final": "$B802"
+    },
+    {
+     "addr": "$B6AA",
+     "label": "sub_B6AA",
+     "final": "$B810"
+    }
+   ]
+  },
+  {
+   "addr": "$B836",
+   "func": "Building_CheckRoutine",
+   "label": "Building_Hospital+$E",
+   "insn": "jmp\t$B84C(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($B84C) is not a table entry; table starts at $B850",
+    "index mask $3C: 11 of 11 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$B850",
+     "label": "HospitalEventIndex",
+     "final": "$B87C"
+    },
+    {
+     "addr": "$B854",
+     "label": "sub_B854",
+     "final": "$B8A2"
+    },
+    {
+     "addr": "$B858",
+     "label": "sub_B858",
+     "final": "$B8AE"
+    },
+    {
+     "addr": "$B85C",
+     "label": "sub_B85C",
+     "final": "$B90E"
+    },
+    {
+     "addr": "$B860",
+     "label": "sub_B860",
+     "final": "$B924"
+    },
+    {
+     "addr": "$B864",
+     "label": "sub_B864",
+     "final": "$B95E"
+    },
+    {
+     "addr": "$B868",
+     "label": "sub_B868",
+     "final": "$B96A"
+    },
+    {
+     "addr": "$B86C",
+     "label": "sub_B86C",
+     "final": "$B9A0"
+    },
+    {
+     "addr": "$B870",
+     "label": "sub_B870",
+     "final": "$BA00"
+    },
+    {
+     "addr": "$B874",
+     "label": "sub_B874",
+     "final": "$BA18"
+    },
+    {
+     "addr": "$B878",
+     "label": "sub_B878",
+     "final": "$BA2A"
+    }
+   ]
+  },
+  {
+   "addr": "$BA62",
+   "func": "Building_CheckRoutine",
+   "label": "WeaponStoreEventDispatch+$6",
+   "insn": "jmp\t$BA7C(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($BA7C) is not a table entry; table starts at $BA80",
+    "index mask $3C: 10 of 10 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$BA80",
+     "label": "WeaponStoreEventIndex",
+     "final": "$BAA8"
+    },
+    {
+     "addr": "$BA84",
+     "label": "sub_BA84",
+     "final": "$BACE"
+    },
+    {
+     "addr": "$BA88",
+     "label": "sub_BA88",
+     "final": "$BADA"
+    },
+    {
+     "addr": "$BA8C",
+     "label": "sub_BA8C",
+     "final": "$BAE6"
+    },
+    {
+     "addr": "$BA90",
+     "label": "sub_BA90",
+     "final": "$BAF2"
+    },
+    {
+     "addr": "$BA94",
+     "label": "sub_BA94",
+     "final": "$BB74"
+    },
+    {
+     "addr": "$BA98",
+     "label": "sub_BA98",
+     "final": "$BB80"
+    },
+    {
+     "addr": "$BA9C",
+     "label": "sub_BA9C",
+     "final": "$BBA8"
+    },
+    {
+     "addr": "$BAA0",
+     "label": "sub_BAA0",
+     "final": "$BBB4"
+    },
+    {
+     "addr": "$BAA4",
+     "label": "sub_BAA4",
+     "final": "$BBC6"
+    }
+   ]
+  },
+  {
+   "addr": "$BBF8",
+   "func": "Building_CheckRoutine",
+   "label": "ArmorStoreEventDispatch+$6",
+   "insn": "jmp\t$BC12(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($BC12) is not a table entry; table starts at $BC16",
+    "index mask $3C: 10 of 10 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$BC16",
+     "label": "ArmorStoreEventIndex",
+     "final": "$BC3E"
+    },
+    {
+     "addr": "$BC1A",
+     "label": "sub_BC1A",
+     "final": "$BC64"
+    },
+    {
+     "addr": "$BC1E",
+     "label": "sub_BC1E",
+     "final": "$BC70"
+    },
+    {
+     "addr": "$BC22",
+     "label": "sub_BC22",
+     "final": "$BC7C"
+    },
+    {
+     "addr": "$BC26",
+     "label": "sub_BC26",
+     "final": "$BC88"
+    },
+    {
+     "addr": "$BC2A",
+     "label": "sub_BC2A",
+     "final": "$BD0A"
+    },
+    {
+     "addr": "$BC2E",
+     "label": "sub_BC2E",
+     "final": "$BD16"
+    },
+    {
+     "addr": "$BC32",
+     "label": "sub_BC32",
+     "final": "$BD3E"
+    },
+    {
+     "addr": "$BC36",
+     "label": "sub_BC36",
+     "final": "$BD4A"
+    },
+    {
+     "addr": "$BC3A",
+     "label": "sub_BC3A",
+     "final": "$BD5C"
+    }
+   ]
+  },
+  {
+   "addr": "$BD8E",
+   "func": "Building_CheckRoutine",
+   "label": "ItemStoreEventDispatch+$6",
+   "insn": "jmp\t$BDA8(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($BDA8) is not a table entry; table starts at $BDAC",
+    "index mask $7C: 16 of 16 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$BDAC",
+     "label": "ItemStoreEventIndex",
+     "final": "$BDEC"
+    },
+    {
+     "addr": "$BDB0",
+     "label": "sub_BDB0",
+     "final": "$BE12"
+    },
+    {
+     "addr": "$BDB4",
+     "label": "sub_BDB4",
+     "final": "$BE1E"
+    },
+    {
+     "addr": "$BDB8",
+     "label": "sub_BDB8",
+     "final": "$BE3C"
+    },
+    {
+     "addr": "$BDBC",
+     "label": "sub_BDBC",
+     "final": "$BE4E"
+    },
+    {
+     "addr": "$BDC0",
+     "label": "sub_BDC0",
+     "final": "$BE8A"
+    },
+    {
+     "addr": "$BDC4",
+     "label": "sub_BDC4",
+     "final": "$BEF6"
+    },
+    {
+     "addr": "$BDC8",
+     "label": "sub_BDC8",
+     "final": "$BF02"
+    },
+    {
+     "addr": "$BDCC",
+     "label": "sub_BDCC",
+     "final": "$BF44"
+    },
+    {
+     "addr": "$BDD0",
+     "label": "sub_BDD0",
+     "final": "$BF56"
+    },
+    {
+     "addr": "$BDD4",
+     "label": "sub_BDD4",
+     "final": "$BF6E"
+    },
+    {
+     "addr": "$BDD8",
+     "label": "sub_BDD8",
+     "final": "$BF7A"
+    },
+    {
+     "addr": "$BDDC",
+     "label": "sub_BDDC",
+     "final": "$BF86"
+    },
+    {
+     "addr": "$BDE0",
+     "label": "sub_BDE0",
+     "final": "$BF92"
+    },
+    {
+     "addr": "$BDE4",
+     "label": "sub_BDE4",
+     "final": "$C014"
+    },
+    {
+     "addr": "$BDE8",
+     "label": "sub_BDE8",
+     "final": "$C026"
+    }
+   ]
+  },
+  {
+   "addr": "$C04A",
+   "func": "Building_CheckRoutine",
+   "label": "Building_CentralTowerOutside+$6",
+   "insn": "jmp\t$C04A(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($C04A) is not a table entry; table starts at $C04E",
+    "index mask $1C: 6 of 6 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$C04E",
+     "label": "CentralTowOutEventIndex",
+     "final": "$C066"
+    },
+    {
+     "addr": "$C052",
+     "label": "sub_C052",
+     "final": "$C0AC"
+    },
+    {
+     "addr": "$C056",
+     "label": "sub_C056",
+     "final": "$C0C4"
+    },
+    {
+     "addr": "$C05A",
+     "label": "sub_C05A",
+     "final": "$C10A"
+    },
+    {
+     "addr": "$C05E",
+     "label": "sub_C05E",
+     "final": "$C116"
+    },
+    {
+     "addr": "$C062",
+     "label": "sub_C062",
+     "final": "$C122"
+    }
+   ]
+  },
+  {
+   "addr": "$C144",
+   "func": "Building_CheckRoutine",
+   "label": "Building_CentralTowerRoom+$E",
+   "insn": "jmp\t$C15E(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($C15E) is not a table entry; table starts at $C162",
+    "index mask $7C: 16 of 16 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$C162",
+     "label": "CentTowRoomEventIndex",
+     "final": "$C1A2"
+    },
+    {
+     "addr": "$C166",
+     "label": "sub_C166",
+     "final": "$C1B4"
+    },
+    {
+     "addr": "$C16A",
+     "label": "sub_C16A",
+     "final": "$C1C0"
+    },
+    {
+     "addr": "$C16E",
+     "label": "sub_C16E",
+     "final": "$C1D8"
+    },
+    {
+     "addr": "$C172",
+     "label": "sub_C172",
+     "final": "$D20C8"
+    },
+    {
+     "addr": "$C176",
+     "label": "sub_C176",
+     "final": "$C224"
+    },
+    {
+     "addr": "$C17A",
+     "label": "sub_C17A",
+     "final": "$C26E"
+    },
+    {
+     "addr": "$C17E",
+     "label": "sub_C17E",
+     "final": "$C27A"
+    },
+    {
+     "addr": "$C182",
+     "label": "sub_C182",
+     "final": "$C2A4"
+    },
+    {
+     "addr": "$C186",
+     "label": "sub_C186",
+     "final": "$C2C8"
+    },
+    {
+     "addr": "$C18A",
+     "label": "sub_C18A",
+     "final": "$C2DA"
+    },
+    {
+     "addr": "$C18E",
+     "label": "sub_C18E",
+     "final": "$C2E6"
+    },
+    {
+     "addr": "$C192",
+     "label": "sub_C192",
+     "final": "$C2F8"
+    },
+    {
+     "addr": "$C196",
+     "label": "sub_C196",
+     "final": "$C34A"
+    },
+    {
+     "addr": "$C19A",
+     "label": "sub_C19A",
+     "final": "$C356"
+    },
+    {
+     "addr": "$C19E",
+     "label": "sub_C19E",
+     "final": "$C362"
+    }
+   ]
+  },
+  {
+   "addr": "$C3A4",
+   "func": "Building_CheckRoutine",
+   "label": "Building_Library+$E",
+   "insn": "jmp\t$C3BA(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($C3BA) is not a table entry; table starts at $C3BE",
+    "index mask $3C: 10 of 10 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$C3BE",
+     "label": "LibraryEventIndex",
+     "final": "$C3E6"
+    },
+    {
+     "addr": "$C3C2",
+     "label": "sub_C3C2",
+     "final": "$C448"
+    },
+    {
+     "addr": "$C3C6",
+     "label": "sub_C3C6",
+     "final": "$C454"
+    },
+    {
+     "addr": "$C3CA",
+     "label": "sub_C3CA",
+     "final": "$C476"
+    },
+    {
+     "addr": "$C3CE",
+     "label": "sub_C3CE",
+     "final": "$C482"
+    },
+    {
+     "addr": "$C3D2",
+     "label": "sub_C3D2",
+     "final": "$C49A"
+    },
+    {
+     "addr": "$C3D6",
+     "label": "sub_C3D6",
+     "final": "$C4A6"
+    },
+    {
+     "addr": "$C3DA",
+     "label": "sub_C3DA",
+     "final": "$C4B2"
+    },
+    {
+     "addr": "$C3DE",
+     "label": "sub_C3DE",
+     "final": "$C4BE"
+    },
+    {
+     "addr": "$C3E2",
+     "label": "sub_C3E2",
+     "final": "$C4CA"
+    }
+   ]
+  },
+  {
+   "addr": "$C4FC",
+   "func": "Building_CheckRoutine",
+   "label": "Building_Roof+$E",
+   "insn": "jmp\t$C512(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($C512) is not a table entry; table starts at $C516",
+    "index mask $3C: 5 of 5 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$C516",
+     "label": "RoofEventIndex",
+     "final": "$C52A"
+    },
+    {
+     "addr": "$C51A",
+     "label": "sub_C51A",
+     "final": "$C53C"
+    },
+    {
+     "addr": "$C51E",
+     "label": "sub_C51E",
+     "final": "$C548"
+    },
+    {
+     "addr": "$C522",
+     "label": "sub_C522",
+     "final": "$C572"
+    },
+    {
+     "addr": "$C526",
+     "label": "sub_C526",
+     "final": "$C578"
+    }
+   ]
+  },
+  {
+   "addr": "$C64E",
+   "func": "Building_CheckRoutine",
+   "label": "Building_UstvestiaHouse+$E",
+   "insn": "jmp\t$C664(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($C664) is not a table entry; table starts at $C668",
+    "index mask $3C: 15 of 15 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$C668",
+     "label": "UstvesHouseEventIndex",
+     "final": "$C6A4"
+    },
+    {
+     "addr": "$C66C",
+     "label": "sub_C66C",
+     "final": "$C6B6"
+    },
+    {
+     "addr": "$C670",
+     "label": "sub_C670",
+     "final": "$C6C2"
+    },
+    {
+     "addr": "$C674",
+     "label": "sub_C674",
+     "final": "$C6E2"
+    },
+    {
+     "addr": "$C678",
+     "label": "sub_C678",
+     "final": "$C6EE"
+    },
+    {
+     "addr": "$C67C",
+     "label": "sub_C67C",
+     "final": "$C706"
+    },
+    {
+     "addr": "$C680",
+     "label": "sub_C680",
+     "final": "$C712"
+    },
+    {
+     "addr": "$C684",
+     "label": "sub_C684",
+     "final": "$C730"
+    },
+    {
+     "addr": "$C688",
+     "label": "sub_C688",
+     "final": "$C73C"
+    },
+    {
+     "addr": "$C68C",
+     "label": "sub_C68C",
+     "final": "$C76A"
+    },
+    {
+     "addr": "$C690",
+     "label": "sub_C690",
+     "final": "$C778"
+    },
+    {
+     "addr": "$C694",
+     "label": "sub_C694",
+     "final": "$C7AC"
+    },
+    {
+     "addr": "$C698",
+     "label": "sub_C698",
+     "final": "$C7D6"
+    },
+    {
+     "addr": "$C69C",
+     "label": "sub_C69C",
+     "final": "$C7FC"
+    },
+    {
+     "addr": "$C6A0",
+     "label": "sub_C6A0",
+     "final": "$C80E"
+    }
+   ]
+  },
+  {
+   "addr": "$C8AE",
+   "func": "Building_CheckRoutine",
+   "label": "Building_InventorHouse+$E",
+   "insn": "jmp\t$C8AE(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($C8AE) is not a table entry; table starts at $C8B2",
+    "index mask $3C: 6 of 6 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$C8B2",
+     "label": "GumInvHouseEventIndex",
+     "final": "$C8CA"
+    },
+    {
+     "addr": "$C8B6",
+     "label": "sub_C8B6",
+     "final": "$C8E2"
+    },
+    {
+     "addr": "$C8BA",
+     "label": "sub_C8BA",
+     "final": "$C902"
+    },
+    {
+     "addr": "$C8BE",
+     "label": "sub_C8BE",
+     "final": "$C90E"
+    },
+    {
+     "addr": "$C8C2",
+     "label": "sub_C8C2",
+     "final": "$C92A"
+    },
+    {
+     "addr": "$C8C6",
+     "label": "sub_C8C6",
+     "final": "$C936"
+    }
+   ]
+  },
+  {
+   "addr": "$C96E",
+   "func": "Building_CheckRoutine",
+   "label": "Building_CentralTowerGovernor+$6",
+   "insn": "jmp\t$C96E(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($C96E) is not a table entry; table starts at $C972",
+    "index mask $1C: 7 of 7 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$C972",
+     "label": "ContTowGoverEventIndex",
+     "final": "$C98E"
+    },
+    {
+     "addr": "$C976",
+     "label": "sub_C976",
+     "final": "$CA00"
+    },
+    {
+     "addr": "$C97A",
+     "label": "sub_C97A",
+     "final": "$CA22"
+    },
+    {
+     "addr": "$C97E",
+     "label": "sub_C97E",
+     "final": "$CA36"
+    },
+    {
+     "addr": "$C982",
+     "label": "sub_C982",
+     "final": "$CA42"
+    },
+    {
+     "addr": "$C986",
+     "label": "sub_C986",
+     "final": "$CA58"
+    },
+    {
+     "addr": "$C98A",
+     "label": "sub_C98A",
+     "final": "$CA64"
+    }
+   ]
+  },
+  {
+   "addr": "$CA7C",
+   "func": "Building_CheckRoutine",
+   "label": "TeleportStationEventDispatch+$6",
+   "insn": "jmp\t$CAA2(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($CAA2) is not a table entry; table starts at $CAA6",
+    "index mask $3C: 6 of 6 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$CAA6",
+     "label": "TeleptStnEventIndex",
+     "final": "$CABE"
+    },
+    {
+     "addr": "$CAAA",
+     "label": "sub_CAAA",
+     "final": "$CB16"
+    },
+    {
+     "addr": "$CAAE",
+     "label": "sub_CAAE",
+     "final": "$CB22"
+    },
+    {
+     "addr": "$CAB2",
+     "label": "sub_CAB2",
+     "final": "$CB2E"
+    },
+    {
+     "addr": "$CAB6",
+     "label": "sub_CAB6",
+     "final": "$CB3A"
+    },
+    {
+     "addr": "$CABA",
+     "label": "sub_CABA",
+     "final": "$CBB0"
+    }
+   ]
+  },
+  {
+   "addr": "$CBD4",
+   "func": "Building_CheckRoutine",
+   "label": "Building_GairaControlPanel+$6",
+   "insn": "jmp\t$CBD4(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($CBD4) is not a table entry; table starts at $CBD8",
+    "index mask $1C: 4 of 4 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$CBD8",
+     "label": "GairaConPanEventIndex",
+     "final": "$CBE8"
+    },
+    {
+     "addr": "$CBDC",
+     "label": "sub_CBDC",
+     "final": "$CC00"
+    },
+    {
+     "addr": "$CBE0",
+     "label": "sub_CBE0",
+     "final": "$CC10"
+    },
+    {
+     "addr": "$CBE4",
+     "label": "sub_CBE4",
+     "final": "$CC26"
+    }
+   ]
+  },
+  {
+   "addr": "$CC50",
+   "func": "Building_CheckRoutine",
+   "label": "Building_TylerSpaceship+$6",
+   "insn": "jmp\t$CC50(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($CC50) is not a table entry; table starts at $CC54",
+    "index mask $3C: 10 of 10 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$CC54",
+     "label": "TylerSpcshipEventIndex",
+     "final": "$CC7C"
+    },
+    {
+     "addr": "$CC58",
+     "label": "sub_CC58",
+     "final": "$CC8E"
+    },
+    {
+     "addr": "$CC5C",
+     "label": "sub_CC5C",
+     "final": "$CCCC"
+    },
+    {
+     "addr": "$CC60",
+     "label": "sub_CC60",
+     "final": "$CCE6"
+    },
+    {
+     "addr": "$CC64",
+     "label": "sub_CC64",
+     "final": "$CD2A"
+    },
+    {
+     "addr": "$CC68",
+     "label": "sub_CC68",
+     "final": "$CD50"
+    },
+    {
+     "addr": "$CC6C",
+     "label": "sub_CC6C",
+     "final": "$CDF8"
+    },
+    {
+     "addr": "$CC70",
+     "label": "sub_CC70",
+     "final": "$CE20"
+    },
+    {
+     "addr": "$CC74",
+     "label": "sub_CC74",
+     "final": "$CE52"
+    },
+    {
+     "addr": "$CC78",
+     "label": "sub_CC78",
+     "final": "$CE5E"
+    }
+   ]
+  },
+  {
+   "addr": "$CEEE",
+   "func": "Building_CheckRoutine",
+   "label": "Building_EsperMansion+$E",
+   "insn": "jmp\t$CEEE(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($CEEE) is not a table entry; table starts at $CEF2",
+    "index mask $1C: 6 of 6 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$CEF2",
+     "label": "EspMansionEventIndex",
+     "final": "$CF0A"
+    },
+    {
+     "addr": "$CEF6",
+     "label": "sub_CEF6",
+     "final": "$CF96"
+    },
+    {
+     "addr": "$CEFA",
+     "label": "sub_CEFA",
+     "final": "$CFA2"
+    },
+    {
+     "addr": "$CEFE",
+     "label": "sub_CEFE",
+     "final": "$CFC0"
+    },
+    {
+     "addr": "$CF02",
+     "label": "sub_CF02",
+     "final": "$CFD8"
+    },
+    {
+     "addr": "$CF06",
+     "label": "sub_CF06",
+     "final": "$CFF6"
+    }
+   ]
+  },
+  {
+   "addr": "$D164",
+   "func": "IntroScr_CheckRoutine",
+   "label": "IntroScr_RunRoutine+$A",
+   "insn": "jmp\t$D168(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $4: 2 of 2 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$D168",
+     "label": "IntroScr_EventIndex",
+     "final": "$D170"
+    },
+    {
+     "addr": "$D16C",
+     "label": "sub_D16C",
+     "final": "$D4F8"
+    }
+   ]
+  },
+  {
+   "addr": "$D176",
+   "func": "IntroScr_CheckRoutine",
+   "label": "IntroScr_EventSelectGame+$6",
+   "insn": "jmp\t$D176(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($D176) is not a table entry; table starts at $D17A",
+    "index mask $7C: 18 of 18 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$D17A",
+     "label": "loc_D17A",
+     "final": "$D1C2"
+    },
+    {
+     "addr": "$D17E",
+     "label": "sub_D17E",
+     "final": "$D2B6"
+    },
+    {
+     "addr": "$D182",
+     "label": "sub_D182",
+     "final": "$D2C2"
+    },
+    {
+     "addr": "$D186",
+     "label": "sub_D186",
+     "final": "$D2F2"
+    },
+    {
+     "addr": "$D18A",
+     "label": "sub_D18A",
+     "final": "$D324"
+    },
+    {
+     "addr": "$D18E",
+     "label": "sub_D18E",
+     "final": "$D330"
+    },
+    {
+     "addr": "$D192",
+     "label": "sub_D192",
+     "final": "$D362"
+    },
+    {
+     "addr": "$D196",
+     "label": "sub_D196",
+     "final": "$D36E"
+    },
+    {
+     "addr": "$D19A",
+     "label": "sub_D19A",
+     "final": "$D384"
+    },
+    {
+     "addr": "$D19E",
+     "label": "sub_D19E",
+     "final": "$D392"
+    },
+    {
+     "addr": "$D1A2",
+     "label": "sub_D1A2",
+     "final": "$D3AA"
+    },
+    {
+     "addr": "$D1A6",
+     "label": "sub_D1A6",
+     "final": "$D3B6"
+    },
+    {
+     "addr": "$D1AA",
+     "label": "sub_D1AA",
+     "final": "$D43A"
+    },
+    {
+     "addr": "$D1AE",
+     "label": "sub_D1AE",
+     "final": "$D44C"
+    },
+    {
+     "addr": "$D1B2",
+     "label": "sub_D1B2",
+     "final": "$D458"
+    },
+    {
+     "addr": "$D1B6",
+     "label": "sub_D1B6",
+     "final": "$D4B8"
+    },
+    {
+     "addr": "$D1BA",
+     "label": "sub_D1BA",
+     "final": "$D4C4"
+    },
+    {
+     "addr": "$D1BE",
+     "label": "sub_D1BE",
+     "final": "$D4EA"
+    }
+   ]
+  },
+  {
+   "addr": "$D1CC",
+   "func": "IntroScr_CheckRoutine",
+   "label": "loc_D1C2+$A",
+   "insn": "jmp\t$D1D0(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $C: 4 of 4 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$D1D0",
+     "label": "loc_D1D0",
+     "final": "$D1E0"
+    },
+    {
+     "addr": "$D1D4",
+     "label": "sub_D1D4",
+     "final": "$D20E"
+    },
+    {
+     "addr": "$D1D8",
+     "label": "sub_D1D8",
+     "final": "$D298"
+    },
+    {
+     "addr": "$D1DC",
+     "label": "sub_D1DC",
+     "final": "$D2A4"
+    }
+   ]
+  },
+  {
+   "addr": "$D4FE",
+   "func": "IntroScr_CheckRoutine",
+   "label": "IntroScr_EventStartGame+$6",
+   "insn": "jmp\t$D4FE(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($D4FE) is not a table entry; table starts at $D502",
+    "index mask $1C: 5 of 5 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$D502",
+     "label": "loc_D502",
+     "final": "$D516"
+    },
+    {
+     "addr": "$D506",
+     "label": "sub_D506",
+     "final": "$D534"
+    },
+    {
+     "addr": "$D50A",
+     "label": "sub_D50A",
+     "final": "$D572"
+    },
+    {
+     "addr": "$D50E",
+     "label": "sub_D50E",
+     "final": "$D59C"
+    },
+    {
+     "addr": "$D512",
+     "label": "sub_D512",
+     "final": "$D5EA"
+    }
+   ]
+  },
+  {
+   "addr": "$D86E",
+   "func": "ProcessAButtonPress",
+   "label": "loc_D862+$C",
+   "insn": "jmp\t$D876(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $C: 4 of 4 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$D876",
+     "label": "AButton_ObjTypeIndex",
+     "final": "$D886"
+    },
+    {
+     "addr": "$D87A",
+     "label": "sub_D87A",
+     "final": "$E4F8"
+    },
+    {
+     "addr": "$D87E",
+     "label": "sub_D87E",
+     "final": "$E7C0"
+    },
+    {
+     "addr": "$D882",
+     "label": "sub_D882",
+     "final": "$E97E"
+    }
+   ]
+  },
+  {
+   "addr": "$D8A2",
+   "func": "ProcessAButtonPress",
+   "label": "ObjType_Events+$1C",
+   "insn": "jmp\t$D8A6(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $1FC: 65 of 65 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$D8A6",
+     "label": "EventType_DialogueIndex",
+     "final": "$D9AA"
+    },
+    {
+     "addr": "$D8AA",
+     "label": "sub_D8AA",
+     "final": "$DA74"
+    },
+    {
+     "addr": "$D8AE",
+     "label": "sub_D8AE",
+     "final": "$DA80"
+    },
+    {
+     "addr": "$D8B2",
+     "label": "sub_D8B2",
+     "final": "$DA8C"
+    },
+    {
+     "addr": "$D8B6",
+     "label": "sub_D8B6",
+     "final": "$DA98"
+    },
+    {
+     "addr": "$D8BA",
+     "label": "sub_D8BA",
+     "final": "$E9A8"
+    },
+    {
+     "addr": "$D8BE",
+     "label": "sub_D8BE",
+     "final": "$DAA4"
+    },
+    {
+     "addr": "$D8C2",
+     "label": "sub_D8C2",
+     "final": "$DAD4"
+    },
+    {
+     "addr": "$D8C6",
+     "label": "sub_D8C6",
+     "final": "$DB22"
+    },
+    {
+     "addr": "$D8CA",
+     "label": "sub_D8CA",
+     "final": "$DB30"
+    },
+    {
+     "addr": "$D8CE",
+     "label": "sub_D8CE",
+     "final": "$DB3E"
+    },
+    {
+     "addr": "$D8D2",
+     "label": "sub_D8D2",
+     "final": "$DB4C"
+    },
+    {
+     "addr": "$D8D6",
+     "label": "sub_D8D6",
+     "final": "$DB5A"
+    },
+    {
+     "addr": "$D8DA",
+     "label": "sub_D8DA",
+     "final": "$DB68"
+    },
+    {
+     "addr": "$D8DE",
+     "label": "sub_D8DE",
+     "final": "$DB76"
+    },
+    {
+     "addr": "$D8E2",
+     "label": "sub_D8E2",
+     "final": "$DB84"
+    },
+    {
+     "addr": "$D8E6",
+     "label": "sub_D8E6",
+     "final": "$DB90"
+    },
+    {
+     "addr": "$D8EA",
+     "label": "sub_D8EA",
+     "final": "$DBB2"
+    },
+    {
+     "addr": "$D8EE",
+     "label": "sub_D8EE",
+     "final": "$DBF8"
+    },
+    {
+     "addr": "$D8F2",
+     "label": "sub_D8F2",
+     "final": "$DC1E"
+    },
+    {
+     "addr": "$D8F6",
+     "label": "sub_D8F6",
+     "final": "$DC1E"
+    },
+    {
+     "addr": "$D8FA",
+     "label": "sub_D8FA",
+     "final": "$DC1E"
+    },
+    {
+     "addr": "$D8FE",
+     "label": "sub_D8FE",
+     "final": "$DC1E"
+    },
+    {
+     "addr": "$D902",
+     "label": "sub_D902",
+     "final": "$DC36"
+    },
+    {
+     "addr": "$D906",
+     "label": "sub_D906",
+     "final": "$DC84"
+    },
+    {
+     "addr": "$D90A",
+     "label": "sub_D90A",
+     "final": "$DC84"
+    },
+    {
+     "addr": "$D90E",
+     "label": "sub_D90E",
+     "final": "$DC84"
+    },
+    {
+     "addr": "$D912",
+     "label": "sub_D912",
+     "final": "$DC90"
+    },
+    {
+     "addr": "$D916",
+     "label": "sub_D916",
+     "final": "$DC9C"
+    },
+    {
+     "addr": "$D91A",
+     "label": "sub_D91A",
+     "final": "$DC9C"
+    },
+    {
+     "addr": "$D91E",
+     "label": "sub_D91E",
+     "final": "$DC9C"
+    },
+    {
+     "addr": "$D922",
+     "label": "sub_D922",
+     "final": "$DC9C"
+    },
+    {
+     "addr": "$D926",
+     "label": "sub_D926",
+     "final": "$DC9C"
+    },
+    {
+     "addr": "$D92A",
+     "label": "sub_D92A",
+     "final": "$DC9C"
+    },
+    {
+     "addr": "$D92E",
+     "label": "sub_D92E",
+     "final": "$DC9C"
+    },
+    {
+     "addr": "$D932",
+     "label": "sub_D932",
+     "final": "$DC9C"
+    },
+    {
+     "addr": "$D936",
+     "label": "sub_D936",
+     "final": "$DC90"
+    },
+    {
+     "addr": "$D93A",
+     "label": "sub_D93A",
+     "final": "$DCA8"
+    },
+    {
+     "addr": "$D93E",
+     "label": "sub_D93E",
+     "final": "$DD52"
+    },
+    {
+     "addr": "$D942",
+     "label": "sub_D942",
+     "final": "$DDD0"
+    },
+    {
+     "addr": "$D946",
+     "label": "sub_D946",
+     "final": "$DE1E"
+    },
+    {
+     "addr": "$D94A",
+     "label": "sub_D94A",
+     "final": "$DE42"
+    },
+    {
+     "addr": "$D94E",
+     "label": "sub_D94E",
+     "final": "$DEC6"
+    },
+    {
+     "addr": "$D952",
+     "label": "sub_D952",
+     "final": "$DF24"
+    },
+    {
+     "addr": "$D956",
+     "label": "sub_D956",
+     "final": "$DF32"
+    },
+    {
+     "addr": "$D95A",
+     "label": "sub_D95A",
+     "final": "$DF32"
+    },
+    {
+     "addr": "$D95E",
+     "label": "sub_D95E",
+     "final": "$DFA8"
+    },
+    {
+     "addr": "$D962",
+     "label": "sub_D962",
+     "final": "$DFE6"
+    },
+    {
+     "addr": "$D966",
+     "label": "sub_D966",
+     "final": "$DFFE"
+    },
+    {
+     "addr": "$D96A",
+     "label": "sub_D96A",
+     "final": "$E042"
+    },
+    {
+     "addr": "$D96E",
+     "label": "sub_D96E",
+     "final": "$E05A"
+    },
+    {
+     "addr": "$D972",
+     "label": "sub_D972",
+     "final": "$E07A"
+    },
+    {
+     "addr": "$D976",
+     "label": "sub_D976",
+     "final": "$E0AA"
+    },
+    {
+     "addr": "$D97A",
+     "label": "sub_D97A",
+     "final": "$E0BE"
+    },
+    {
+     "addr": "$D97E",
+     "label": "sub_D97E",
+     "final": "$E0F8"
+    },
+    {
+     "addr": "$D982",
+     "label": "sub_D982",
+     "final": "$E122"
+    },
+    {
+     "addr": "$D986",
+     "label": "sub_D986",
+     "final": "$E1E4"
+    },
+    {
+     "addr": "$D98A",
+     "label": "sub_D98A",
+     "final": "$E29E"
+    },
+    {
+     "addr": "$D98E",
+     "label": "sub_D98E",
+     "final": "$E2E2"
+    },
+    {
+     "addr": "$D992",
+     "label": "sub_D992",
+     "final": "$E47C"
+    },
+    {
+     "addr": "$D996",
+     "label": "sub_D996",
+     "final": "$E4B4"
+    },
+    {
+     "addr": "$D99A",
+     "label": "sub_D99A",
+     "final": "$E4C0"
+    },
+    {
+     "addr": "$D99E",
+     "label": "sub_D99E",
+     "final": "$E4CC"
+    },
+    {
+     "addr": "$D9A2",
+     "label": "sub_D9A2",
+     "final": "$E4D8"
+    },
+    {
+     "addr": "$D9A6",
+     "label": "sub_D9A6",
+     "final": "$E4E4"
+    }
+   ]
+  },
+  {
+   "addr": "$E998",
+   "func": "ProcessAButtonPress",
+   "label": "ObjType_TeimDarum+$1A",
+   "insn": "jmp\t$E998(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($E998) is not a table entry; table starts at $E99C",
+    "index mask $7C: 3 of 3 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$E99C",
+     "label": "loc_E99C",
+     "final": "$E9A8"
+    },
+    {
+     "addr": "$E9A0",
+     "label": "sub_E9A0",
+     "final": "$E9BA"
+    },
+    {
+     "addr": "$E9A4",
+     "label": "sub_E9A4",
+     "final": "$EAC2"
+    }
+   ]
+  },
+  {
+   "addr": "$EB18",
+   "func": "BattleScreen_CheckRoutine",
+   "label": "BattleScreen_RunRoutine+$C",
+   "insn": "jmp\t$EB1C(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $C: 4 of 9 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$EB1C",
+     "label": "BattleScreen_EventIndex",
+     "final": "$D24D6"
+    },
+    {
+     "addr": "$EB20",
+     "label": "sub_EB20",
+     "final": "$EFD6"
+    },
+    {
+     "addr": "$EB24",
+     "label": "sub_EB24",
+     "final": "$F446"
+    },
+    {
+     "addr": "$EB28",
+     "label": "Battle_EventIndex_Standby",
+     "final": "$D24D6"
+    }
+   ]
+  },
+  {
+   "addr": "$EC70",
+   "func": "BattleScreen_CheckRoutine",
+   "label": "loc_EC5C+$14",
+   "insn": "jmp\t$EC8E(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $C: 4 of 4 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$EC8E",
+     "label": "Battle_CommandActionIndex",
+     "final": "$EC9E"
+    },
+    {
+     "addr": "$EC92",
+     "label": "sub_EC92",
+     "final": "$ED16"
+    },
+    {
+     "addr": "$EC96",
+     "label": "sub_EC96",
+     "final": "$EE9C"
+    },
+    {
+     "addr": "$EC9A",
+     "label": "sub_EC9A",
+     "final": "$EFA4"
+    }
+   ]
+  },
+  {
+   "addr": "$EFDC",
+   "func": "BattleScreen_CheckRoutine",
+   "label": "Battle_EventIndex_Fighting+$6",
+   "insn": "jmp\t$EFDC(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($EFDC) is not a table entry; table starts at $EFE0",
+    "index mask $3C: 9 of 9 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$EFE0",
+     "label": "BattleEvent_Fighting_Routines",
+     "final": "$F004"
+    },
+    {
+     "addr": "$EFE4",
+     "label": "sub_EFE4",
+     "final": "$F0C0"
+    },
+    {
+     "addr": "$EFE8",
+     "label": "sub_EFE8",
+     "final": "$F188"
+    },
+    {
+     "addr": "$EFEC",
+     "label": "sub_EFEC",
+     "final": "$F1D0"
+    },
+    {
+     "addr": "$EFF0",
+     "label": "sub_EFF0",
+     "final": "$F1F6"
+    },
+    {
+     "addr": "$EFF4",
+     "label": "sub_EFF4",
+     "final": "$F270"
+    },
+    {
+     "addr": "$EFF8",
+     "label": "sub_EFF8",
+     "final": "$F308"
+    },
+    {
+     "addr": "$EFFC",
+     "label": "sub_EFFC",
+     "final": "$F328"
+    },
+    {
+     "addr": "$F000",
+     "label": "sub_F000",
+     "final": "$F428"
+    }
+   ]
+  },
+  {
+   "addr": "$F44C",
+   "func": "BattleScreen_CheckRoutine",
+   "label": "Battle_EventIndex_RunOption+$6",
+   "insn": "jmp\t$F44C(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($F44C) is not a table entry; table starts at $F450",
+    "index mask $1C: 4 of 4 run entries in range"
+   ],
+   "targets": [
+    {
+     "addr": "$F450",
+     "label": "RunOption_EventIndex",
+     "final": "$F460"
+    },
+    {
+     "addr": "$F454",
+     "label": "sub_F454",
+     "final": "$F48A"
+    },
+    {
+     "addr": "$F458",
+     "label": "sub_F458",
+     "final": "$F494"
+    },
+    {
+     "addr": "$F45C",
+     "label": "sub_F45C",
+     "final": "$F4A6"
+    }
+   ]
+  },
+  {
+   "addr": "$B9C4A",
+   "func": "StartPanAnim",
+   "label": "StartPanAnim+$16",
+   "insn": "jmp\t$B9C4E(pc,d5.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$B9C4E",
+     "label": "StartPAJmpTbl",
+     "final": "rts"
+    },
+    {
+     "addr": "$B9C52",
+     "label": "sub_B9C52",
+     "final": "$B9CDC"
+    },
+    {
+     "addr": "$B9C56",
+     "label": "sub_B9C56",
+     "final": "$B9C6A"
+    },
+    {
+     "addr": "$B9C5A",
+     "label": "sub_B9C5A",
+     "final": "$B9CBC"
+    },
+    {
+     "addr": "$B9C5E",
+     "label": "sub_B9C5E",
+     "final": "$B9CCC"
+    },
+    {
+     "addr": "$B9C62",
+     "label": "sub_B9C62",
+     "final": "$B9CDC"
+    },
+    {
+     "addr": "$B9C66",
+     "label": "sub_B9C66",
+     "final": "$B9CDC"
+    }
+   ]
+  },
+  {
+   "addr": "$B9CF8",
+   "func": "ExecPanAnim",
+   "label": "ExecPanAnim+$C",
+   "insn": "jmp\t$B9CFC(pc,d5.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$B9CFC",
+     "label": "ExecPAJmpTbl",
+     "final": "rts"
+    },
+    {
+     "addr": "$B9D00",
+     "label": "sub_B9D00",
+     "final": "$B9D36"
+    },
+    {
+     "addr": "$B9D04",
+     "label": "sub_B9D04",
+     "final": "rts"
+    },
+    {
+     "addr": "$B9D08",
+     "label": "sub_B9D08",
+     "final": "$B9D1A"
+    },
+    {
+     "addr": "$B9D0C",
+     "label": "sub_B9D0C",
+     "final": "$B9D1A"
+    },
+    {
+     "addr": "$B9D10",
+     "label": "sub_B9D10",
+     "final": "$B9D36"
+    },
+    {
+     "addr": "$B9D14",
+     "label": "sub_B9D14",
+     "final": "$B9D36"
+    },
+    {
+     "addr": "$B9D18",
+     "label": "loc_B9D18",
+     "final": "rts"
+    }
+   ]
+  },
+  {
+   "addr": "$B9EEA",
+   "func": "cfHandler",
+   "label": "cfHandler+$C",
+   "insn": "jsr\t$B9EF2(pc,d5.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$B9EF2",
+     "label": "cfJumpTable",
+     "final": "$B9F72"
+    },
+    {
+     "addr": "$B9EF6",
+     "label": "sub_B9EF6",
+     "final": "$BA1C6"
+    },
+    {
+     "addr": "$B9EFA",
+     "label": "sub_B9EFA",
+     "final": "$B9FE2"
+    },
+    {
+     "addr": "$B9EFE",
+     "label": "sub_B9EFE",
+     "final": "$B9FEA"
+    },
+    {
+     "addr": "$B9F02",
+     "label": "sub_B9F02",
+     "final": "$B9FF4"
+    },
+    {
+     "addr": "$B9F06",
+     "label": "sub_B9F06",
+     "final": "$BA00E"
+    },
+    {
+     "addr": "$B9F0A",
+     "label": "sub_B9F0A",
+     "final": "$BA03C"
+    },
+    {
+     "addr": "$B9F0E",
+     "label": "sub_B9F0E",
+     "final": "$BA04C"
+    },
+    {
+     "addr": "$B9F12",
+     "label": "sub_B9F12",
+     "final": "$BA06A"
+    },
+    {
+     "addr": "$B9F16",
+     "label": "sub_B9F16",
+     "final": "$BA114"
+    },
+    {
+     "addr": "$B9F1A",
+     "label": "sub_B9F1A",
+     "final": "$BA11C"
+    },
+    {
+     "addr": "$B9F1E",
+     "label": "sub_B9F1E",
+     "final": "$BA132"
+    },
+    {
+     "addr": "$B9F22",
+     "label": "sub_B9F22",
+     "final": "$BA2AC"
+    },
+    {
+     "addr": "$B9F26",
+     "label": "sub_B9F26",
+     "final": "$BA152"
+    },
+    {
+     "addr": "$B9F2A",
+     "label": "sub_B9F2A",
+     "final": "$BA15C"
+    },
+    {
+     "addr": "$B9F2E",
+     "label": "sub_B9F2E",
+     "final": "$BA172"
+    },
+    {
+     "addr": "$B9F32",
+     "label": "sub_B9F32",
+     "final": "$BA1BA"
+    },
+    {
+     "addr": "$B9F36",
+     "label": "sub_B9F36",
+     "final": "rts"
+    },
+    {
+     "addr": "$B9F3A",
+     "label": "sub_B9F3A",
+     "final": "$BA1CE"
+    },
+    {
+     "addr": "$B9F3E",
+     "label": "sub_B9F3E",
+     "final": "$BA1FE"
+    },
+    {
+     "addr": "$B9F42",
+     "label": "sub_B9F42",
+     "final": "$BA20C"
+    },
+    {
+     "addr": "$B9F46",
+     "label": "sub_B9F46",
+     "final": "$BA212"
+    },
+    {
+     "addr": "$B9F4A",
+     "label": "sub_B9F4A",
+     "final": "$BA218"
+    },
+    {
+     "addr": "$B9F4E",
+     "label": "sub_B9F4E",
+     "final": "$BA22A"
+    },
+    {
+     "addr": "$B9F52",
+     "label": "sub_B9F52",
+     "final": "$BA246"
+    },
+    {
+     "addr": "$B9F56",
+     "label": "sub_B9F56",
+     "final": "$BA25C"
+    },
+    {
+     "addr": "$B9F5A",
+     "label": "sub_B9F5A",
+     "final": "$BA272"
+    },
+    {
+     "addr": "$B9F5E",
+     "label": "sub_B9F5E",
+     "final": "$BA278"
+    },
+    {
+     "addr": "$B9F62",
+     "label": "sub_B9F62",
+     "final": "$BA280"
+    },
+    {
+     "addr": "$B9F66",
+     "label": "sub_B9F66",
+     "final": "$BA296"
+    },
+    {
+     "addr": "$B9F6A",
+     "label": "sub_B9F6A",
+     "final": "$BA2BA"
+    },
+    {
+     "addr": "$B9F6E",
+     "label": "sub_B9F6E",
+     "final": "$BA2E4"
+    }
+   ]
+  },
+  {
+   "addr": "$BA418",
+   "func": "PlaySoundID",
+   "label": "PlaySnd_Command+$C",
+   "insn": "jsr\t$BA420(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$BA420",
+     "label": "CmdJumpTable",
+     "final": "$BA6CE"
+    },
+    {
+     "addr": "$BA424",
+     "label": "sub_BA424",
+     "final": "$BA682"
+    }
+   ]
+  },
+  {
+   "addr": "$BA8B8",
+   "func": "RefreshVolume",
+   "label": "RefreshVolume+$A",
+   "insn": "jmp\t$BA8BC(pc,d5.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "no index mask; bounded by the run of branch instructions"
+   ],
+   "targets": [
+    {
+     "addr": "$BA8BC",
+     "label": "loc_BA8BC",
+     "final": "$BA906"
+    },
+    {
+     "addr": "$BA8C0",
+     "label": "sub_BA8C0",
+     "final": "$BA906"
+    },
+    {
+     "addr": "$BA8C4",
+     "label": "sub_BA8C4",
+     "final": "$BA906"
+    },
+    {
+     "addr": "$BA8C8",
+     "label": "sub_BA8C8",
+     "final": "$BA906"
+    },
+    {
+     "addr": "$BA8CC",
+     "label": "sub_BA8CC",
+     "final": "$BA8F8"
+    },
+    {
+     "addr": "$BA8D0",
+     "label": "sub_BA8D0",
+     "final": "$BA8EA"
+    },
+    {
+     "addr": "$BA8D4",
+     "label": "sub_BA8D4",
+     "final": "$BA8EA"
+    },
+    {
+     "addr": "$BA8D8",
+     "label": "sub_BA8D8",
+     "final": "$BA8DC"
+    }
+   ]
+  },
+  {
+   "addr": "$CF3F4",
+   "func": "PM_Stock",
+   "label": "PM_Stock+$18",
+   "insn": "rts",
+   "kind": "manual_table",
+   "klass": "manual",
+   "confidence": "high",
+   "notes": [
+    "manual: PM_Stock: target entry of WindowsIndexTable(d0*4) pushed over the return address, then rts"
+   ],
+   "targets": [
+    {
+     "addr": "$F5EE",
+     "label": "WindowsIndexTable",
+     "final": "$F7C2"
+    },
+    {
+     "addr": "$F5F2",
+     "label": "sub_F5F2",
+     "final": "$F7D2"
+    },
+    {
+     "addr": "$F5F6",
+     "label": "sub_F5F6",
+     "final": "$F7F4"
+    },
+    {
+     "addr": "$F5FA",
+     "label": "sub_F5FA",
+     "final": "$F88A"
+    },
+    {
+     "addr": "$F5FE",
+     "label": "sub_F5FE",
+     "final": "$F984"
+    },
+    {
+     "addr": "$F602",
+     "label": "sub_F602",
+     "final": "$FA12"
+    },
+    {
+     "addr": "$F606",
+     "label": "sub_F606",
+     "final": "$FA34"
+    },
+    {
+     "addr": "$F60A",
+     "label": "sub_F60A",
+     "final": "$FA6E"
+    },
+    {
+     "addr": "$F60E",
+     "label": "sub_F60E",
+     "final": "$FAFA"
+    },
+    {
+     "addr": "$F612",
+     "label": "sub_F612",
+     "final": "$FC18"
+    },
+    {
+     "addr": "$F616",
+     "label": "sub_F616",
+     "final": "$FCCC"
+    },
+    {
+     "addr": "$F61A",
+     "label": "sub_F61A",
+     "final": "$FCEE"
+    },
+    {
+     "addr": "$F61E",
+     "label": "sub_F61E",
+     "final": "$FCF4"
+    },
+    {
+     "addr": "$F622",
+     "label": "sub_F622",
+     "final": "$FCFA"
+    },
+    {
+     "addr": "$F626",
+     "label": "sub_F626",
+     "final": "$FD00"
+    },
+    {
+     "addr": "$F62A",
+     "label": "sub_F62A",
+     "final": "$FD78"
+    },
+    {
+     "addr": "$F62E",
+     "label": "sub_F62E",
+     "final": "$FD98"
+    },
+    {
+     "addr": "$F632",
+     "label": "sub_F632",
+     "final": "$FDD8"
+    },
+    {
+     "addr": "$F636",
+     "label": "sub_F636",
+     "final": "$FE50"
+    },
+    {
+     "addr": "$F63A",
+     "label": "sub_F63A",
+     "final": "$FF46"
+    },
+    {
+     "addr": "$F63E",
+     "label": "sub_F63E",
+     "final": "$FFD8"
+    },
+    {
+     "addr": "$F642",
+     "label": "sub_F642",
+     "final": "$FFEC"
+    },
+    {
+     "addr": "$F646",
+     "label": "sub_F646",
+     "final": "$1004C"
+    },
+    {
+     "addr": "$F64A",
+     "label": "sub_F64A",
+     "final": "$100A6"
+    },
+    {
+     "addr": "$F64E",
+     "label": "sub_F64E",
+     "final": "$100FC"
+    },
+    {
+     "addr": "$F652",
+     "label": "sub_F652",
+     "final": "$1005C"
+    },
+    {
+     "addr": "$F656",
+     "label": "sub_F656",
+     "final": "$10134"
+    },
+    {
+     "addr": "$F65A",
+     "label": "sub_F65A",
+     "final": "$101E6"
+    },
+    {
+     "addr": "$F65E",
+     "label": "sub_F65E",
+     "final": "$10280"
+    },
+    {
+     "addr": "$F662",
+     "label": "sub_F662",
+     "final": "$102E2"
+    },
+    {
+     "addr": "$F666",
+     "label": "sub_F666",
+     "final": "$1035A"
+    },
+    {
+     "addr": "$F66A",
+     "label": "sub_F66A",
+     "final": "$FC3E"
+    },
+    {
+     "addr": "$F66E",
+     "label": "sub_F66E",
+     "final": "$FC8A"
+    },
+    {
+     "addr": "$F672",
+     "label": "sub_F672",
+     "final": "$FAFA"
+    },
+    {
+     "addr": "$F676",
+     "label": "sub_F676",
+     "final": "$10370"
+    },
+    {
+     "addr": "$F67A",
+     "label": "sub_F67A",
+     "final": "$10394"
+    },
+    {
+     "addr": "$F67E",
+     "label": "sub_F67E",
+     "final": "$103A8"
+    },
+    {
+     "addr": "$F682",
+     "label": "sub_F682",
+     "final": "$104BA"
+    },
+    {
+     "addr": "$F686",
+     "label": "sub_F686",
+     "final": "$1053C"
+    },
+    {
+     "addr": "$F68A",
+     "label": "sub_F68A",
+     "final": "$10560"
+    },
+    {
+     "addr": "$F68E",
+     "label": "sub_F68E",
+     "final": "$10584"
+    },
+    {
+     "addr": "$F692",
+     "label": "sub_F692",
+     "final": "$10618"
+    },
+    {
+     "addr": "$F696",
+     "label": "sub_F696",
+     "final": "$1065C"
+    },
+    {
+     "addr": "$F69A",
+     "label": "sub_F69A",
+     "final": "$106C4"
+    },
+    {
+     "addr": "$F69E",
+     "label": "sub_F69E",
+     "final": "$106C4"
+    },
+    {
+     "addr": "$F6A2",
+     "label": "sub_F6A2",
+     "final": "$106C4"
+    },
+    {
+     "addr": "$F6A6",
+     "label": "sub_F6A6",
+     "final": "$106C4"
+    },
+    {
+     "addr": "$F6AA",
+     "label": "sub_F6AA",
+     "final": "$106C4"
+    },
+    {
+     "addr": "$F6AE",
+     "label": "sub_F6AE",
+     "final": "$106C4"
+    },
+    {
+     "addr": "$F6B2",
+     "label": "sub_F6B2",
+     "final": "$106C4"
+    },
+    {
+     "addr": "$F6B6",
+     "label": "sub_F6B6",
+     "final": "$106C4"
+    },
+    {
+     "addr": "$F6BA",
+     "label": "sub_F6BA",
+     "final": "$106CA"
+    },
+    {
+     "addr": "$F6BE",
+     "label": "sub_F6BE",
+     "final": "$1077E"
+    },
+    {
+     "addr": "$F6C2",
+     "label": "sub_F6C2",
+     "final": "$107BA"
+    },
+    {
+     "addr": "$F6C6",
+     "label": "sub_F6C6",
+     "final": "$107C0"
+    },
+    {
+     "addr": "$F6CA",
+     "label": "sub_F6CA",
+     "final": "$107E4"
+    },
+    {
+     "addr": "$F6CE",
+     "label": "sub_F6CE",
+     "final": "$10808"
+    },
+    {
+     "addr": "$F6D2",
+     "label": "sub_F6D2",
+     "final": "$10832"
+    },
+    {
+     "addr": "$F6D6",
+     "label": "sub_F6D6",
+     "final": "$1086E"
+    },
+    {
+     "addr": "$F6DA",
+     "label": "sub_F6DA",
+     "final": "$108F4"
+    },
+    {
+     "addr": "$F6DE",
+     "label": "sub_F6DE",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F6E2",
+     "label": "sub_F6E2",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F6E6",
+     "label": "sub_F6E6",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F6EA",
+     "label": "sub_F6EA",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F6EE",
+     "label": "sub_F6EE",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F6F2",
+     "label": "sub_F6F2",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F6F6",
+     "label": "sub_F6F6",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F6FA",
+     "label": "sub_F6FA",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F6FE",
+     "label": "sub_F6FE",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F702",
+     "label": "sub_F702",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F706",
+     "label": "sub_F706",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F70A",
+     "label": "sub_F70A",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F70E",
+     "label": "sub_F70E",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F712",
+     "label": "sub_F712",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F716",
+     "label": "sub_F716",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F71A",
+     "label": "sub_F71A",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F71E",
+     "label": "sub_F71E",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F722",
+     "label": "sub_F722",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F726",
+     "label": "sub_F726",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F72A",
+     "label": "sub_F72A",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F72E",
+     "label": "sub_F72E",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F732",
+     "label": "sub_F732",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F736",
+     "label": "sub_F736",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F73A",
+     "label": "sub_F73A",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F73E",
+     "label": "sub_F73E",
+     "final": "$108F4"
+    },
+    {
+     "addr": "$F742",
+     "label": "sub_F742",
+     "final": "$108F4"
+    },
+    {
+     "addr": "$F746",
+     "label": "sub_F746",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F74A",
+     "label": "sub_F74A",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F74E",
+     "label": "sub_F74E",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F752",
+     "label": "sub_F752",
+     "final": "$1090E"
+    },
+    {
+     "addr": "$F756",
+     "label": "sub_F756",
+     "final": "$100A6"
+    },
+    {
+     "addr": "$F75A",
+     "label": "sub_F75A",
+     "final": "$108B0"
+    },
+    {
+     "addr": "$F75E",
+     "label": "sub_F75E",
+     "final": "$10928"
+    },
+    {
+     "addr": "$F762",
+     "label": "sub_F762",
+     "final": "$10930"
+    },
+    {
+     "addr": "$F766",
+     "label": "sub_F766",
+     "final": "$10938"
+    },
+    {
+     "addr": "$F76A",
+     "label": "sub_F76A",
+     "final": "$10940"
+    },
+    {
+     "addr": "$F76E",
+     "label": "sub_F76E",
+     "final": "$109D2"
+    },
+    {
+     "addr": "$F772",
+     "label": "sub_F772",
+     "final": "$10A28"
+    },
+    {
+     "addr": "$F776",
+     "label": "sub_F776",
+     "final": "$10A90"
+    },
+    {
+     "addr": "$F77A",
+     "label": "sub_F77A",
+     "final": "$10AAC"
+    },
+    {
+     "addr": "$F77E",
+     "label": "sub_F77E",
+     "final": "$10AEE"
+    },
+    {
+     "addr": "$F782",
+     "label": "sub_F782",
+     "final": "$10B4A"
+    },
+    {
+     "addr": "$F786",
+     "label": "sub_F786",
+     "final": "$10BAC"
+    },
+    {
+     "addr": "$F78A",
+     "label": "sub_F78A",
+     "final": "$10CE8"
+    },
+    {
+     "addr": "$F78E",
+     "label": "sub_F78E",
+     "final": "$10E1A"
+    },
+    {
+     "addr": "$F792",
+     "label": "sub_F792",
+     "final": "$10E38"
+    },
+    {
+     "addr": "$F796",
+     "label": "sub_F796",
+     "final": "$10E5E"
+    },
+    {
+     "addr": "$F79A",
+     "label": "sub_F79A",
+     "final": "$10E64"
+    },
+    {
+     "addr": "$F79E",
+     "label": "sub_F79E",
+     "final": "$10EB8"
+    },
+    {
+     "addr": "$F7A2",
+     "label": "sub_F7A2",
+     "final": "$10EBE"
+    },
+    {
+     "addr": "$F7A6",
+     "label": "sub_F7A6",
+     "final": "$10E56"
+    },
+    {
+     "addr": "$F7AA",
+     "label": "sub_F7AA",
+     "final": "$10E56"
+    },
+    {
+     "addr": "$F7AE",
+     "label": "sub_F7AE",
+     "final": "$10E56"
+    },
+    {
+     "addr": "$F7B2",
+     "label": "sub_F7B2",
+     "final": "$10E56"
+    },
+    {
+     "addr": "$F7B6",
+     "label": "sub_F7B6",
+     "final": "$108F4"
+    },
+    {
+     "addr": "$F7BA",
+     "label": "sub_F7BA",
+     "final": "$10F06"
+    },
+    {
+     "addr": "$F7BE",
+     "label": "sub_F7BE",
+     "final": "$10FE0"
+    }
+   ]
+  },
+  {
+   "addr": "$D24FC",
+   "func": "BattleScreen_CheckRoutine",
+   "label": "BM_Standby+$26",
+   "insn": "jmp\t$D2502(pc,d1.w)",
+   "kind": "pc_offset_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [],
+   "targets": [
+    {
+     "addr": "$D2512",
+     "label": "BM_RoutinesEnd",
+     "final": "$D2512"
+    },
+    {
+     "addr": "$D2526",
+     "label": "BM_Chosen",
+     "final": "$D2526"
+    },
+    {
+     "addr": "$D258A",
+     "label": "BM_Command",
+     "final": "$D258A"
+    },
+    {
+     "addr": "$D2500",
+     "label": "BM_None",
+     "final": "rts"
+    },
+    {
+     "addr": "$D2500",
+     "label": "BM_None",
+     "final": "rts"
+    },
+    {
+     "addr": "$D2576",
+     "label": "BM_Fight",
+     "final": "$D2576"
+    },
+    {
+     "addr": "$D25BC",
+     "label": "BM_MacroChosen",
+     "final": "$D25BC"
+    },
+    {
+     "addr": "$D25FA",
+     "label": "BM_Retreat",
+     "final": "$D25FA"
+    }
+   ]
+  },
+  {
+   "addr": "$D2634",
+   "func": "MAC_MenuEntry",
+   "label": "MAC_NotSave+$1A",
+   "insn": "jmp\t$D263A(pc,d1.w)",
+   "kind": "pc_offset_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [],
+   "targets": [
+    {
+     "addr": "$D2650",
+     "label": "MACF_RoutinesEnd",
+     "final": "$D2650"
+    },
+    {
+     "addr": "$D2676",
+     "label": "MACF_Slot",
+     "final": "$D2676"
+    },
+    {
+     "addr": "$D26C6",
+     "label": "MACF_Ask",
+     "final": "$D26C6"
+    },
+    {
+     "addr": "$D26D4",
+     "label": "MACF_Answer",
+     "final": "$D26D4"
+    },
+    {
+     "addr": "$D2638",
+     "label": "MACF_None",
+     "final": "rts"
+    },
+    {
+     "addr": "$D2788",
+     "label": "MACF_Member",
+     "final": "$D2788"
+    },
+    {
+     "addr": "$D27CE",
+     "label": "MACF_Command",
+     "final": "$D27CE"
+    },
+    {
+     "addr": "$D2892",
+     "label": "MACF_Tech",
+     "final": "$D2892"
+    },
+    {
+     "addr": "$D28BC",
+     "label": "MACF_Item",
+     "final": "$D28BC"
+    },
+    {
+     "addr": "$D28EC",
+     "label": "MACF_Target",
+     "final": "$D28EC"
+    },
+    {
+     "addr": "$D2884",
+     "label": "MACF_Notice",
+     "final": "$D2884"
+    }
+   ]
+  },
+  {
+   "addr": "$D2D5A",
+   "func": "PM_Dispatch",
+   "label": "MAC_Window+$10",
+   "insn": "jmp\t$D2D60(pc,d0.w)",
+   "kind": "pc_offset_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [],
+   "targets": [
+    {
+     "addr": "$D2E4E",
+     "label": "BM_Window",
+     "final": "$D2E4E"
+    },
+    {
+     "addr": "$D2F58",
+     "label": "MAC_SlotsWindow",
+     "final": "$D2F58"
+    },
+    {
+     "addr": "$D3048",
+     "label": "MAC_ViewWindow",
+     "final": "$D3048"
+    },
+    {
+     "addr": "$D2EA6",
+     "label": "MAC_MembersWindow",
+     "final": "$D2EA6"
+    },
+    {
+     "addr": "$D2E8C",
+     "label": "MAC_CmdsWindow",
+     "final": "$D2E8C"
+    },
+    {
+     "addr": "$D2EB8",
+     "label": "MAC_TargetWindow",
+     "final": "$D2EB8"
+    }
+   ]
+  },
+  {
+   "addr": "$D339A",
+   "func": "MAC_MenuEntry",
+   "label": "MAC_CmdArtEnd+$E",
+   "insn": "jmp\t$D33A0(pc,d1.w)",
+   "kind": "pc_offset_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [],
+   "targets": [
+    {
+     "addr": "$D33B2",
+     "label": "FS_RoutinesEnd",
+     "final": "$D33B2"
+    },
+    {
+     "addr": "$D33C6",
+     "label": "FS_Slots",
+     "final": "$D33C6"
+    },
+    {
+     "addr": "$D33D8",
+     "label": "FS_Picked",
+     "final": "$D33D8"
+    },
+    {
+     "addr": "$D3432",
+     "label": "FS_Ask",
+     "final": "$D3432"
+    },
+    {
+     "addr": "$D3440",
+     "label": "FS_Answer",
+     "final": "$D3440"
+    },
+    {
+     "addr": "$D345C",
+     "label": "FS_Name",
+     "final": "$D345C"
+    },
+    {
+     "addr": "$D3488",
+     "label": "FS_Naming",
+     "final": "$D3488"
+    },
+    {
+     "addr": "$D349C",
+     "label": "FS_Write",
+     "final": "$D349C"
+    },
+    {
+     "addr": "$D350E",
+     "label": "FS_Done",
+     "final": "$110C6"
+    }
+   ]
+  },
+  {
+   "addr": "$A456",
+   "func": "loc_A44C",
+   "label": "loc_A44C+$A",
+   "insn": "jmp\t$A45A(pc,d0.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "index mask $C: 2 of 2 run entries in range",
+    "in unreferenced code"
+   ],
+   "targets": [
+    {
+     "addr": "$A45A",
+     "label": "StateEntry_OpenedActionIndex",
+     "final": "$A462"
+    },
+    {
+     "addr": "$A45E",
+     "label": "sub_A45E",
+     "final": "$A48A"
+    }
+   ]
+  },
+  {
+   "addr": "$AA74",
+   "func": "Menu_StrngEntry",
+   "label": "Menu_StrngEntry+$6",
+   "insn": "jmp\t$AA74(pc,d1.w)",
+   "kind": "pc_branch_table",
+   "klass": "table",
+   "confidence": "high",
+   "notes": [
+    "entry 0 ($AA74) is not a table entry; table starts at $AA78",
+    "index mask $1C: 4 of 4 run entries in range",
+    "in unreferenced code"
+   ],
+   "targets": [
+    {
+     "addr": "$AA78",
+     "label": "StrngEntry_ActionIndex",
+     "final": "$AA88"
+    },
+    {
+     "addr": "$AA7C",
+     "label": "sub_AA7C",
+     "final": "$AA94"
+    },
+    {
+     "addr": "$AA80",
+     "label": "sub_AA80",
+     "final": "$AAAA"
+    },
+    {
+     "addr": "$AA84",
+     "label": "sub_AA84",
+     "final": "$110C6"
+    }
+   ]
+  }
+ ],
+ "coverage": {
+  "code_bytes": 90296,
+  "code_insns": 25787,
+  "reached_bytes": 89218,
+  "reached_insns": 25390,
+  "function_map_bytes": 90092,
+  "function_map_insns": 25733,
+  "unreached_labels": [
+   {
+    "addr": "$3B56",
+    "label": "loc_3B56"
+   },
+   {
+    "addr": "$3B64",
+    "label": "loc_3B64"
+   },
+   {
+    "addr": "$3B68",
+    "label": "loc_3B68"
+   },
+   {
+    "addr": "$3B7C",
+    "label": "loc_3B7C"
+   },
+   {
+    "addr": "$3BB0",
+    "label": "loc_3BB0"
+   },
+   {
+    "addr": "$3BB2",
+    "label": "loc_3BB2"
+   },
+   {
+    "addr": "$961E",
+    "label": "DrawScriptToVDP_Stock"
+   },
+   {
+    "addr": "$A438",
+    "label": "StateEntry_ActionIndex"
+   },
+   {
+    "addr": "$A44C",
+    "label": "loc_A44C"
+   },
+   {
+    "addr": "$A45A",
+    "label": "StateEntry_OpenedActionIndex"
+   },
+   {
+    "addr": "$A462",
+    "label": "loc_A462"
+   },
+   {
+    "addr": "$A474",
+    "label": "loc_A474"
+   },
+   {
+    "addr": "$A486",
+    "label": "loc_A486"
+   },
+   {
+    "addr": "$AA6E",
+    "label": "Menu_StrngEntry"
+   },
+   {
+    "addr": "$AA78",
+    "label": "StrngEntry_ActionIndex"
+   },
+   {
+    "addr": "$AA94",
+    "label": "loc_AA94"
+   },
+   {
+    "addr": "$AAB8",
+    "label": "loc_AAB8"
+   },
+   {
+    "addr": "$D2DC",
+    "label": "loc_D2DC"
+   },
+   {
+    "addr": "$D2E4",
+    "label": "loc_D2E4"
+   },
+   {
+    "addr": "$EB32",
+    "label": "loc_EB32"
+   },
+   {
+    "addr": "$EB46",
+    "label": "loc_EB46"
+   },
+   {
+    "addr": "$EB52",
+    "label": "loc_EB52"
+   },
+   {
+    "addr": "$EB78",
+    "label": "loc_EB78"
+   },
+   {
+    "addr": "$112A2",
+    "label": "Script_ProcessCharNames"
+   },
+   {
+    "addr": "$BA002",
+    "label": "cf_SetFMVol"
+   },
+   {
+    "addr": "$BA060",
+    "label": "cf_SetLFOSpd"
+   },
+   {
+    "addr": "$BA148",
+    "label": "cf_unused"
+   },
+   {
+    "addr": "$CBD9E",
+    "label": "VWF_Draw_Stock"
+   }
+  ]
+ },
+ "ram_vectors": {},
+ "trap2_sites": []
+}

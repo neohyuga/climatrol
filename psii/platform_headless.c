@@ -1,16 +1,13 @@
 /* Headless front end: runs N frames with scripted buttons, writes PPM screenshots.
  *
  *   psii_headless rom.bin [--sram file] [--frames N] [--shot DIR] [--every K]
- *                 [--wide off|16:9|21:9] [--speed 1|2|4]
- *                 [--cheat exp=N] [--cheat mst=N]   N is 1, 2, 3, 4, or 8
- *                 [--music DIR] [--patch FILE] [--mods off]
+ *                 [--wide off|16:9|21:9] [--speed 1|2|4] [--music DIR]
  *                 [--battle FRAME[:FORMATION]]      force a battle at that frame (pictures only)
+ *                 [--ram FRAME:FILE ...]             write the 64 KB of work RAM at that frame
+ *                 [--call FRAME:ADDR:D0]             run the ROM routine at ADDR (hex) with d0 = d5 = D0
  *                 [--press BTN@FRAME+LEN ...]      BTN: up down left right a b c start
- *
- * --mods off ignores --music and --patch. --sram is still the only save flag.
  */
 #include "bus.h"
-#include "cheats.h"
 #include "diag.h"
 #include "frame.h"
 #include "music.h"
@@ -18,10 +15,7 @@
 #include "sound.h"
 #include "wide.h"
 #include "speed.h"
-#include "modern.h"
 #include "m68k.h"
-#include "quicksave.h"
-#include "sound.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -31,12 +25,13 @@ static long max_frames = 600, every = 0;
 static const char *shot_dir;
 static const char *sram_file;
 static const char *music_dir;
-static const char *patch_file;
-static int mods_off;
 static struct { int bit; long at, len; } presses[64];
 static int npress;
 static long fuzz_seed, fuzz_from;
-static long quick_at = -1;                     /* --quicksave FRAME: open the save-anywhere screen */
+static struct { long at; const char *file; } dumps[512];
+static int ndump;
+static long call_at = -1;
+static unsigned call_addr, call_d0;
 static long battle_at = -1, battle_formation;   /* --battle FRAME[:FORMATION]: start a battle by hand (for pictures) */
 
 static FILE *wav;
@@ -64,51 +59,8 @@ void platform_fatal(const char *report) {
     fprintf(stderr, "FATAL: %s\n", report);
 }
 
-#ifdef PSII_HEADLESS_MODERN
-/* psii_headless_modern: with the Modern menus on and one up, the shot is the picture at 3x with the menu drawn
- * over it by the same code the window uses (a software renderer, no display). */
-#include "modern.h"
-#include "modern_draw.h"
-#include <SDL3/SDL.h>
-static int shot_modern(const uint32_t *px, int w, int h, long n) {
-    if (!psii_quicksave_active() && !psii_quicksave_banner() && (!psii_modern_on() || psii_modern_shown() <= 0.f)) return 0;
-    const int k = 3;
-    static SDL_Surface *surf;       /* one renderer for every shot: the font's texture belongs to it */
-    static SDL_Renderer *ren;
-    if (surf && (surf->w != w * k || surf->h != h * k)) {
-        SDL_DestroyRenderer(ren); SDL_DestroySurface(surf); ren = NULL; surf = NULL;
-    }
-    if (!surf) surf = SDL_CreateSurface(w * k, h * k, SDL_PIXELFORMAT_ARGB8888);
-    if (!surf) return 0;
-    for (int y = 0; y < h * k; y++) {
-        uint32_t *row = (uint32_t *)((uint8_t *)surf->pixels + (size_t)y * (size_t)surf->pitch);
-        for (int x = 0; x < w * k; x++) row[x] = px[(y / k) * VDP_MAX_W + x / k] | 0xFF000000u;
-    }
-    if (!ren) ren = SDL_CreateSoftwareRenderer(surf);
-    if (!ren) return 0;
-    SDL_FRect game = {0.f, 0.f, (float)(w * k), (float)(h * k)};
-    psii_modern_draw(ren, &game);
-    SDL_RenderPresent(ren);
-    char path[512];
-    snprintf(path, sizeof path, "%s/f%05ld.ppm", shot_dir, n);
-    FILE *f = fopen(path, "wb");
-    if (f) {
-        fprintf(f, "P6\n%d %d\n255\n", w * k, h * k);
-        for (int y = 0; y < h * k; y++) {
-            const uint32_t *row = (const uint32_t *)((const uint8_t *)surf->pixels + (size_t)y * (size_t)surf->pitch);
-            for (int x = 0; x < w * k; x++) { fputc(row[x] >> 16 & 255, f); fputc(row[x] >> 8 & 255, f); fputc(row[x] & 255, f); }
-        }
-        fclose(f);
-    }
-    return 1;
-}
-#endif
-
 static void shot(const uint32_t *px, int w, int h, long n) {
     char path[512];
-#ifdef PSII_HEADLESS_MODERN
-    if (shot_modern(px, w, h, n)) return;
-#endif
     snprintf(path, sizeof path, "%s/f%05ld.ppm", shot_dir, n);
     FILE *f = fopen(path, "wb");
     if (!f) return;
@@ -131,7 +83,12 @@ void platform_frame(const uint32_t *px, int w, int h) {
         finish_wav();
         exit(0);
     }
-    if (n == quick_at) psii_quicksave_open();
+    for (int i = 0; i < ndump; i++)
+        if (n == dumps[i].at) {
+            FILE *f = fopen(dumps[i].file, "wb");
+            if (f) { fwrite(m68k_ram, 1, 0x10000, f); fclose(f); }
+        }
+    if (n == call_at) { D(0) = call_d0; D(5) = call_d0; m68k_call(call_addr); }
     if (n == battle_at) {                      /* Enemy_formation $CB00, Game_mode_index $F600 = GameModeID_Battle */
         m68k_ram[0xCB00] = (uint8_t)(battle_formation >> 8);
         m68k_ram[0xCB01] = (uint8_t)battle_formation;
@@ -161,7 +118,11 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--shot") && i + 1 < argc) shot_dir = argv[++i];
         else if (!strcmp(argv[i], "--every") && i + 1 < argc) every = atol(argv[++i]);
         else if (!strcmp(argv[i], "--wav") && i + 1 < argc) { wav = fopen(argv[++i], "wb"); if (wav) { char z[44] = {0}; fwrite(z, 1, 44, wav); } }
-        else if (!strcmp(argv[i], "--quicksave") && i + 1 < argc) quick_at = atol(argv[++i]);
+        else if (!strcmp(argv[i], "--ram") && i + 1 < argc && ndump < 512) {
+            char *colon = strchr(argv[++i], ':');
+            if (colon) { dumps[ndump].at = atol(argv[i]); dumps[ndump++].file = colon + 1; }
+        }
+        else if (!strcmp(argv[i], "--call") && i + 1 < argc) sscanf(argv[++i], "%ld:%x:%u", &call_at, &call_addr, &call_d0);
         else if (!strcmp(argv[i], "--battle") && i + 1 < argc) {
             char *end = NULL;
             battle_at = strtol(argv[++i], &end, 10);
@@ -170,36 +131,6 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--fuzz") && i + 2 < argc) { fuzz_seed = atol(argv[++i]); fuzz_from = atol(argv[++i]); }
         else if (!strcmp(argv[i], "--sram") && i + 1 < argc) sram_file = argv[++i];
         else if (!strcmp(argv[i], "--music") && i + 1 < argc) music_dir = argv[++i];
-        else if (!strcmp(argv[i], "--patch") && i + 1 < argc) patch_file = argv[++i];
-        else if (!strcmp(argv[i], "--mods") && i + 1 < argc) {
-            const char *s = argv[++i];
-            if (strcmp(s, "off")) {
-                fprintf(stderr, "mods is off\n");
-                return 2;
-            }
-            mods_off = 1;
-        }
-        else if (!strcmp(argv[i], "--cheat") && i + 1 < argc) {
-            const char *s = argv[++i];
-            char *end = NULL;
-            const char *num = NULL;
-            int (*set)(int) = NULL;
-            if (!strncmp(s, "exp=", 4)) { num = s + 4; set = psii_cheat_set_exp; }
-            else if (!strncmp(s, "mst=", 4)) { num = s + 4; set = psii_cheat_set_mst; }
-            long n = num ? strtol(num, &end, 10) : 0;
-            if (!set || !num || !num[0] || !end || *end || !set((int)n)) {
-                fprintf(stderr, "cheat is exp=N or mst=N, with N one of 1, 2, 3, 4, 8\n");
-                return 2;
-            }
-        }
-        else if (!strcmp(argv[i], "--menus") && i + 1 < argc) {
-            const char *m = argv[++i];
-            if (strcmp(m, "modern") && strcmp(m, "original")) {
-                fprintf(stderr, "menus is modern or original\n");
-                return 2;
-            }
-            psii_modern_set(!strcmp(m, "modern"));
-        }
         else if (!strcmp(argv[i], "--speed") && i + 1 < argc) {
             int v = atoi(argv[++i]);
             if (v != 1 && v != 2 && v != 4) {
@@ -228,16 +159,10 @@ int main(int argc, char **argv) {
         } else rom = argv[i];
     }
     if (!rom) {
-        fprintf(stderr, "usage: psii_headless rom.bin [--wide off|16:9|21:9] [--speed 1|2|4] [--cheat exp=N] [--cheat mst=N] [--music DIR] [--patch FILE] [--mods off] [options]\n");
+        fprintf(stderr, "usage: psii_headless rom.bin [--wide off|16:9|21:9] [--speed 1|2|4] [--music DIR] [options]\n");
         return 2;
     }
-    if (mods_off) {
-        psii_music_set_folder(NULL);
-        psii_load_set_patch(NULL);
-    } else {
-        psii_music_set_folder(music_dir);
-        psii_load_set_patch(patch_file);
-    }
+    psii_music_set_folder(music_dir);
     if (!psii_load(rom, sram_file)) return 1;
     psii_run();
     return 0;

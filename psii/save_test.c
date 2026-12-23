@@ -74,7 +74,7 @@ static int test_paths(void) {
     setenv("XDG_DATA_HOME", xdg, 1);
     if (!psii_resolve_save_path(NULL, rom, out, sizeof out)) return fail("resolve");
     char expect[512];
-    snprintf(expect, sizeof expect, "%s/psii-recomp/psii.sram", xdg);
+    snprintf(expect, sizeof expect, "%s/psii-recomp/" PSII_SAVE_NAME, xdg);
     if (strcmp(out, expect) != 0) return fail("default path");
     uint8_t got[8192];
     if (!read_all(out, got, sizeof got) || memcmp(got, body, sizeof body) != 0)
@@ -165,11 +165,12 @@ void platform_frame(const uint32_t *px, int w, int h) {
     (void)px; (void)w; (void)h;
     long n = (long)frame_count;
     uint8_t pad = 0;
-    if (n + 1 >= 1300 && n + 1 < 1305) pad |= PAD_START;
-    if (n + 1 >= 1700 && n + 1 < 1703) pad |= PAD_DOWN;
-    if (n + 1 >= 1760 && n + 1 < 1765) pad |= PAD_C;
+    /* title, Continue, then through the Data Memory clerk until the field */
+    if ((n + 1 >= 600 && n + 1 < 604) || (n + 1 >= 780 && n + 1 < 784)) pad |= PAD_START;
+    for (long at = 960; at <= 1860; at += 180)
+        if (n + 1 >= at && n + 1 < at + 4) pad |= PAD_C;
     bus_pad[0] = pad;
-    if (!loaded && frame_count >= 1900 && memcmp(m68k_ram + 0xC000, bus_sram, 32) == 0) {
+    if (!loaded && frame_count >= 2000 && memcmp(m68k_ram + 0xC000, bus_sram, 32) == 0) {
         loaded = 1;
         uint8_t neu = (uint8_t)(m68k_ram[0xC010] ^ 0x5A);
         if (!neu) neu = 1;

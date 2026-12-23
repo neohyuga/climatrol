@@ -141,6 +141,8 @@ class Program:
             ts = list(self.targets.get(i.addr, []))
             return Flow("icall", ts, nxt) if m == "jsr" else Flow("ijump", ts)
         if m in ("rts", "rte", "rtr"):
+            if m == "rts" and i.addr in self.targets:       # a jump by return address (manual_targets.toml: rts_jump)
+                return Flow("ijump", list(self.targets[i.addr]))
             return Flow("ret")
         if m == "trap":
             handler = self.long(4 * (32 + i.ops[0].val)) & 0xFFFFFF

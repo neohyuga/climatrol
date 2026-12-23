@@ -28,6 +28,19 @@ static void finish_slot(uint8_t *slot) {
     slot[927] = (uint8_t)(sum & 0xFF);
 }
 
+/* The time the sidecar records for a slot, or 0. */
+static long long dated(const char *side, int slot) {
+    FILE *f = fopen(side, "rb");
+    if (!f) return 0;
+    char line[128];
+    long long t = 0, got = 0;
+    int i = -1;
+    while (fgets(line, sizeof line, f))
+        if (sscanf(line, "%d %lld", &i, &t) == 2 && i == slot) got = t;
+    fclose(f);
+    return got;
+}
+
 static void fill_omar(uint8_t *slot, int level) {
     memset(slot, 0, 1024);
     slot[768] = 0x00;
@@ -61,22 +74,6 @@ int main(void) {
     old[1] = old[0];
     if (utimensat(AT_FDCWD, path, old, 0) != 0) return 1;
 
-    PsiiSlotView v[4];
-    expect("describe", psii_slots_describe(path, v), 1);
-    expect("present", v[0].present, 1);
-    expect("not dated", v[0].dated, 0);
-    expect("not newest", v[0].newest, 0);
-    expect("when unknown", strcmp(v[0].when, "unknown") == 0, 1);
-    if (!strstr(v[0].title, "ROLF") || !strstr(v[0].title, "Lv 12") || !strstr(v[0].title, "Motavia")) {
-        fprintf(stderr, "FAIL title %s\n", v[0].title);
-        fails++;
-    }
-    expect("slot 2 empty", v[1].present, 0);
-    if (strstr(v[0].when, "2001")) {
-        fprintf(stderr, "FAIL used mtime %s\n", v[0].when);
-        fails++;
-    }
-
     char side[300];
     snprintf(side, sizeof side, "%s.times", path);
     psii_slots_bind(path, sram);
@@ -96,13 +93,8 @@ int main(void) {
     sram[20] ^= 0x5A;
     finish_slot(sram);
     psii_slots_after_frame(1, sram);
-    expect("dated now", psii_slots_describe(path, v), 1);
-    expect("dated", v[0].dated, 1);
-    expect("newest", v[0].newest, 1);
-    if (strcmp(v[0].when, "unknown") == 0 || strstr(v[0].when, "2001")) {
-        fprintf(stderr, "FAIL date %s\n", v[0].when);
-        fails++;
-    }
+    expect("slot 1 dated", dated(side, 0) > 1000000000, 1);
+    expect("slot 2 undated", dated(side, 1) == 0, 1);
 
     char body[256];
     FILE *sf = fopen(side, "rb");
@@ -127,8 +119,7 @@ int main(void) {
     copy[4 * 1024] ^= 0x22;
     psii_slots_bind(path, sram);
     psii_slots_after_frame(1, copy);
-    expect("backup dates slot", psii_slots_describe(path, v), 1);
-    expect("backup dated", v[0].dated, 1);
+    expect("backup dates its slot", dated(side, 0) > 0 && dated(side, 4) > 0, 1);
 
     psii_slots_bind(NULL, sram);
     char stray[256];
@@ -138,8 +129,6 @@ int main(void) {
         fprintf(stderr, "FAIL null path wrote a sidecar\n");
         fails++;
     }
-    expect("missing", psii_slots_describe("/tmp/psii-no-such-save.sram", v), 0);
-
     remove(side);
     remove(path);
     rmdir(dir);

@@ -21,7 +21,9 @@ Climatrol is a derivative work and would not exist without these projects:
   informed this port.
 - **[ps2disasm](https://github.com/innocenthedgehog/ps2disasm)** (innocenthedgehog) and
   **[ps2-retranslation](https://github.com/ExcalZ/ps2-retranslation)** (ExcalZ): the
-  disassembly and retranslation the port is built against.
+  disassembly and retranslation the port is built against. The game this port runs is
+  **ExcalZ's English retranslation**, with **FlamePurge's Improvement** changes as ExcalZ read them
+  back into the source. Full credits and licence text are in [NOTICE.md](NOTICE.md).
 - [ymfm](https://github.com/aaronsgiles/ymfm), [chips](https://github.com/floooh/chips),
   SDL3 and Noto Sans, under their own licences (see License below).
 
@@ -62,19 +64,28 @@ older `runtime/` directory is PSIV's and is no longer built.
 ```
 git clone --depth 1 https://github.com/aaronsgiles/ymfm third_party/ymfm   # once; BSD-3; not committed
 git clone --depth 1 https://github.com/floooh/chips third_party/chips     # once; zlib; not committed (Z80: chips/z80.h)
-python tools/emit.py                                   # 5. recompile to build/gen/psii_*.c
+python tools/build_edition.py                          # 5. the game (retranslation + field Save) and its delta from Rev A
+PSII_EDITION=rt python tools/resolve.py                # 6. its function map
+PSII_EDITION=rt python tools/emit.py                   # 7. recompile to build/gen-rt/psii_*.c
 cmake -S . -B build/cmake -G Ninja && cmake --build build/cmake
 build/cmake/psii rom/psii.bin [save.sram]              # play: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits
 build/cmake/psii_headless rom/psii.bin --frames 1500 --shot build/shots --every 100
 ```
 
-The battery save is `$XDG_DATA_HOME/psii-recomp/psii.sram`, or
-`~/.local/share/psii-recomp/psii.sram` when `XDG_DATA_HOME` is unset. A save path
+The port runs one game: ExcalZ's retranslation with a Save row in the field menu. The player supplies only
+the Rev A ROM; the difference from it is compiled into the port and applied in memory.
+
+The battery save is `$XDG_DATA_HOME/psii-recomp/psii-2273d62f.sram`, or
+`~/.local/share/psii-recomp/psii-2273d62f.sram` when `XDG_DATA_HOME` is unset. A save path
 on the command line is used instead. The file is the game's 8 KB (8 slots of
 1,024 bytes), the same as an emulator's `.sram`, written via a temporary file
 in that directory and then renamed. A 16 KB every-byte image is also read.
-If the new file is not there yet but `<rom>.sram` is, that file is copied once
-and left in place.
+If that file is not there yet, `psii.sram` in the same folder (the name earlier builds used) is copied to it
+with its `.times` file, or else `<rom>.sram` is. The original is never written or deleted.
+
+**Saving in the field.** The field menu has Save below Macro. It opens the game's own save-slot window, asks
+before writing over a used slot, and writes the game's own save format; Continue puts the party where it
+stood. The menu only opens on the map screen, so there is no Save inside buildings, battles or scenes.
 
 Keys in the game are the arrows, Z/X/C for A/B/C, Enter for Start, Esc to quit,
 and F10 to return to the launcher. A gamepad is read at the same time, and one
@@ -100,11 +111,9 @@ unless widescreen is on, as below.
 that run. `--help` prints the options.
 
 `config.ini` also holds `widescreen` (`off`, `16:9`, or `21:9`), `rom_path`,
-`save_dir`, `exp_mult`, `mst_mult`, `music_on`, `music_pack`, `xlat_on`, and
-`xlat_patch`. A missing file or a value this port does not accept keeps that
-field at its default. Music and translation default to off, and the pack and
-patch names default to empty. An empty `rom_path` means `psii.bin` in the
-data directory. An empty `save_dir` means `psii.sram` there.
+`save_dir`, `music_on` and `music_pack`. A missing file, an unknown key or a value this port does not accept
+keeps that field at its default. Widescreen defaults to 16:9 and music to off. An empty `rom_path` means
+`psii.bin` in the data directory. An empty `save_dir` means the data directory.
 
 ## Launcher
 
@@ -119,47 +128,32 @@ bytes and the header checksum matches the byte-identical rebuild
 (`tools/prepare_rom.py` writes `rom/psii.bin`; `tools/build_disasm.py` rebuilds
 it and checks the SHA-1 `0711080e968490a6b8c5fafbb9db3e62ba597231`).
 
-Main has Start game, Mods, Saves, Settings, and Quit. Settings has Game,
-Display, Cheats, and About. Game chooses the ROM and the save folder.
-Display chooses widescreen, Modern or Original menus, integer scale, fullscreen on the desktop, and
-touch opacity when a touchscreen is present. Arrows move. Enter or C confirms. Esc or X goes
-back. A pad uses the same faces as the game: south goes back, east confirms.
-A tap selects a row. Back from a sub-page goes up one level. Back from Main
-quits on the desktop. On Android it saves and moves the app to the background.
+Main has Start game, Widescreen, Settings, and Quit. Settings has the ROM, the save folder, Music (Off or an
+installed pack), Add music, integer scale, fullscreen on the desktop, touch opacity when a touchscreen is
+present, and the version and credits. Arrows move. Enter or C confirms. Esc or X goes back. A pad uses the
+same faces as the game: south goes back, east confirms. A tap selects a row. Back from Settings goes to
+Main. Back from Main quits on the desktop. On Android it saves and moves the app to the background.
 
 Choosing a ROM on the desktop stores the path and does not copy the file. On
 Android the file is copied into the app's files directory as `psii.bin` after
 it checks out. A bad file is removed and the previous choice stays. Choosing
 a save folder never moves or deletes the old save. If the new folder has no
-`psii.sram` and the old one does, the launcher asks before copying, and the
+save and the old one does, the launcher asks before copying, and the
 row says which file will be used. A save path on the command line locks that
 row for the run. On Android the save folder is the app's files directory and
-cannot be chosen. Copy save writes `psii.sram` through the system save dialog.
+cannot be chosen. Copy save writes the save through the system save dialog.
 
-Mods has Music and Translations. Music is a switch, the installed pack, and
-Add from file. Add from file takes one `.wav` or a `.zip` of WAVs (16, 24, or
+Add music takes one `.wav` or a `.zip` of WAVs (16, 24, or
 32-bit PCM, or 32-bit float, any rate, mono or stereo). The pack is stored
 under the data directory as `mods/music/<name>/`. Song files are named by the
 hex id, such as `81.wav`. `music.ini` in that folder can set the file name,
 loop, start, and gain. A WAV `smpl` loop is used when the ini does not set
 one. The file starts, fades, pauses, and stops with the game's song. Sound
 effects stay on the chips. `PSII_MUSIC_LOG=1` prints each song id and its
-name. The chips play the file only while the switch is on.
+name.
 
-Translations is a switch, the installed patch, and Add translation. Add
-translation takes an `.ips` or `.bps` file, checks it against the chosen ROM,
-and keeps it under `mods/xlat/` when every changed byte is data. A patch that
-writes a byte the recompiler lifted as code is refused with "This patch
-changes the game's code and needs its own build". A patch that changes the
-ROM's size is refused with "This patch changes the ROM's size and needs its
-own build". While the switch is on, that patch is applied in memory after the
-Rev A check, and the save file name gains an 8-hex id of the patch so it does
-not share the English save. A save path on the command line is used as given.
-
-Saves lists the four cartridge slots. A present slot shows the party, a level,
-the planet, and a date. The date is written to a `<save>.times` file beside
-the save when that slot's bytes change. A slot with no record says unknown.
-The newest dated slot is green. Choosing a slot does not load it.
+The time each save slot last changed is written to a `<save>.times` file beside
+the save. Nothing displays it at present.
 
 Dropping a ROM on the desktop window selects it. After a game, the launcher
 opens on Main.
@@ -198,39 +192,10 @@ keep real time. What the game queues for the driver on a skipped frame waits for
 at 4x a very quick effect can be dropped when the game queues a second one first. The speed is not saved; each
 start is 1x. `psii_headless --speed 2` prints the game frames and the driver's ticks at the end.
 
-## Modern menus
+## Headless options
 
-Display, Menus: Original (the default) or Modern. Modern draws the port's own version of a menu over the picture
-at the display's resolution, in Noto, and the game keeps running its own window, cursor, and input underneath:
-nothing is written to the game, and Original is exactly the game's own windows. So far one menu is done:
-
-- **The save slots** (the game's `Win_SaveSlots`, window id `$25`; Continue on the title, Save in the game): four
-  cards with the party, the leader's level, the planet, and the date and time (from `<save>.times`, see Saves
-  above; a slot with no record says "no date"). The newest slot is green, the game's cursor highlights a card.
-  `psii/modern.c` finds the window in the game's window table (`Window_draw_cache`, `Windows_opened_num`) and the
-  cursor at `$DE50`; `psii/modern_draw.c` draws it. `psii_headless_modern --menus modern` writes screenshots with
-  the menu drawn (a software renderer, no display).
-
-Not done yet: the field menu, shops, battle menus, and portraits on the cards. See `TODO.md`.
-
-## Cheats
-
-The Cheats page has an EXP multiplier and a meseta multiplier. Each is 1, 2,
-3, 4, or 8. 1 changes nothing and does not write RAM. On a won battle, at the
-end of the frame before the victory routine reads them, those two totals are
-multiplied once. The game then splits the EXP among the living characters,
-shows its own message, levels up, and applies its own per-character cap of
-9,999,999. Fleeing, losing, and Neifirst's loss path award nothing. Meseta is
-clamped so the money owned plus the gain does not pass 99,999,999 and does
-not wrap the 32-bit add. EXP is also kept inside the game's 16-bit divide, so
-a large multiplier cannot pay a quotient the CPU would reject. A save written
-while a cheat is on is a normal save. Nothing in the file says a cheat was used.
-
-`psii_headless` takes `--cheat exp=N` and `--cheat mst=N`, with N one of those
-five numbers. `--sram` is unchanged. `--wide off`, `--wide 16:9`, and
-`--wide 21:9` select the same presentation as the config key. `--music DIR`
-plays a pack from that folder. `--patch FILE` applies a data-only IPS or BPS
-in memory. `--mods off` ignores both, even when they are also passed.
+`psii_headless` takes the Rev A ROM, `--sram FILE`, `--wide off|16:9|21:9`, `--speed 1|2|4` and `--music DIR`
+(and the testing options below).
 
 On Android the ROM, the save, and `config.ini` live in the app's private
 files directory instead of `$HOME`. The desktop `rom_path` and `save_dir` are
@@ -244,7 +209,7 @@ widescreen selected.
 `packaging/build-apk.sh` writes `dist/psii-recomp-arm64.apk`. It is a local
 side-load for arm64, package `local.psii.recomp`, minSdk 24, targetSdk 35.
 The activity is debuggable so the save can be copied with
-`adb exec-out run-as local.psii.recomp cat files/psii.sram`.
+`adb exec-out run-as local.psii.recomp cat files/psii-2273d62f.sram`.
 
 ```
 bash packaging/build-apk.sh third_party/SDL3-3.4.22
@@ -266,6 +231,7 @@ bundles, with the licence text in the assets:
 - Aaron Giles's ymfm, BSD-3-Clause
 - Noto Sans Regular, SIL OFL 1.1 (`assets/NotoSans-Regular.ttf` and `assets/OFL.txt`)
 - stb_truetype, public domain, compiled into the launcher to draw that font
+- ExcalZ's retranslation, MIT, and the other credits (`assets/NOTICE.md`)
 
 Launcher icons are scaled from `packaging/psii-recomp.png`. Noto Sans Bold
 is in `res/fonts/` with the same licence and is not packed into the APK.
@@ -287,7 +253,7 @@ binary. The AppImage does not contain a ROM or the generated C.
 
 PCM drums are the Z80 program `LoadPCMDrums` copies into sound RAM, run on floooh's `z80.h`
 and mixed through the YM2612 DAC. `psii_headless` takes `--press BTN@FRAME+LEN`,
-`--fuzz SEED FROM_FRAME`, `--wav FILE`, `--music DIR`, `--patch FILE`, and `--mods off`.
+`--fuzz SEED FROM_FRAME`, `--wav FILE` and `--music DIR`.
 `psii_headless_trace` prints registers at the blocks named in `PSII_TRACE_PC=hexaddr,...`.
 
 # PSIV Recomp

@@ -391,6 +391,8 @@ class FuncGen:
                 return pre + [f"CALL_IND({a}, {h(nxt)});"]
             return pre + self.jump_indirect(a, f.targets)
         if m == "rts":
+            if f.kind == "ijump":                    # a jump by return address: pop the target and go there (rts_jump)
+                return self.jump_indirect("POP32()", f.targets)
             return ["RTS();"]
         if m == "rtr":
             return ["RTR();"]

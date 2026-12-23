@@ -1,10 +1,10 @@
-/* Installed music packs and translation patches, under the data directory.
+/* Installed music packs, under the data directory.
  * Nothing here is shipped. A pack is something the player added. */
 #include "mods.h"
-#include "patch.h"
 #include "userdir.h"
 
 #include <ctype.h>
+#include <stdint.h>
 #include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,10 +28,10 @@ static int mods_root(char *out, size_t n) {
     return w > 0 && (size_t)w < n;
 }
 
-static int kind_dir(int kind, char *out, size_t n) {
+static int music_dir(char *out, size_t n) {
     char root[4096];
     if (!mods_root(root, sizeof root)) return 0;
-    int w = snprintf(out, n, "%s/%s", root, kind == 0 ? "music" : "xlat");
+    int w = snprintf(out, n, "%s/music", root);
     return w > 0 && (size_t)w < n;
 }
 
@@ -52,10 +52,10 @@ static int ends_with(const char *s, const char *suf) {
     return n >= m && !strcmp(s + n - m, suf);
 }
 
-int psii_mods_list(int kind, char names[][PSII_MOD_NAME], int max) {
+int psii_mods_list(char names[][PSII_MOD_NAME], int max) {
     if (!names || max <= 0) return 0;
     char dir[4096];
-    if (!kind_dir(kind, dir, sizeof dir)) return 0;
+    if (!music_dir(dir, sizeof dir)) return 0;
     DIR *d = opendir(dir);
     if (!d) return 0;
     int n = 0;
@@ -66,13 +66,7 @@ int psii_mods_list(int kind, char names[][PSII_MOD_NAME], int max) {
         snprintf(path, sizeof path, "%s/%s", dir, ent->d_name);
         struct stat st;
         if (stat(path, &st) != 0) continue;
-        if (kind == 0) {
-            if (!S_ISDIR(st.st_mode)) continue;
-        } else if (!S_ISREG(st.st_mode) ||
-                   !(ends_with(ent->d_name, ".ips") || ends_with(ent->d_name, ".bps") ||
-                     ends_with(ent->d_name, ".IPS") || ends_with(ent->d_name, ".BPS"))) {
-            continue;
-        }
+        if (!S_ISDIR(st.st_mode)) continue;
         snprintf(names[n], PSII_MOD_NAME, "%s", ent->d_name);
         n++;
     }
@@ -90,21 +84,15 @@ int psii_mods_list(int kind, char names[][PSII_MOD_NAME], int max) {
     return n;
 }
 
-static int pack_path(int kind, const char *id, char *out, size_t n) {
+int psii_mods_music_path(const char *id, char *out, size_t n) {
     if (!name_ok(id)) return 0;
     char dir[4096];
-    if (!kind_dir(kind, dir, sizeof dir)) return 0;
+    if (!music_dir(dir, sizeof dir)) return 0;
     int w = snprintf(out, n, "%s/%s", dir, id);
     if (w < 0 || (size_t)w >= n) return 0;
     struct stat st;
-    if (stat(out, &st) != 0) return 0;
-    if (kind == 0 && !S_ISDIR(st.st_mode)) return 0;
-    if (kind != 0 && !S_ISREG(st.st_mode)) return 0;
-    return 1;
+    return stat(out, &st) == 0 && S_ISDIR(st.st_mode);
 }
-
-int psii_mods_music_path(const char *id, char *out, size_t n) { return pack_path(0, id, out, n); }
-int psii_mods_xlat_path(const char *id, char *out, size_t n) { return pack_path(1, id, out, n); }
 
 static uint16_t ru16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
 static uint32_t ru32(const uint8_t *p) {
@@ -245,7 +233,7 @@ static uint8_t *read_all(const char *path, size_t *n) {
 int psii_mods_install_music(const char *src, char *id_out, size_t id_n, char *err, size_t err_n) {
     if (id_out && id_n) id_out[0] = 0;
     char dir[4096];
-    if (!kind_dir(0, dir, sizeof dir) || psii_mkdir_p(dir) != 0) {
+    if (!music_dir(dir, sizeof dir) || psii_mkdir_p(dir) != 0) {
         say(err, err_n, "The music folder could not be created.");
         return 0;
     }
@@ -279,38 +267,5 @@ int psii_mods_install_music(const char *src, char *id_out, size_t id_n, char *er
     free(b);
     if (!ok) { rm_rf(dest); return 0; }
     if (id_out && id_n) snprintf(id_out, id_n, "%s", id);
-    return 1;
-}
-
-int psii_mods_install_xlat(const char *src, const char *rom_path, char *id_out, size_t id_n,
-                           char *err, size_t err_n) {
-    if (id_out && id_n) id_out[0] = 0;
-    if (!rom_path || !rom_path[0]) {
-        say(err, err_n, "Choose a ROM first.");
-        return 0;
-    }
-    uint8_t *patched = NULL;
-    if (!psii_patch_file(rom_path, src, &patched, err, err_n)) return 0;
-    free(patched);
-    char dir[4096];
-    if (!kind_dir(1, dir, sizeof dir) || psii_mkdir_p(dir) != 0) {
-        say(err, err_n, "The translation folder could not be created.");
-        return 0;
-    }
-    const char *leaf = base_name(src);
-    if (!name_ok(leaf) || !(ends_with(leaf, ".ips") || ends_with(leaf, ".bps") ||
-                            ends_with(leaf, ".IPS") || ends_with(leaf, ".BPS"))) {
-        say(err, err_n, "Choose an .ips or .bps patch.");
-        return 0;
-    }
-    size_t n = 0;
-    uint8_t *b = read_all(src, &n);
-    if (!b) { say(err, err_n, "That file could not be read."); return 0; }
-    char dest[4200];
-    snprintf(dest, sizeof dest, "%s/%s", dir, leaf);
-    int ok = write_file(dest, b, n);
-    free(b);
-    if (!ok) { say(err, err_n, "That file could not be copied."); return 0; }
-    if (id_out && id_n) snprintf(id_out, id_n, "%s", leaf);
     return 1;
 }

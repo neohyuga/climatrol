@@ -17,8 +17,7 @@ static void facts_of(PsiiMenuFacts *f) {
     snprintf(f->rom_shown, sizeof f->rom_shown, "(none)");
     snprintf(f->save_shown, sizeof f->save_shown, "(none)");
     snprintf(f->version, sizeof f->version, "test");
-    snprintf(f->config_path, sizeof f->config_path, "/tmp/config.ini");
-    snprintf(f->start_why, sizeof f->start_why, "Choose a ROM in Settings, then Game.");
+    snprintf(f->start_why, sizeof f->start_why, "Choose a ROM in Settings.");
     f->show_fullscreen = 1;
     f->show_opacity = 1;
 }
@@ -46,13 +45,19 @@ int main(void) {
     }
 
     psii_menu_move(&m, +1);
-    expect("mods row", row_id(&m), PSII_ROW_MODS);
-    psii_menu_move(&m, +1);
-    expect("saves row", row_id(&m), PSII_ROW_SAVES);
+    expect("wide row", row_id(&m), PSII_ROW_WIDE);
+    expect("wide default", cfg.widescreen, PSII_WIDE_16_9);
+    expect("cycle wide", psii_menu_activate(&m, &cfg, &f), PSII_ACT_APPLY);
+    expect("wide 21", cfg.widescreen, PSII_WIDE_21_9);
+    expect("cycle wide 2", psii_menu_adjust(&m, &cfg, &f, +1), PSII_ACT_APPLY);
+    expect("wide off", cfg.widescreen, PSII_WIDE_OFF);
+    expect("cycle wide back", psii_menu_adjust(&m, &cfg, &f, -1), PSII_ACT_APPLY);
+    expect("wide 21 again", cfg.widescreen, PSII_WIDE_21_9);
     psii_menu_move(&m, +1);
     expect("settings row", row_id(&m), PSII_ROW_SETTINGS);
     expect("open settings", psii_menu_activate(&m, &cfg, &f), PSII_ACT_NONE);
     expect("settings page", m.page, PSII_PAGE_SETTINGS);
+    expect("rom first", row_id(&m), PSII_ROW_ROM);
     expect("back to main", psii_menu_back(&m, &cfg, &f), PSII_ACT_NONE);
     expect("main again", m.page, PSII_PAGE_MAIN);
     expect("focus settings", row_id(&m), PSII_ROW_SETTINGS);
@@ -62,21 +67,23 @@ int main(void) {
     psii_menu_open(&m, &cfg, &f, PSII_PAGE_MAIN, PSII_ROW_START);
     expect("start", psii_menu_activate(&m, &cfg, &f), PSII_ACT_START);
 
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_DISPLAY, -1);
-    expect("wide off", cfg.widescreen, PSII_WIDE_OFF);
-    expect("cycle wide", psii_menu_activate(&m, &cfg, &f), PSII_ACT_APPLY);
-    expect("wide 16", cfg.widescreen, PSII_WIDE_16_9);
-    expect("cycle wide 2", psii_menu_adjust(&m, &cfg, &f, +1), PSII_ACT_APPLY);
-    expect("wide 21", cfg.widescreen, PSII_WIDE_21_9);
-    expect("cycle wide back", psii_menu_adjust(&m, &cfg, &f, -1), PSII_ACT_APPLY);
-    expect("wide 16 again", cfg.widescreen, PSII_WIDE_16_9);
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_SETTINGS, PSII_ROW_MUSIC);
+    expect("no packs", m.rows[m.focus].enabled, 0);
+    snprintf(f.music_name[0], PSII_MOD_NAME, "town");
+    snprintf(f.music_name[1], PSII_MOD_NAME, "battle");
+    f.nmusic = 2;
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_SETTINGS, PSII_ROW_MUSIC);
+    expect("music off", cfg.music_on, 0);
+    expect("first pack", psii_menu_activate(&m, &cfg, &f), PSII_ACT_APPLY);
+    expect("music on", cfg.music_on && !strcmp(cfg.music_pack, "town"), 1);
+    psii_menu_adjust(&m, &cfg, &f, +1);
+    expect("second pack", cfg.music_on && !strcmp(cfg.music_pack, "battle"), 1);
+    psii_menu_adjust(&m, &cfg, &f, +1);
+    expect("off again", cfg.music_on, 0);
+    psii_menu_adjust(&m, &cfg, &f, -1);
+    expect("back to last", cfg.music_on && !strcmp(cfg.music_pack, "battle"), 1);
     psii_menu_move(&m, +1);
-    expect("menus row", row_id(&m), PSII_ROW_MODERN);
-    expect("menus original", cfg.modern_menus, 0);
-    expect("menus modern", psii_menu_activate(&m, &cfg, &f), PSII_ACT_APPLY);
-    expect("menus on", cfg.modern_menus, 1);
-    psii_menu_activate(&m, &cfg, &f);
-    expect("menus off again", cfg.modern_menus, 0);
+    expect("add music", psii_menu_activate(&m, &cfg, &f), PSII_ACT_PICK_MUSIC);
     psii_menu_move(&m, +1);
     expect("integer row", row_id(&m), PSII_ROW_INTEGER);
     psii_menu_activate(&m, &cfg, &f);
@@ -91,27 +98,27 @@ int main(void) {
     expect("opacity 80", cfg.win.touch_opacity, 80);
     psii_menu_adjust(&m, &cfg, &f, -1);
     expect("opacity 65", cfg.win.touch_opacity, 65);
-
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_CHEATS, -1);
-    for (int i = 0; i < 5; i++) psii_menu_activate(&m, &cfg, &f);
-    expect("exp wrapped", cfg.exp_mult, 1);
     psii_menu_move(&m, +1);
-    psii_menu_adjust(&m, &cfg, &f, -1);
-    expect("mst 8", cfg.mst_mult, 8);
-    if (!strstr(m.note, "normal save")) {
-        fprintf(stderr, "FAIL cheat note\n");
-        fails++;
-    }
+    expect("info rows skipped", row_id(&m), PSII_ROW_ROM);
 
     f.save_locked = 1;
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_GAME, PSII_ROW_SAVE);
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_SETTINGS, PSII_ROW_SAVE);
     expect("save locked", m.rows[m.focus].enabled, 0);
     expect("no folder pick", psii_menu_activate(&m, &cfg, &f), PSII_ACT_NONE);
     f.save_locked = 0;
     f.android = 1;
     f.save_exists = 0;
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_GAME, PSII_ROW_EXPORT);
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_SETTINGS, PSII_ROW_EXPORT);
     expect("export disabled", m.rows[m.focus].enabled, 0);
+    f.show_fullscreen = 0;
+    f.save_exists = 1;
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_SETTINGS, -1);
+    expect("android rows fit", m.rows[m.nrows - 1].info && !strcmp(m.rows[m.nrows - 1].value, "FlamePurge"), 1);
+    f.android = 0;
+    f.show_fullscreen = 1;
+    f.save_exists = 1;
+    psii_menu_open(&m, &cfg, &f, PSII_PAGE_SETTINGS, -1);
+    expect("desktop rows fit", !strcmp(m.rows[m.nrows - 1].value, "FlamePurge"), 1);
 
     snprintf(f.copy_note, sizeof f.copy_note, "Copy /old/psii.sram to /new/psii.sram?");
     psii_menu_open(&m, &cfg, &f, PSII_PAGE_COPY, -1);
@@ -122,69 +129,6 @@ int main(void) {
         fprintf(stderr, "FAIL copy note\n");
         fails++;
     }
-
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_ABOUT, -1);
-    expect("about unfocused", m.focus, -1);
-    expect("about confirm", psii_menu_activate(&m, &cfg, &f), PSII_ACT_NONE);
-    expect("about back", psii_menu_back(&m, &cfg, &f), PSII_ACT_NONE);
-    expect("back on about row", row_id(&m), PSII_ROW_TO_ABOUT);
-
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_MAIN, PSII_ROW_MODS);
-    expect("open mods", psii_menu_activate(&m, &cfg, &f), PSII_ACT_NONE);
-    expect("mods page", m.page, PSII_PAGE_MODS);
-    expect("music switch", row_id(&m), PSII_ROW_MUSIC_ON);
-    expect("music was off", cfg.music_on, 0);
-    expect("toggle music", psii_menu_activate(&m, &cfg, &f), PSII_ACT_APPLY);
-    expect("music on", cfg.music_on, 1);
-    snprintf(f.music_name[0], PSII_MOD_NAME, "town");
-    snprintf(f.music_name[1], PSII_MOD_NAME, "battle");
-    f.nmusic = 2;
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_MODS, PSII_ROW_MUSIC_PACK);
-    expect("pack row", row_id(&m), PSII_ROW_MUSIC_PACK);
-    expect("cycle pack", psii_menu_adjust(&m, &cfg, &f, +1), PSII_ACT_APPLY);
-    if (strcmp(cfg.music_pack, "town") && strcmp(cfg.music_pack, "battle")) {
-        fprintf(stderr, "FAIL pack name %s\n", cfg.music_pack);
-        fails++;
-    }
-    psii_menu_move(&m, +1);
-    expect("add music", psii_menu_activate(&m, &cfg, &f), PSII_ACT_PICK_MUSIC);
-    psii_menu_move(&m, +1);
-    expect("xlat switch", row_id(&m), PSII_ROW_XLAT_ON);
-    f.nxlat = 0;
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_MODS, PSII_ROW_XLAT_PACK);
-    expect("no patches", m.rows[m.focus].enabled, 0);
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_MODS, PSII_ROW_XLAT_ADD);
-    expect("pick translation", psii_menu_activate(&m, &cfg, &f), PSII_ACT_PICK_XLAT);
-    expect("back from mods", psii_menu_back(&m, &cfg, &f), PSII_ACT_NONE);
-    expect("focus mods", row_id(&m), PSII_ROW_MODS);
-
-    snprintf(f.slot[0].title, sizeof f.slot[0].title, "ROLF  Lv 1  Motavia");
-    snprintf(f.slot[0].when, sizeof f.slot[0].when, "2026-12-20 15:04");
-    f.slot[0].present = 1;
-    f.slot[0].dated = 1;
-    f.slot[0].newest = 1;
-    snprintf(f.slot[1].title, sizeof f.slot[1].title, "empty");
-    psii_menu_open(&m, &cfg, &f, PSII_PAGE_SAVES, -1);
-    expect("saves page", m.page, PSII_PAGE_SAVES);
-    expect("slot 1", row_id(&m), PSII_ROW_SLOT1);
-    expect("newest green", m.rows[m.focus].green, 1);
-    if (!strstr(m.rows[m.focus].value, "2026-12-20 15:04") || !strstr(m.rows[m.focus].value, "ROLF")) {
-        fprintf(stderr, "FAIL slot text %s\n", m.rows[m.focus].value);
-        fails++;
-    }
-    expect("slot confirm", psii_menu_activate(&m, &cfg, &f), PSII_ACT_NONE);
-    if (!strstr(m.note, "green")) {
-        fprintf(stderr, "FAIL saves note\n");
-        fails++;
-    }
-    psii_menu_move(&m, +1);
-    expect("slot 2 empty", row_id(&m), PSII_ROW_SLOT2);
-    if (strcmp(m.rows[m.focus].value, "empty")) {
-        fprintf(stderr, "FAIL empty slot %s\n", m.rows[m.focus].value);
-        fails++;
-    }
-    expect("back from saves", psii_menu_back(&m, &cfg, &f), PSII_ACT_NONE);
-    expect("focus saves", row_id(&m), PSII_ROW_SAVES);
 
     if (fails) return 1;
     fprintf(stderr, "menu ok\n");

@@ -7,16 +7,17 @@
 uint32_t diag_stack_top = 0x00FFFE00u;
 
 const char *diag_function_name(uint32_t addr, uint32_t *offset) {
-    int lo = 0, hi = psii_function_count_us - 1, best = -1;
+    const PsiiFunction *t = psii_functions_rt;
+    int lo = 0, hi = psii_function_count_rt - 1, best = -1;
     addr &= 0xFFFFFF;
     while (lo <= hi) {
         int mid = (lo + hi) / 2;
-        if (psii_functions_us[mid].addr <= addr) { best = mid; lo = mid + 1; }
+        if (t[mid].addr <= addr) { best = mid; lo = mid + 1; }
         else hi = mid - 1;
     }
     if (best < 0) { if (offset) *offset = 0; return "?"; }
-    if (offset) *offset = addr - psii_functions_us[best].addr;
-    return psii_functions_us[best].name;
+    if (offset) *offset = addr - t[best].addr;
+    return t[best].name;
 }
 
 static uint16_t rom16(uint32_t a) {

@@ -1,0 +1,11098 @@
+{
+ "functions": [
+  {
+   "entry": "$200",
+   "name": "EndOfHeader",
+   "insns": 3,
+   "via": [
+    "data",
+    "imm",
+    "vector"
+   ],
+   "calls": [],
+   "tails": [
+    "$206"
+   ]
+  },
+  {
+   "entry": "$206",
+   "name": "EntryPoint",
+   "insns": 47,
+   "via": [
+    "data",
+    "vector"
+   ],
+   "calls": [
+    "$2AE",
+    "$2B6",
+    "$2BE",
+    "$2C6",
+    "$2CE",
+    "$2D6",
+    "$2DE",
+    "$5C6C",
+    "$5CC0",
+    "$5DB8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2AE",
+   "name": "GameScreenTable",
+   "insns": 35,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5D64",
+    "$5E0A",
+    "$5E6A",
+    "$5E8E",
+    "$61EC",
+    "$6268",
+    "$63C2",
+    "$6B58",
+    "$6B8C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2B4",
+   "name": "sub_2B4",
+   "insns": 1,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$2B6"
+   ]
+  },
+  {
+   "entry": "$2B6",
+   "name": "PtrScreen_Title",
+   "insns": 129,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$304",
+    "$4CA",
+    "$5D64",
+    "$5E0A",
+    "$5E6A",
+    "$5E8E",
+    "$5F04",
+    "$61EC",
+    "$6268",
+    "$6B58",
+    "$6B8C",
+    "$6BEC",
+    "$CCD5E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2BC",
+   "name": "sub_2BC",
+   "insns": 1,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$2BE"
+   ]
+  },
+  {
+   "entry": "$2BE",
+   "name": "PtrScreen_Ending",
+   "insns": 177,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$304",
+    "$4CA",
+    "$5D64",
+    "$5E0A",
+    "$5E6A",
+    "$5E8E",
+    "$62CC",
+    "$634E",
+    "$6AE0",
+    "$6B58",
+    "$6B74",
+    "$6B8C",
+    "$787E",
+    "$7914",
+    "$7932",
+    "$799A",
+    "$79D2",
+    "$79EA",
+    "$88B4",
+    "$CCD74",
+    "$D207E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2C4",
+   "name": "sub_2C4",
+   "insns": 1,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$2C6"
+   ]
+  },
+  {
+   "entry": "$2C6",
+   "name": "PtrScreen_Level",
+   "insns": 181,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$304",
+    "$A6E",
+    "$5D64",
+    "$5E1A",
+    "$5E6A",
+    "$5E8E",
+    "$5F04",
+    "$5F74",
+    "$61EC",
+    "$6268",
+    "$62CC",
+    "$634E",
+    "$6430",
+    "$6B58",
+    "$6B8C",
+    "$6C54",
+    "$7E02",
+    "$809C",
+    "$88B4",
+    "$9002",
+    "$9064",
+    "$99D2",
+    "$D7BE",
+    "$F5AC",
+    "$116BA",
+    "$11808",
+    "$CCD74",
+    "$D1DB2",
+    "$D1DE8",
+    "$D2098"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2CC",
+   "name": "sub_2CC",
+   "insns": 1,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$2CE"
+   ]
+  },
+  {
+   "entry": "$2CE",
+   "name": "PtrScreen_Building",
+   "insns": 105,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5D64",
+    "$5E0A",
+    "$5E1A",
+    "$5E6A",
+    "$5E8E",
+    "$61EC",
+    "$6268",
+    "$66F6",
+    "$6B58",
+    "$6B8C",
+    "$8408",
+    "$AEE4",
+    "$F5AC",
+    "$CCEB0",
+    "$D0E1E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2D4",
+   "name": "sub_2D4",
+   "insns": 1,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$2D6"
+   ]
+  },
+  {
+   "entry": "$2D6",
+   "name": "PtrScreen_Battle",
+   "insns": 243,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$304",
+    "$796",
+    "$5D64",
+    "$5E0A",
+    "$5E1A",
+    "$5E6A",
+    "$5E8E",
+    "$5F74",
+    "$61EC",
+    "$6268",
+    "$62CC",
+    "$634E",
+    "$67B8",
+    "$6B58",
+    "$6B8C",
+    "$6B98",
+    "$6BEC",
+    "$6C54",
+    "$6D18",
+    "$6D5A",
+    "$88B4",
+    "$937A",
+    "$EADA",
+    "$F4E8",
+    "$F5AC",
+    "$CCD5E",
+    "$CCD74",
+    "$D1456",
+    "$D18F6",
+    "$D2342",
+    "$D248E",
+    "$D44CA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2DC",
+   "name": "sub_2DC",
+   "insns": 1,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$2DE"
+   ]
+  },
+  {
+   "entry": "$2DE",
+   "name": "PtrScreen_Intro",
+   "insns": 65,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$304",
+    "$4CA",
+    "$5D64",
+    "$5E0A",
+    "$61EC",
+    "$6268",
+    "$6B58",
+    "$6B8C",
+    "$89EE",
+    "$D13A",
+    "$F5AC",
+    "$116A4",
+    "$CCD5E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2E4",
+   "name": "sub_2E4",
+   "insns": 7,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$5CC0"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$304",
+   "name": "RunObjects",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$318"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$318",
+   "name": "RunObject",
+   "insns": 140,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$682",
+    "$686",
+    "$68A",
+    "$68E",
+    "$692",
+    "$696",
+    "$69A",
+    "$69E",
+    "$6A2",
+    "$6A6",
+    "$6AA",
+    "$6AE",
+    "$6B2",
+    "$6B6",
+    "$6BA",
+    "$6BE",
+    "$6C2",
+    "$6C6",
+    "$6CA",
+    "$6CE",
+    "$6D2",
+    "$6D6",
+    "$6DA",
+    "$6DE",
+    "$6E2",
+    "$6E6",
+    "$6EA",
+    "$6EE",
+    "$6F2",
+    "$6F6",
+    "$6FA",
+    "$6FE",
+    "$702",
+    "$706",
+    "$70A",
+    "$70E",
+    "$712",
+    "$716",
+    "$71A",
+    "$71E",
+    "$722",
+    "$726",
+    "$72A",
+    "$72E",
+    "$732",
+    "$736",
+    "$73A",
+    "$73E",
+    "$742",
+    "$746",
+    "$74A",
+    "$74E",
+    "$752",
+    "$756",
+    "$75A",
+    "$75E",
+    "$762",
+    "$766",
+    "$76A",
+    "$76E",
+    "$772",
+    "$776",
+    "$77A",
+    "$77E",
+    "$782",
+    "$786",
+    "$78A",
+    "$78E",
+    "$792"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$4CA",
+   "name": "BuildSprites",
+   "insns": 56,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$526"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$526",
+   "name": "loc_526",
+   "insns": 28,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$682",
+   "name": "ObjectTable",
+   "insns": 5,
+   "via": [
+    "imm",
+    "indirect"
+   ],
+   "calls": [
+    "$14FA",
+    "$14FE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$686",
+   "name": "PtrObj_InputWinBlinkCurs",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$15E2",
+    "$15E6"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$68A",
+   "name": "PtrObj_NameDestinationTile",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$178C",
+    "$1790"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$68E",
+   "name": "PtrObj_RedRectCursBattle",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$1816",
+    "$181A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$692",
+   "name": "PtrObj_TriCursCharSelect",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$188E",
+    "$1892"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$696",
+   "name": "PtrObj_TriCursCommSelect",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$1970",
+    "$1974"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$69A",
+   "name": "PtrObj_ExpTylerSpaceship",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$1A08",
+    "$1A0C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$69E",
+   "name": "PtrObj_EndingUFO",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$1A68",
+    "$1A6C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6A2",
+   "name": "PtrObj_Null1",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6A6",
+   "name": "PtrObj_CharactersBattle",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$1AD6",
+    "$1ADA",
+    "$1ADE",
+    "$1AE2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6AA",
+   "name": "sub_6AA",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$28AA",
+    "$28AE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6AE",
+   "name": "sub_6AE",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$28FE",
+    "$2902"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6B2",
+   "name": "sub_6B2",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$2936",
+    "$293A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6B6",
+   "name": "PtrObj_Null2",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6BA",
+   "name": "PtrObj_EnemiesBattle",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$2970",
+    "$2974",
+    "$2978",
+    "$297C",
+    "$2980"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6BE",
+   "name": "sub_6BE",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3172",
+    "$3176"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6C2",
+   "name": "sub_6C2",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$31C8",
+    "$31CC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6C6",
+   "name": "sub_6C6",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$322A",
+    "$322E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6CA",
+   "name": "sub_6CA",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$325C",
+    "$3260"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6CE",
+   "name": "PtrObj_CharactersLevel",
+   "insns": 11,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$36EC",
+    "$36F0"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6D2",
+   "name": "PtrObj_FollowingChars",
+   "insns": 11,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3B0E",
+    "$3B12",
+    "$3B16"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6D6",
+   "name": "PtrObj_MotaYoungMan",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3BCC",
+    "$3BD0",
+    "$3BD4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6DA",
+   "name": "PtrObj_MotaYoungWoman",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3D90",
+    "$3D94",
+    "$3D98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6DE",
+   "name": "PtrObj_MotaOldMan",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3F54",
+    "$3F58",
+    "$3F5C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6E2",
+   "name": "PtrObj_MotaChild",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3FA0",
+    "$3FA4",
+    "$3FA8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6E6",
+   "name": "PtrObj_Dezolian",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3FEC",
+    "$3FF0",
+    "$3FF4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6EA",
+   "name": "sub_6EA",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$429A",
+    "$429E",
+    "$42A2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6EE",
+   "name": "PtrObj_MuskCat",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4560",
+    "$4564",
+    "$4568"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6F2",
+   "name": "PtrObj_MotaYoungMan2",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$47DC",
+    "$47E0",
+    "$47E4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6F6",
+   "name": "PtrObj_MotaYoungMan3",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$47DC",
+    "$47E0",
+    "$47E4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6FA",
+   "name": "PtrObj_MotaYoungWoman2",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4828",
+    "$482C",
+    "$4830"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6FE",
+   "name": "PtrObj_MotaOldMan2",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4874",
+    "$4878",
+    "$487C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$702",
+   "name": "PtrObj_MotaChild2",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$48C0",
+    "$48C4",
+    "$48C8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$706",
+   "name": "PtrObj_JetScooter",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$490C",
+    "$4910"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$70A",
+   "name": "sub_70A",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4B34",
+    "$4B38",
+    "$4B3C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$70E",
+   "name": "sub_70E",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4BBC",
+    "$4BC0",
+    "$4BC4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$712",
+   "name": "sub_712",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4C44",
+    "$4C48",
+    "$4C4C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$716",
+   "name": "sub_716",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4CCC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$71A",
+   "name": "sub_71A",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4D08",
+    "$4D0C",
+    "$4D10",
+    "$4D14"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$71E",
+   "name": "sub_71E",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4DEA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$722",
+   "name": "PtrObj_Darum",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4E16",
+    "$4E1A",
+    "$4E1E",
+    "$4E22",
+    "$4E26"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$726",
+   "name": "PtrObj_Teim",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4F1A",
+    "$4F1E",
+    "$4F22",
+    "$4F26",
+    "$4F2A",
+    "$4F2E",
+    "$4F32"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$72A",
+   "name": "sub_72A",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5058",
+    "$505C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$72E",
+   "name": "sub_72E",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$50C0",
+    "$50C4",
+    "$50C8",
+    "$50CC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$732",
+   "name": "PtrObj_RandomExplosion",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$51C2",
+    "$51C6"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$736",
+   "name": "PtrObj_Esper",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5278",
+    "$527C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$73A",
+   "name": "PtrObj_DeadBody",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$52D4",
+    "$52D8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$73E",
+   "name": "PtrObj_MovingEsper",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5318",
+    "$531C",
+    "$5320",
+    "$5324",
+    "$5328"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$742",
+   "name": "sub_742",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$541A",
+    "$541E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$746",
+   "name": "PtrObj_Neifirst",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$545E",
+    "$5462"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$74A",
+   "name": "sub_74A",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$54AC",
+    "$54B0"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$74E",
+   "name": "sub_74E",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5506",
+    "$550A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$752",
+   "name": "sub_752",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$553E",
+    "$5542"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$756",
+   "name": "sub_756",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5576",
+    "$557A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$75A",
+   "name": "PtrObj_InvisibleBlock",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$55B4",
+    "$55B8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$75E",
+   "name": "PtrObj_InvisibleBlock2",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$55F0",
+    "$55F4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$762",
+   "name": "PtrObj_DezoTreasureChest",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5628",
+    "$562C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$766",
+   "name": "PtrObj_MotaTreasureChest",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5688",
+    "$568C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$76A",
+   "name": "PtrObj_OpenableDoor",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$56D4",
+    "$56D8",
+    "$56DC",
+    "$56E0"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$76E",
+   "name": "PtrObj_DestroyableDoor",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5770",
+    "$5774",
+    "$5778",
+    "$577C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$772",
+   "name": "sub_772",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5816",
+    "$581A",
+    "$581E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$776",
+   "name": "PtrObj_PushStartButton1",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$58BE",
+    "$58C2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$77A",
+   "name": "PtrObj_PushStartButton2",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$58BE",
+    "$58C2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$77E",
+   "name": "PtrObj_PushStartButton3",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$58BE",
+    "$58C2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$782",
+   "name": "PtrObj_PushStartButton4",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$58BE",
+    "$58C2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$786",
+   "name": "PtrObj_PushStartButton5",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$58BE",
+    "$58C2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$78A",
+   "name": "PtrObj_CopyrightText",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5934",
+    "$5938"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$78E",
+   "name": "PtrObj_Spaceship",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5972",
+    "$5976"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$792",
+   "name": "sub_792",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5A06",
+    "$5A0A",
+    "$5A0E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$796",
+   "name": "loc_796",
+   "insns": 94,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8D4",
+    "$5E8E"
+   ],
+   "tails": [
+    "$8D4"
+   ]
+  },
+  {
+   "entry": "$8D4",
+   "name": "loc_8D4",
+   "insns": 78,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5F04",
+    "$D4482"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$A6E",
+   "name": "LoadSpritesInLevel",
+   "insns": 120,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$AE9C",
+    "$D02E",
+    "$D2038"
+   ],
+   "tails": [
+    "$5E0A"
+   ]
+  },
+  {
+   "entry": "$14FA",
+   "name": "ObjRRC_Index",
+   "insns": 65,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$14FE",
+   "name": "sub_14FE",
+   "insns": 54,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$15E2",
+   "name": "ObjIWBC_Index",
+   "insns": 127,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$15E6",
+   "name": "sub_15E6",
+   "insns": 118,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$178C",
+   "name": "ObjQMBC_Index",
+   "insns": 29,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1790",
+   "name": "sub_1790",
+   "insns": 21,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1816",
+   "name": "ObjRRCB_Index",
+   "insns": 66,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$D2050"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$181A",
+   "name": "sub_181A",
+   "insns": 56,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$188E",
+   "name": "ObjTCCSel_Index",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$18E4",
+    "$1906"
+   ],
+   "tails": [
+    "$18E4"
+   ]
+  },
+  {
+   "entry": "$1892",
+   "name": "sub_1892",
+   "insns": 14,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$1906"
+   ],
+   "tails": [
+    "$18E4"
+   ]
+  },
+  {
+   "entry": "$18E4",
+   "name": "loc_18E4",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1906",
+   "name": "loc_1906",
+   "insns": 31,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1970",
+   "name": "ObjTCCS_Index",
+   "insns": 35,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$1906"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$1974",
+   "name": "sub_1974",
+   "insns": 24,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$1906"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$1A08",
+   "name": "ObjETS_Index",
+   "insns": 16,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1A0C",
+   "name": "sub_1A0C",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1A68",
+   "name": "ObjEU_Index",
+   "insns": 18,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1A6C",
+   "name": "sub_1A6C",
+   "insns": 10,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1AD6",
+   "name": "ObjCB_Index",
+   "insns": 17,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1ADA",
+   "name": "sub_1ADA",
+   "insns": 756,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$2148",
+    "$24FE",
+    "$26EC",
+    "$270C",
+    "$2736",
+    "$2762",
+    "$27AA",
+    "$27C8",
+    "$27D4",
+    "$2836",
+    "$284C",
+    "$2862",
+    "$288E",
+    "$2D64",
+    "$608A",
+    "$6B98",
+    "$AEA0",
+    "$F4F8",
+    "$F570",
+    "$D0186",
+    "$D1532",
+    "$D159A",
+    "$D15CA",
+    "$D15D2",
+    "$D1600",
+    "$D163C",
+    "$D205E",
+    "$D2474",
+    "$D35B0"
+   ],
+   "tails": [
+    "$2604"
+   ]
+  },
+  {
+   "entry": "$1ADE",
+   "name": "sub_1ADE",
+   "insns": 11,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282",
+    "$D363E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$1AE2",
+   "name": "sub_1AE2",
+   "insns": 3,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$2148",
+   "name": "loc_2148",
+   "insns": 24,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$27AA",
+    "$2836",
+    "$288E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$24FE",
+   "name": "loc_24FE",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$2604",
+   "name": "ItemUsedIndex",
+   "insns": 7,
+   "via": [
+    "imm"
+   ],
+   "calls": [
+    "$F570"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$26EC",
+   "name": "DisplayCharacterWhileFighting",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$270C",
+   "name": "loc_270C",
+   "insns": 15,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$2736",
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2736",
+   "name": "loc_2736",
+   "insns": 15,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$2762",
+   "name": "CalculateHitRate",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$27AA",
+   "name": "loc_27AA",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$27C8"
+   ]
+  },
+  {
+   "entry": "$27C8",
+   "name": "loc_27C8",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$27D4",
+   "name": "CalculateAttackDamage",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98",
+    "$D148C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2818",
+   "name": "sub_2818",
+   "insns": 15,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$2836"
+   ]
+  },
+  {
+   "entry": "$2836",
+   "name": "CalculateTechniqueDamage",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98",
+    "$D148C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$284C",
+   "name": "loc_284C",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98",
+    "$D148C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2862",
+   "name": "loc_2862",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$288E",
+   "name": "loc_288E",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$28AA",
+   "name": "loc_28AA",
+   "insns": 17,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$28AE",
+   "name": "sub_28AE",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$28FE",
+   "name": "loc_28FE",
+   "insns": 8,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2902",
+   "name": "sub_2902",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2936",
+   "name": "loc_2936",
+   "insns": 8,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$293A",
+   "name": "sub_293A",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2970",
+   "name": "ObjEnmBattle_Index",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$2974",
+   "name": "sub_2974",
+   "insns": 326,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$26EC",
+    "$288E",
+    "$2AA8",
+    "$2B20",
+    "$2B86",
+    "$2BE4",
+    "$2C28",
+    "$2D64",
+    "$2FA4",
+    "$3282",
+    "$6B98",
+    "$D164C",
+    "$D1690",
+    "$D16C0",
+    "$D16E4",
+    "$D2480"
+   ],
+   "tails": [
+    "$2AA8",
+    "$3282"
+   ]
+  },
+  {
+   "entry": "$2978",
+   "name": "sub_2978",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$297C",
+   "name": "sub_297C",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2980",
+   "name": "sub_2980",
+   "insns": 19,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$2AA8",
+   "name": "loc_2AA8",
+   "insns": 38,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98",
+    "$D14BE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2B20",
+   "name": "Enemy_PickCharToAttack",
+   "insns": 28,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2B86",
+   "name": "loc_2B86",
+   "insns": 29,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2BE4",
+   "name": "Enemy_CalculateAttackDamage",
+   "insns": 2,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D14DE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2BEC",
+   "name": "sub_2BEC",
+   "insns": 30,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$2C28"
+   ]
+  },
+  {
+   "entry": "$2C28",
+   "name": "loc_2C28",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98",
+    "$D2074"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2D64",
+   "name": "loc_2D64",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$2FA4",
+   "name": "loc_2FA4",
+   "insns": 31,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3172",
+   "name": "loc_3172",
+   "insns": 13,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3176",
+   "name": "sub_3176",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$31C8",
+   "name": "loc_31C8",
+   "insns": 16,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$31CC",
+   "name": "sub_31CC",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$322A",
+   "name": "loc_322A",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$322E",
+   "name": "sub_322E",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$325C",
+   "name": "loc_325C",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3260",
+   "name": "sub_3260",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$3282"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3282",
+   "name": "Battle_AnimateSprites",
+   "insns": 222,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$3308",
+    "$3622",
+    "$6B98",
+    "$D17C4"
+   ],
+   "tails": [
+    "$3308",
+    "$3622"
+   ]
+  },
+  {
+   "entry": "$3308",
+   "name": "loc_3308",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D177E",
+    "$D446A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3340",
+   "name": "sub_3340",
+   "insns": 37,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3622",
+   "name": "loc_3622",
+   "insns": 42,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$36EC",
+   "name": "ObjCL_Index",
+   "insns": 24,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6DE8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$36F0",
+   "name": "sub_36F0",
+   "insns": 163,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6D9C",
+    "$6F56",
+    "$8BBA",
+    "$D2212",
+    "$D431A",
+    "$D4332",
+    "$D434A",
+    "$D4362",
+    "$D437A",
+    "$D4392",
+    "$D43AA",
+    "$D43C2",
+    "$D43DA",
+    "$D440A",
+    "$D4422",
+    "$D443A",
+    "$D4452"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3B0E",
+   "name": "ObjFlwngChar_Index",
+   "insns": 60,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3B12",
+   "name": "sub_3B12",
+   "insns": 58,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3B16",
+   "name": "sub_3B16",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3B2C",
+   "name": "sub_3B2C",
+   "insns": 43,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3BCC",
+   "name": "ObjMtYngMan_index",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3BD0",
+   "name": "sub_3BD0",
+   "insns": 75,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3BD4",
+   "name": "sub_3BD4",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3D90",
+   "name": "ObjMtYngWoman_index",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3D94",
+   "name": "sub_3D94",
+   "insns": 75,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3D98",
+   "name": "sub_3D98",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3F54",
+   "name": "ObjMtOldMan_Index",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3F58",
+   "name": "sub_3F58",
+   "insns": 75,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3F5C",
+   "name": "sub_3F5C",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3FA0",
+   "name": "ObjMtChild_Index",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3FA4",
+   "name": "sub_3FA4",
+   "insns": 75,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3FA8",
+   "name": "sub_3FA8",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3FEC",
+   "name": "loc_3FEC",
+   "insns": 10,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$3FF0",
+   "name": "sub_3FF0",
+   "insns": 125,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C",
+    "$6DA4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$3FF4",
+   "name": "sub_3FF4",
+   "insns": 21,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$429A",
+   "name": "loc_429A",
+   "insns": 18,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$429E",
+   "name": "sub_429E",
+   "insns": 121,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$42A2",
+   "name": "sub_42A2",
+   "insns": 21,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4560",
+   "name": "ObjMuskCat_Index",
+   "insns": 10,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4564",
+   "name": "sub_4564",
+   "insns": 105,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$4568",
+   "name": "sub_4568",
+   "insns": 27,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$47DC",
+   "name": "loc_47DC",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$47E0",
+   "name": "sub_47E0",
+   "insns": 75,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$47E4",
+   "name": "sub_47E4",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4828",
+   "name": "loc_4828",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$482C",
+   "name": "sub_482C",
+   "insns": 75,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$4830",
+   "name": "sub_4830",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4874",
+   "name": "loc_4874",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4878",
+   "name": "sub_4878",
+   "insns": 75,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$487C",
+   "name": "sub_487C",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$48C0",
+   "name": "loc_48C0",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$48C4",
+   "name": "sub_48C4",
+   "insns": 75,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98",
+    "$6D9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$48C8",
+   "name": "sub_48C8",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$490C",
+   "name": "ObjJetSctr_Index",
+   "insns": 18,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4910",
+   "name": "sub_4910",
+   "insns": 100,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$4AF4",
+    "$6DD0",
+    "$8BBA",
+    "$D2212"
+   ],
+   "tails": [
+    "$4AF4"
+   ]
+  },
+  {
+   "entry": "$4AF4",
+   "name": "loc_4AF4",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4B34",
+   "name": "loc_4B34",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4B38",
+   "name": "sub_4B38",
+   "insns": 14,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4B3C",
+   "name": "sub_4B3C",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4BBC",
+   "name": "loc_4BBC",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4BC0",
+   "name": "sub_4BC0",
+   "insns": 14,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4BC4",
+   "name": "sub_4BC4",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4C44",
+   "name": "loc_4C44",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4C48",
+   "name": "sub_4C48",
+   "insns": 14,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4C4C",
+   "name": "sub_4C4C",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4CCC",
+   "name": "loc_4CCC",
+   "insns": 10,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4D08",
+   "name": "loc_4D08",
+   "insns": 11,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4D0C",
+   "name": "sub_4D0C",
+   "insns": 17,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4D10",
+   "name": "sub_4D10",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4D14",
+   "name": "sub_4D14",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4DEA",
+   "name": "loc_4DEA",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4E16",
+   "name": "ObjDarum_Index",
+   "insns": 11,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4E1A",
+   "name": "sub_4E1A",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4E1E",
+   "name": "sub_4E1E",
+   "insns": 8,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4E22",
+   "name": "sub_4E22",
+   "insns": 13,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4E26",
+   "name": "sub_4E26",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4F1A",
+   "name": "ObjTeim_Index",
+   "insns": 14,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4F1E",
+   "name": "sub_4F1E",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4F22",
+   "name": "sub_4F22",
+   "insns": 19,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4F26",
+   "name": "sub_4F26",
+   "insns": 8,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4F2A",
+   "name": "sub_4F2A",
+   "insns": 11,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4F2E",
+   "name": "sub_4F2E",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$4F32",
+   "name": "sub_4F32",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5058",
+   "name": "loc_5058",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$505C",
+   "name": "sub_505C",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$50C0",
+   "name": "loc_50C0",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$50C4",
+   "name": "sub_50C4",
+   "insns": 6,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$50C8",
+   "name": "sub_50C8",
+   "insns": 17,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$50CC",
+   "name": "sub_50CC",
+   "insns": 15,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$51C2",
+   "name": "loc_51C2",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$51C6",
+   "name": "sub_51C6",
+   "insns": 27,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5278",
+   "name": "loc_5278",
+   "insns": 14,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$527C",
+   "name": "sub_527C",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$52D4",
+   "name": "loc_52D4",
+   "insns": 8,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$52D8",
+   "name": "sub_52D8",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5318",
+   "name": "loc_5318",
+   "insns": 19,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$531C",
+   "name": "sub_531C",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5320",
+   "name": "sub_5320",
+   "insns": 10,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5324",
+   "name": "sub_5324",
+   "insns": 17,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5328",
+   "name": "sub_5328",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$541A",
+   "name": "loc_541A",
+   "insns": 8,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$541E",
+   "name": "sub_541E",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$545E",
+   "name": "ObjNeifirst_Index",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5462",
+   "name": "sub_5462",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$54AC",
+   "name": "loc_54AC",
+   "insns": 14,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$54B0",
+   "name": "sub_54B0",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5506",
+   "name": "loc_5506",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$550A",
+   "name": "sub_550A",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$553E",
+   "name": "loc_553E",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5542",
+   "name": "sub_5542",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5576",
+   "name": "loc_5576",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$557A",
+   "name": "sub_557A",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$55B4",
+   "name": "loc_55B4",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$55B8",
+   "name": "sub_55B8",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$55F0",
+   "name": "loc_55F0",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$55F4",
+   "name": "sub_55F4",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5628",
+   "name": "loc_5628",
+   "insns": 18,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$562C",
+   "name": "sub_562C",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5688",
+   "name": "loc_5688",
+   "insns": 21,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$568C",
+   "name": "sub_568C",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$56D4",
+   "name": "loc_56D4",
+   "insns": 17,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$56D8",
+   "name": "sub_56D8",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$56DC",
+   "name": "sub_56DC",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$56E0",
+   "name": "sub_56E0",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5770",
+   "name": "loc_5770",
+   "insns": 16,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5774",
+   "name": "sub_5774",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5778",
+   "name": "sub_5778",
+   "insns": 15,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$577C",
+   "name": "sub_577C",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5816",
+   "name": "loc_5816",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$581A",
+   "name": "sub_581A",
+   "insns": 13,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$581E",
+   "name": "sub_581E",
+   "insns": 10,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$58B0",
+   "name": "sub_58B0",
+   "insns": 1,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$58BE",
+   "name": "ObjPSB_Index",
+   "insns": 15,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$58C2",
+   "name": "sub_58C2",
+   "insns": 10,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5934",
+   "name": "ObjCT_Index",
+   "insns": 8,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5938",
+   "name": "sub_5938",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5972",
+   "name": "loc_5972",
+   "insns": 26,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5976",
+   "name": "sub_5976",
+   "insns": 19,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5A06",
+   "name": "loc_5A06",
+   "insns": 8,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5A0A",
+   "name": "sub_5A0A",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5A0E",
+   "name": "sub_5A0E",
+   "insns": 17,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5A90",
+   "name": "VBlank",
+   "insns": 31,
+   "via": [
+    "data",
+    "vector"
+   ],
+   "calls": [
+    "$5B1C",
+    "$5B20",
+    "$5B24",
+    "$5B28",
+    "$5B2C",
+    "$5B30",
+    "$5B34",
+    "$5B38",
+    "$5B3C",
+    "$6B98",
+    "$B9886"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5B1C",
+   "name": "VBlankIndexTable",
+   "insns": 6,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5C14"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5B20",
+   "name": "sub_5B20",
+   "insns": 6,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5C14"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5B24",
+   "name": "sub_5B24",
+   "insns": 3,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5C14"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5B28",
+   "name": "sub_5B28",
+   "insns": 19,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5C14",
+    "$8E00",
+    "$937A",
+    "$118F4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5B2C",
+   "name": "sub_5B2C",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5C14",
+    "$937A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5B30",
+   "name": "sub_5B30",
+   "insns": 18,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5C14",
+    "$6018",
+    "$937A",
+    "$D235A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5B34",
+   "name": "sub_5B34",
+   "insns": 1,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": [
+    "$5C14"
+   ]
+  },
+  {
+   "entry": "$5B38",
+   "name": "sub_5B38",
+   "insns": 3,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$5C82"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5B3C",
+   "name": "sub_5B3C",
+   "insns": 1,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": [
+    "$5C14"
+   ]
+  },
+  {
+   "entry": "$5BEA",
+   "name": "sub_5BEA",
+   "insns": 19,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$6018",
+    "$937A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5C14",
+   "name": "VBlankSub_1C_24",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5C82"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5C6A",
+   "name": "HBlank",
+   "insns": 1,
+   "via": [
+    "data",
+    "vector"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5C6C",
+   "name": "JoypadInit",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5C82",
+   "name": "ReadJoypads",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5C90"
+   ],
+   "tails": [
+    "$5C90"
+   ]
+  },
+  {
+   "entry": "$5C90",
+   "name": "JoypadRead",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5CC0",
+   "name": "VDPSetupGame",
+   "insns": 28,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5D64",
+   "name": "VDPSetupArrayEnd",
+   "insns": 20,
+   "via": [
+    "call",
+    "imm"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5DB8",
+   "name": "LoadPCMDrums",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5E0A",
+   "name": "UpdateSoundQueue",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5E1A",
+   "name": "CheckGamePause",
+   "insns": 48,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B8C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$5E6A",
+   "name": "DrawArtTiles",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5E8E",
+   "name": "DecompressArt",
+   "insns": 46,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5F04",
+   "name": "DecompressArt2",
+   "insns": 45,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$5F74",
+   "name": "loc_5F74",
+   "insns": 57,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6018",
+   "name": "loc_6018",
+   "insns": 32,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6D82"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$608A",
+   "name": "loc_608A",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$60AC",
+   "name": "NemDec",
+   "insns": 22,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$60F6",
+    "$619A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$60BE",
+   "name": "sub_60BE",
+   "insns": 20,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$60F6",
+    "$619A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$60F6",
+   "name": "NemDec_Run",
+   "insns": 60,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$616E",
+    "$6184"
+   ]
+  },
+  {
+   "entry": "$616E",
+   "name": "NemDec_WriteAndStay",
+   "insns": 26,
+   "via": [
+    "imm"
+   ],
+   "calls": [],
+   "tails": [
+    "$60F6",
+    "$6184"
+   ]
+  },
+  {
+   "entry": "$6184",
+   "name": "NemDec_WriteAndAdvance",
+   "insns": 26,
+   "via": [
+    "imm"
+   ],
+   "calls": [],
+   "tails": [
+    "$60F6",
+    "$616E"
+   ]
+  },
+  {
+   "entry": "$619A",
+   "name": "NemDec_Prepare",
+   "insns": 33,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$61EC",
+   "name": "PaletteFadeTo",
+   "insns": 1,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$61F4"
+   ]
+  },
+  {
+   "entry": "$61F4",
+   "name": "loc_61F4",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6220",
+    "$6B8C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6220",
+   "name": "PaletteFadeIn",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$623C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$623C",
+   "name": "PaletteAddColor",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6268",
+   "name": "PaletteFadeFrom",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6286",
+    "$6B8C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6286",
+   "name": "PaletteFadeOut",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$629C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$629C",
+   "name": "PaletteDecreaseColor",
+   "insns": 19,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$62CC",
+   "name": "loc_62CC",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6302",
+    "$6B8C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6302",
+   "name": "loc_6302",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$631E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$631E",
+   "name": "loc_631E",
+   "insns": 22,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$634E",
+   "name": "loc_634E",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$636C",
+    "$6B8C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$636C",
+   "name": "loc_636C",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6382"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6382",
+   "name": "loc_6382",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$63C2",
+   "name": "PaletteCycle",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6430",
+   "name": "loc_6430",
+   "insns": 101,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$64E8"
+   ],
+   "tails": [
+    "$64E8"
+   ]
+  },
+  {
+   "entry": "$64E8",
+   "name": "loc_64E8",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$66F6",
+   "name": "loc_66F6",
+   "insns": 40,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$67B8",
+   "name": "loc_67B8",
+   "insns": 104,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6AE0",
+   "name": "loc_6AE0",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6B58",
+   "name": "PaletteLoad1",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6B74",
+   "name": "PaletteLoad2",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6B8C",
+   "name": "WaitForVBlank",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6B98",
+   "name": "GenerateRandomNumber",
+   "insns": 15,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6BBE",
+   "name": "loc_6BBE",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B8C",
+    "$6BEC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6BEC",
+   "name": "FadeArtTiles",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6C10"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6C10",
+   "name": "FadeArtFill",
+   "insns": 27,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6C54",
+   "name": "loc_6C54",
+   "insns": 24,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B8C",
+    "$6CA4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6CA4",
+   "name": "loc_6CA4",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6D18",
+   "name": "loc_6D18",
+   "insns": 33,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6D5A",
+   "name": "loc_6D5A",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$6D82"
+   ]
+  },
+  {
+   "entry": "$6D82",
+   "name": "loc_6D82",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$6D92"
+   ]
+  },
+  {
+   "entry": "$6D92",
+   "name": "loc_6D92",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6D9C",
+   "name": "Sprites_ChkCanMove",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6DA4"
+   ],
+   "tails": [
+    "$71D0"
+   ]
+  },
+  {
+   "entry": "$6DA4",
+   "name": "loc_6DA4",
+   "insns": 115,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6DE8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6DD0",
+   "name": "JetScooter_ChkCanMove",
+   "insns": 109,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6DE8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$6DE8",
+   "name": "loc_6DE8",
+   "insns": 37,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$6F56",
+   "name": "loc_6F56",
+   "insns": 244,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B8C",
+    "$6DE8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$71D0",
+   "name": "Level_ChkTargetInteract",
+   "insns": 61,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$787E",
+   "name": "loc_787E",
+   "insns": 45,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$7914",
+   "name": "loc_7914",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$5E6A"
+   ]
+  },
+  {
+   "entry": "$7932",
+   "name": "loc_7932",
+   "insns": 26,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B74",
+    "$6B8C",
+    "$F5AC",
+    "$CBE5E"
+   ],
+   "tails": [
+    "$799A"
+   ]
+  },
+  {
+   "entry": "$799A",
+   "name": "loc_799A",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$79D2"
+   ]
+  },
+  {
+   "entry": "$79D2",
+   "name": "loc_79D2",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B8C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$79EA",
+   "name": "loc_79EA",
+   "insns": 2,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$79D2"
+   ]
+  },
+  {
+   "entry": "$7E02",
+   "name": "loc_7E02",
+   "insns": 154,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5E6A",
+    "$5E8E",
+    "$6B58"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$809C",
+   "name": "loc_809C",
+   "insns": 119,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98",
+    "$8226",
+    "$8240"
+   ],
+   "tails": [
+    "$8240",
+    "$8BBA"
+   ]
+  },
+  {
+   "entry": "$8226",
+   "name": "loc_8226",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$8240",
+   "name": "loc_8240",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$825A",
+   "name": "sub_825A",
+   "insns": 7,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$8408",
+   "name": "LoadPortraits",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5E8E",
+    "$6B58",
+    "$6B74"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$88B4",
+   "name": "DrawArtTiles2",
+   "insns": 15,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$89EE",
+   "name": "loc_89EE",
+   "insns": 42,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6D92",
+    "$8AAC",
+    "$B3B0",
+    "$CCC90",
+    "$D2A2A",
+    "$D44E6"
+   ],
+   "tails": [
+    "$AD3E"
+   ]
+  },
+  {
+   "entry": "$8AAC",
+   "name": "SetCharInitialStats",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8ABA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$8ABA",
+   "name": "sub_8ABA",
+   "insns": 44,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$8BBA",
+   "name": "CharInitialSetupEnd",
+   "insns": 18,
+   "via": [
+    "call",
+    "imm"
+   ],
+   "calls": [
+    "$8C28",
+    "$8C94",
+    "$8D14",
+    "$8D80"
+   ],
+   "tails": [
+    "$8BEE"
+   ]
+  },
+  {
+   "entry": "$8BEE",
+   "name": "loc_8BEE",
+   "insns": 15,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$8C28",
+   "name": "loc_8C28",
+   "insns": 41,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$8C94",
+   "name": "loc_8C94",
+   "insns": 49,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$8D14",
+   "name": "loc_8D14",
+   "insns": 41,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$8D80",
+   "name": "loc_8D80",
+   "insns": 49,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$8E00",
+   "name": "loc_8E00",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8E30"
+   ],
+   "tails": [
+    "$8E30"
+   ]
+  },
+  {
+   "entry": "$8E30",
+   "name": "loc_8E30",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8E5A",
+    "$8E6C",
+    "$8E80",
+    "$8E92"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$8E5A",
+   "name": "loc_8E5A",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8EA8",
+    "$8FEA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$8E6C",
+   "name": "loc_8E6C",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8EA8",
+    "$8FEA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$8E80",
+   "name": "loc_8E80",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8EEA",
+    "$8FEA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$8E92",
+   "name": "loc_8E92",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8EEA",
+    "$8FEA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$8EA8",
+   "name": "loc_8EA8",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8F2E",
+    "$8F70"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$8EEA",
+   "name": "loc_8EEA",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8F2E",
+    "$8F70"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$8F2E",
+   "name": "loc_8F2E",
+   "insns": 29,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$8F70",
+   "name": "loc_8F70",
+   "insns": 44,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$8FEA",
+   "name": "loc_8FEA",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$9002",
+   "name": "loc_9002",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$902A"
+   ],
+   "tails": [
+    "$902A"
+   ]
+  },
+  {
+   "entry": "$902A",
+   "name": "loc_902A",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8EA8",
+    "$8FEA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$9064",
+   "name": "LoadLevelData",
+   "insns": 200,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5E0A",
+    "$5E8E",
+    "$5F04",
+    "$60AC",
+    "$6B58",
+    "$8BEE",
+    "$9302",
+    "$D02E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$9302",
+   "name": "loc_9302",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$937A",
+   "name": "ProcessWindows",
+   "insns": 206,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$95AE",
+    "$978C",
+    "$9872",
+    "$99A8",
+    "$CD06A",
+    "$D0164",
+    "$D0DBA",
+    "$D2288"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$95A6",
+   "name": "sub_95A6",
+   "insns": 4,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$95AE"
+   ]
+  },
+  {
+   "entry": "$95AE",
+   "name": "RunScript",
+   "insns": 58,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9666",
+    "$96AE",
+    "$CBDAC",
+    "$CBE78"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$961C",
+   "name": "sub_961C",
+   "insns": 25,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$9666",
+   "name": "loc_9666",
+   "insns": 19,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9858",
+    "$997E",
+    "$99A8"
+   ],
+   "tails": [
+    "$96AE"
+   ]
+  },
+  {
+   "entry": "$96AE",
+   "name": "loc_96AE",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9858"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$9722",
+   "name": "loc_9722",
+   "insns": 40,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9858"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$978C",
+   "name": "loc_978C",
+   "insns": 67,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9858",
+    "$D24A8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$9858",
+   "name": "loc_9858",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$9872",
+   "name": "loc_9872",
+   "insns": 92,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9858"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$997E",
+   "name": "loc_997E",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9858"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$99A8",
+   "name": "loc_99A8",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9858"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$99D2",
+   "name": "ProcessPlayerMenu",
+   "insns": 1364,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9BFE",
+    "$9C12",
+    "$AA48",
+    "$AC2E",
+    "$AC82",
+    "$AD4C",
+    "$ADBE",
+    "$AE24",
+    "$AE2E",
+    "$AE9C",
+    "$AECA",
+    "$110C0",
+    "$CF432",
+    "$CFC6C",
+    "$D07EC",
+    "$D1C98",
+    "$D1CF8",
+    "$D1D1A",
+    "$D1D60",
+    "$D1D84",
+    "$D1D9C",
+    "$D20B6",
+    "$D2608"
+   ],
+   "tails": [
+    "$AA48",
+    "$AE9C",
+    "$110C0",
+    "$110C6"
+   ]
+  },
+  {
+   "entry": "$9A0C",
+   "name": "sub_9A0C",
+   "insns": 10,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$9BFE",
+   "name": "loc_9BFE",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$71D0"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$9C12",
+   "name": "loc_9C12",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9BFE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$A434",
+   "name": "sub_A434",
+   "insns": 6,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$A44C",
+   "name": "loc_A44C",
+   "insns": 4,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$AA48",
+   "name": "Level_TechEffect_SubtractTP",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$AA6E",
+   "name": "Menu_StrngEntry",
+   "insns": 3,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$AA94",
+   "name": "loc_AA94",
+   "insns": 4,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$AAB8",
+   "name": "loc_AAB8",
+   "insns": 1,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$110C6"
+   ]
+  },
+  {
+   "entry": "$AC2E",
+   "name": "loc_AC2E",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$AC82",
+   "name": "loc_AC82",
+   "insns": 42,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0DD6"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$AD3E",
+   "name": "SetCharEquipment",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$AD4C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$AD4C",
+   "name": "loc_AD4C",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$AD8C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$AD8C",
+   "name": "loc_AD8C",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$ADB0",
+   "name": "loc_ADB0",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$ADBE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$ADBE",
+   "name": "loc_ADBE",
+   "insns": 22,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$ADF8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$ADF8",
+   "name": "loc_ADF8",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$AE24",
+   "name": "WaitJoypad_B_C_Pressed",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$AE2E",
+   "name": "loc_AE2E",
+   "insns": 37,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$AC2E",
+    "$AD4C",
+    "$ADBE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$AE9C",
+   "name": "RemoveItemFromInventory",
+   "insns": 1,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$AEA0"
+   ]
+  },
+  {
+   "entry": "$AEA0",
+   "name": "RemoveItemFromInventory2",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$AECA",
+   "name": "AddItemToInventory",
+   "insns": 1,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$AECE"
+   ]
+  },
+  {
+   "entry": "$AECE",
+   "name": "AddItemToInventory2",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$AEE4",
+   "name": "Building_CheckRoutine",
+   "insns": 2294,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$304",
+    "$4CA",
+    "$5D64",
+    "$5E1A",
+    "$5E6A",
+    "$5E8E",
+    "$5F04",
+    "$61EC",
+    "$6268",
+    "$6B58",
+    "$6B74",
+    "$6B8C",
+    "$6B98",
+    "$6BBE",
+    "$6C54",
+    "$8408",
+    "$AD3E",
+    "$ADB0",
+    "$AE24",
+    "$AE2E",
+    "$AE9C",
+    "$AECA",
+    "$AECE",
+    "$B36C",
+    "$B9D8",
+    "$CC3E",
+    "$CDDE",
+    "$D006",
+    "$D01C",
+    "$D02E",
+    "$D108",
+    "$D128",
+    "$D610",
+    "$F550",
+    "$CF432",
+    "$D0E4C",
+    "$D0E6E",
+    "$D0E90",
+    "$D0E98",
+    "$D20F6",
+    "$D210E",
+    "$D21FE"
+   ],
+   "tails": [
+    "$206",
+    "$B9D8",
+    "$CDDE",
+    "$DDB0",
+    "$110C6"
+   ]
+  },
+  {
+   "entry": "$B36C",
+   "name": "loc_B36C",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CCE22"
+   ],
+   "tails": [
+    "$B3B0"
+   ]
+  },
+  {
+   "entry": "$B3B0",
+   "name": "SetCharNames",
+   "insns": 26,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B3B6",
+   "name": "sub_B3B6",
+   "insns": 12,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$B3D2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B3D2",
+   "name": "sub_B3D2",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9D8",
+   "name": "loc_B9D8",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA5A",
+   "name": "sub_BA5A",
+   "insns": 101,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$AECE",
+    "$D01C",
+    "$D108",
+    "$D128",
+    "$D0E4C",
+    "$D0E6E",
+    "$D0E90",
+    "$D0E98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BBF0",
+   "name": "sub_BBF0",
+   "insns": 101,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$AECE",
+    "$D01C",
+    "$D108",
+    "$D128",
+    "$D0E4C",
+    "$D0E6E",
+    "$D0E90",
+    "$D0E98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BD86",
+   "name": "sub_BD86",
+   "insns": 198,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$AE2E",
+    "$AE9C",
+    "$AECE",
+    "$D006",
+    "$D01C",
+    "$D108",
+    "$D128",
+    "$CF432"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$C1F0",
+   "name": "sub_C1F0",
+   "insns": 3,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CA74",
+   "name": "sub_CA74",
+   "insns": 82,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$D01C",
+    "$D108",
+    "$D128"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CC3E",
+   "name": "loc_CC3E",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CDDE",
+   "name": "loc_CDDE",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$5E6A"
+   ]
+  },
+  {
+   "entry": "$D006",
+   "name": "NeiEquipmentArrayEnd",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D01C",
+   "name": "CheckSubtractMoney",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D02E",
+   "name": "CheckItemExistInventory",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D108",
+   "name": "CheckPlanetAndCaps",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D128",
+   "name": "CheckIfDoublePrice",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D13A",
+   "name": "IntroScr_CheckRoutine",
+   "insns": 337,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5E6A",
+    "$5E8E",
+    "$5F04",
+    "$61F4",
+    "$6B58",
+    "$6BBE",
+    "$6C54",
+    "$B36C",
+    "$D610",
+    "$D676",
+    "$D6D4",
+    "$D700",
+    "$D71E",
+    "$CF432",
+    "$D009A"
+   ],
+   "tails": [
+    "$5E0A",
+    "$110C0"
+   ]
+  },
+  {
+   "entry": "$D2D6",
+   "name": "sub_D2D6",
+   "insns": 2,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D610",
+   "name": "SaveData",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D618"
+   ],
+   "tails": [
+    "$D618"
+   ]
+  },
+  {
+   "entry": "$D618",
+   "name": "sub_D618",
+   "insns": 34,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D676",
+   "name": "loc_D676",
+   "insns": 22,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D6AA",
+   "name": "loc_D6AA",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D6D4",
+   "name": "loc_D6D4",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D700",
+   "name": "loc_D700",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D610",
+    "$D6AA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D71E",
+   "name": "LoadSavedData",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D7BE",
+   "name": "ProcessAButtonPress",
+   "insns": 1119,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5E0A",
+    "$6D5A",
+    "$6DA4",
+    "$71D0",
+    "$ADB0",
+    "$AE24",
+    "$AE9C",
+    "$AECE",
+    "$D006",
+    "$D02E",
+    "$DE52",
+    "$E43E",
+    "$E48C",
+    "$E84A",
+    "$110C6",
+    "$116BA",
+    "$1183A",
+    "$D2120",
+    "$D43F2"
+   ],
+   "tails": [
+    "$AD3E",
+    "$DDB0",
+    "$DE52",
+    "$E48C",
+    "$E84A",
+    "$110C6"
+   ]
+  },
+  {
+   "entry": "$DDB0",
+   "name": "DetectLeadingCharacter",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$DE52",
+   "name": "loc_DE52",
+   "insns": 24,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$E43E",
+   "name": "loc_E43E",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$E48C",
+   "name": "loc_E48C",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$E84A",
+   "name": "loc_E84A",
+   "insns": 30,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$AECE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$EADA",
+   "name": "BattleScreen_CheckRoutine",
+   "insns": 707,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98",
+    "$AD4C",
+    "$ADBE",
+    "$DDB0",
+    "$F430",
+    "$D071C",
+    "$D0734",
+    "$D0756",
+    "$D213E",
+    "$D44BC"
+   ],
+   "tails": [
+    "$D2500",
+    "$D2512",
+    "$D2526",
+    "$D2576",
+    "$D258A",
+    "$D25BC",
+    "$D25FA"
+   ]
+  },
+  {
+   "entry": "$EB2E",
+   "name": "sub_EB2E",
+   "insns": 6,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$F430",
+   "name": "GenerateRandStatIncrease",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$F4E8",
+   "name": "loc_F4E8",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$F4F8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$F4F8",
+   "name": "loc_F4F8",
+   "insns": 48,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$F550",
+   "name": "loc_F550",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$F570"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$F570",
+   "name": "loc_F570",
+   "insns": 22,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$F5AC",
+   "name": "CheckPrepareWindows",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CCF76",
+    "$CF342"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$F5EE",
+   "name": "WindowsIndexTable",
+   "insns": 6,
+   "via": [
+    "imm"
+   ],
+   "calls": [
+    "$FB56",
+    "$110EE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$F7F2",
+   "name": "sub_F7F2",
+   "insns": 22,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$11064"
+   ],
+   "tails": [
+    "$F83A",
+    "$1132A"
+   ]
+  },
+  {
+   "entry": "$F83A",
+   "name": "loc_F83A",
+   "insns": 29,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$F948",
+   "name": "loc_F948",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$F95A"
+   ]
+  },
+  {
+   "entry": "$F95A",
+   "name": "loc_F95A",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$CCEC6"
+   ]
+  },
+  {
+   "entry": "$F972",
+   "name": "sub_F972",
+   "insns": 68,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$F948",
+    "$11064"
+   ],
+   "tails": [
+    "$1132A"
+   ]
+  },
+  {
+   "entry": "$FB56",
+   "name": "loc_FB56",
+   "insns": 59,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$FC00",
+    "$CBD3C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$FC00",
+   "name": "loc_FC00",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$FD50",
+   "name": "loc_FD50",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$1135A"
+   ],
+   "tails": [
+    "$1135A"
+   ]
+  },
+  {
+   "entry": "$FF18",
+   "name": "loc_FF18",
+   "insns": 2,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$FF1C"
+   ]
+  },
+  {
+   "entry": "$FF1C",
+   "name": "loc_FF1C",
+   "insns": 29,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$11364",
+    "$CCEC6"
+   ],
+   "tails": [
+    "$CCEC6"
+   ]
+  },
+  {
+   "entry": "$FF34",
+   "name": "sub_FF34",
+   "insns": 68,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$FF18",
+    "$11064",
+    "$CEEF6"
+   ],
+   "tails": [
+    "$1132A"
+   ]
+  },
+  {
+   "entry": "$10000",
+   "name": "loc_10000",
+   "insns": 24,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$1135A"
+   ],
+   "tails": [
+    "$1135A"
+   ]
+  },
+  {
+   "entry": "$10110",
+   "name": "loc_10110",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$1135A"
+   ],
+   "tails": [
+    "$1135A"
+   ]
+  },
+  {
+   "entry": "$1032E",
+   "name": "loc_1032E",
+   "insns": 30,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$11364",
+    "$CCEC6"
+   ],
+   "tails": [
+    "$CCEC6"
+   ]
+  },
+  {
+   "entry": "$10348",
+   "name": "sub_10348",
+   "insns": 39,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$1032E",
+    "$CEF6A"
+   ],
+   "tails": [
+    "$11064"
+   ]
+  },
+  {
+   "entry": "$10480",
+   "name": "sub_10480",
+   "insns": 8,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1051C",
+   "name": "loc_1051C",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CCF28"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$10528",
+   "name": "sub_10528",
+   "insns": 22,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$11028",
+    "$1132A"
+   ]
+  },
+  {
+   "entry": "$10A64",
+   "name": "loc_10A64",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$10B38",
+   "name": "loc_10B38",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$10E8E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$10E8E",
+   "name": "loc_10E8E",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$CCEC6"
+   ]
+  },
+  {
+   "entry": "$10EA6",
+   "name": "sub_10EA6",
+   "insns": 58,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$10F86",
+   "name": "loc_10F86",
+   "insns": 15,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CCEDA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$10FFA",
+   "name": "sub_10FFA",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$CCEC6"
+   ]
+  },
+  {
+   "entry": "$11010",
+   "name": "loc_11010",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$11028",
+   "name": "loc_11028",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$11060",
+   "name": "loc_11060",
+   "insns": 1,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$11064"
+   ]
+  },
+  {
+   "entry": "$11064",
+   "name": "loc_11064",
+   "insns": 28,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF432"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$110C0",
+   "name": "JmpTo_CloseCurrentWindow",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF432"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$110C6",
+   "name": "CloseAllWindows",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF54E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$110EE",
+   "name": "CheckLoadScript",
+   "insns": 126,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$11272",
+    "$1129A",
+    "$CCCB2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$1124E",
+   "name": "sub_1124E",
+   "insns": 96,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$11272",
+    "$1129A",
+    "$CCCB2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$11270",
+   "name": "sub_11270",
+   "insns": 1,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$11272",
+   "name": "Script_ProcessItemEnemyNames",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD988"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$11278",
+   "name": "sub_11278",
+   "insns": 14,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$1129A"
+   ]
+  },
+  {
+   "entry": "$1129A",
+   "name": "Script_ProcessTechNames",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD988"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$112A0",
+   "name": "sub_112A0",
+   "insns": 14,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$112C4",
+   "name": "loc_112C4",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$112D6"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$112D6",
+   "name": "loc_112D6",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$112FC"
+   ],
+   "tails": [
+    "$112FC"
+   ]
+  },
+  {
+   "entry": "$112FC",
+   "name": "loc_112FC",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$1132A",
+   "name": "LoadCursorInWindows",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF4EE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$1135A",
+   "name": "loc_1135A",
+   "insns": 26,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$11364",
+   "name": "loc_11364",
+   "insns": 25,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$113A6",
+   "name": "Meseta_ConvertToDecimal",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$113B8"
+   ]
+  },
+  {
+   "entry": "$113B0",
+   "name": "Exp_ConvertToDecimal",
+   "insns": 2,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$113B8"
+   ]
+  },
+  {
+   "entry": "$113B8",
+   "name": "StartDecimalConversion2",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$116A4",
+   "name": "LoadDynWindowsInRam",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$116BA",
+   "name": "ProcessRandomBattle",
+   "insns": 113,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$116C0",
+   "name": "sub_116C0",
+   "insns": 114,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$11808",
+   "name": "RenderCharSprites",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$11868"
+   ],
+   "tails": [
+    "$11868"
+   ]
+  },
+  {
+   "entry": "$1183A",
+   "name": "loc_1183A",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$11868"
+   ],
+   "tails": [
+    "$11868"
+   ]
+  },
+  {
+   "entry": "$11868",
+   "name": "loc_11868",
+   "insns": 36,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$118F4",
+   "name": "loc_118F4",
+   "insns": 38,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9886",
+   "name": "SoundDriverInput",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B98B4"
+   ],
+   "tails": [
+    "$B98B4"
+   ]
+  },
+  {
+   "entry": "$B98B4",
+   "name": "loc_B98B4",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B98DA",
+    "$BA364",
+    "$BA3CC",
+    "$BA622",
+    "$BA726"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B98DA",
+   "name": "UpdateTracks",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9938"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9938",
+   "name": "UpdateTrack",
+   "insns": 97,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9A1C",
+    "$B9A94",
+    "$B9AD2",
+    "$B9B48",
+    "$B9BA0",
+    "$B9BCE",
+    "$B9BE2",
+    "$B9C34",
+    "$B9CEC",
+    "$B9D86",
+    "$B9DA2",
+    "$B9DB2",
+    "$B9EBA",
+    "$B9EDE",
+    "$BA916",
+    "$BAA56"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9A1C",
+   "name": "ProcFMTrack",
+   "insns": 31,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9BCE",
+    "$B9BE2",
+    "$B9EBA",
+    "$B9EDE",
+    "$BA2FA",
+    "$BA954"
+   ],
+   "tails": [
+    "$B9BE2"
+   ]
+  },
+  {
+   "entry": "$B9A94",
+   "name": "ProcFMTrack_Sld",
+   "insns": 31,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9BCE",
+    "$B9BE2",
+    "$B9EBA",
+    "$B9EDE",
+    "$BA2FA",
+    "$BA954"
+   ],
+   "tails": [
+    "$B9BE2"
+   ]
+  },
+  {
+   "entry": "$B9AD2",
+   "name": "DoPitchSlide",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9B48",
+   "name": "ProcFMTrack_Raw",
+   "insns": 19,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9BCE",
+    "$B9BE2",
+    "$B9EBA",
+    "$B9EDE",
+    "$BA34A",
+    "$BA954"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9BA0",
+   "name": "ProcFMTrack_RS",
+   "insns": 19,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9BCE",
+    "$B9BE2",
+    "$B9EBA",
+    "$B9EDE",
+    "$BA34A",
+    "$BA954"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9BCE",
+   "name": "TickMultiplier",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9BE2",
+   "name": "FinishTrkUpdate",
+   "insns": 19,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9C26"
+   ],
+   "tails": [
+    "$B9C26"
+   ]
+  },
+  {
+   "entry": "$B9C26",
+   "name": "loc_B9C26",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9C34",
+   "name": "StartPanAnim",
+   "insns": 55,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA9EC"
+   ],
+   "tails": [
+    "$BA9EC"
+   ]
+  },
+  {
+   "entry": "$B9CEC",
+   "name": "ExecPanAnim",
+   "insns": 40,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA9EC"
+   ],
+   "tails": [
+    "$BA9EC"
+   ]
+  },
+  {
+   "entry": "$B9D86",
+   "name": "DoNoteStop",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9EBA",
+    "$BA954"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9DA2",
+   "name": "ExecModEnv",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$B9DB2"
+   ]
+  },
+  {
+   "entry": "$B9DB2",
+   "name": "SendFMFreq_A",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9DD2"
+   ],
+   "tails": [
+    "$B9DD2"
+   ]
+  },
+  {
+   "entry": "$B9DD2",
+   "name": "DoModEnv",
+   "insns": 66,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA5CC",
+    "$BA9EC",
+    "$BAA04"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9EBA",
+   "name": "GetTrkPointer",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9EDE",
+   "name": "cfHandler",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$B9EF2",
+    "$B9EF6",
+    "$B9EFA",
+    "$B9EFE",
+    "$B9F02",
+    "$B9F06",
+    "$B9F0A",
+    "$B9F0E",
+    "$B9F12",
+    "$B9F16",
+    "$B9F1A",
+    "$B9F1E",
+    "$B9F22",
+    "$B9F26",
+    "$B9F2A",
+    "$B9F2E",
+    "$B9F32",
+    "$B9F36",
+    "$B9F3A",
+    "$B9F3E",
+    "$B9F42",
+    "$B9F46",
+    "$B9F4A",
+    "$B9F4E",
+    "$B9F52",
+    "$B9F56",
+    "$B9F5A",
+    "$B9F5E",
+    "$B9F62",
+    "$B9F66",
+    "$B9F6A",
+    "$B9F6E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9EF2",
+   "name": "cfJumpTable",
+   "insns": 67,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$BA5CC",
+    "$BA7B4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9EF6",
+   "name": "sub_B9EF6",
+   "insns": 13,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$BA776",
+    "$BA954"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9EFA",
+   "name": "sub_B9EFA",
+   "insns": 3,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9EFE",
+   "name": "sub_B9EFE",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F02",
+   "name": "sub_B9F02",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F06",
+   "name": "sub_B9F06",
+   "insns": 13,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F0A",
+   "name": "sub_B9F0A",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F0E",
+   "name": "sub_B9F0E",
+   "insns": 6,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$BA954"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9F12",
+   "name": "sub_B9F12",
+   "insns": 50,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$BA776",
+    "$BA8AE",
+    "$BA954"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9F16",
+   "name": "sub_B9F16",
+   "insns": 3,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F1A",
+   "name": "sub_B9F1A",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": [
+    "$BA9EC"
+   ]
+  },
+  {
+   "entry": "$B9F1E",
+   "name": "sub_B9F1E",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": [
+    "$BA9EC"
+   ]
+  },
+  {
+   "entry": "$B9F22",
+   "name": "sub_B9F22",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": [
+    "$BA8AE"
+   ]
+  },
+  {
+   "entry": "$B9F26",
+   "name": "sub_B9F26",
+   "insns": 3,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F2A",
+   "name": "sub_B9F2A",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F2E",
+   "name": "sub_B9F2E",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$BA5CC",
+    "$BA832"
+   ],
+   "tails": [
+    "$BA1B6"
+   ]
+  },
+  {
+   "entry": "$B9F32",
+   "name": "sub_B9F32",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": [
+    "$BA8AE"
+   ]
+  },
+  {
+   "entry": "$B9F36",
+   "name": "sub_B9F36",
+   "insns": 2,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F3A",
+   "name": "sub_B9F3A",
+   "insns": 12,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$BA776",
+    "$BA954"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$B9F3E",
+   "name": "sub_B9F3E",
+   "insns": 5,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F42",
+   "name": "sub_B9F42",
+   "insns": 3,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F46",
+   "name": "sub_B9F46",
+   "insns": 3,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F4A",
+   "name": "sub_B9F4A",
+   "insns": 9,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F4E",
+   "name": "sub_B9F4E",
+   "insns": 19,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F52",
+   "name": "sub_B9F52",
+   "insns": 15,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F56",
+   "name": "sub_B9F56",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F5A",
+   "name": "sub_B9F5A",
+   "insns": 3,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F5E",
+   "name": "sub_B9F5E",
+   "insns": 4,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F62",
+   "name": "sub_B9F62",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F66",
+   "name": "sub_B9F66",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F6A",
+   "name": "sub_B9F6A",
+   "insns": 10,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$B9F6E",
+   "name": "sub_B9F6E",
+   "insns": 7,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": [
+    "$BAA04"
+   ]
+  },
+  {
+   "entry": "$BA002",
+   "name": "cf_SetFMVol",
+   "insns": 4,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [
+    "$BA8AE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA060",
+   "name": "cf_SetLFOSpd",
+   "insns": 3,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": [
+    "$BAA04"
+   ]
+  },
+  {
+   "entry": "$BA148",
+   "name": "cf_unused",
+   "insns": 2,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA1B6",
+   "name": "JmpTo_SetFMIns",
+   "insns": 1,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$BA832"
+   ]
+  },
+  {
+   "entry": "$BA2FA",
+   "name": "GetFrequency_A",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA332"
+   ],
+   "tails": [
+    "$BA332",
+    "$BA954"
+   ]
+  },
+  {
+   "entry": "$BA332",
+   "name": "GetFMFreq",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA34A",
+   "name": "ReadRawFreq",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA364",
+   "name": "DoSoundQueue",
+   "insns": 27,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA3CC",
+   "name": "PlaySoundID",
+   "insns": 109,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA420",
+    "$BA424",
+    "$BA5CC",
+    "$BA5E4",
+    "$BA656",
+    "$BA79E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA420",
+   "name": "CmdJumpTable",
+   "insns": 18,
+   "via": [
+    "indirect"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA424",
+   "name": "sub_BA424",
+   "insns": 20,
+   "via": [
+    "indirect"
+   ],
+   "calls": [
+    "$BA776",
+    "$BA954"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA5CC",
+   "name": "SndDrv_ReadPtr",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA5E4",
+   "name": "SilenceAll",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA7B4",
+    "$BA7F4",
+    "$BAA04"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA622",
+   "name": "DoTempo",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA656",
+   "name": "loc_BA656",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA776",
+    "$BA954"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA726",
+   "name": "DoFading",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA8AE"
+   ],
+   "tails": [
+    "$BA5E4"
+   ]
+  },
+  {
+   "entry": "$BA776",
+   "name": "RestoreBGMChn",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA1B6",
+    "$BA5CC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA79E",
+   "name": "SetMaxRelRate",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA9EC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA7B4",
+   "name": "SilenceFM",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA9EC",
+    "$BAA0E",
+    "$BAA56"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA7F4",
+   "name": "SilencePSG",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA832",
+   "name": "SetFMIns",
+   "insns": 38,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA98C",
+    "$BAA92"
+   ],
+   "tails": [
+    "$BA8AE"
+   ]
+  },
+  {
+   "entry": "$BA8AE",
+   "name": "RefreshVolume",
+   "insns": 29,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA9EC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA916",
+   "name": "DoNoteOn_A",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA940"
+   ],
+   "tails": [
+    "$BA940"
+   ]
+  },
+  {
+   "entry": "$BA940",
+   "name": "DoNoteOn",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BAA04"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA954",
+   "name": "DoNoteOff_A",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BA97E"
+   ],
+   "tails": [
+    "$BA97E"
+   ]
+  },
+  {
+   "entry": "$BA97E",
+   "name": "FMNoteOff",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BAA04"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BA98C",
+   "name": "loc_BA98C",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$BA9EC",
+   "name": "WriteFMIorII",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$BAA04",
+    "$BAA56"
+   ]
+  },
+  {
+   "entry": "$BAA04",
+   "name": "WriteFM1Main",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$BAA0E"
+   ]
+  },
+  {
+   "entry": "$BAA0E",
+   "name": "WriteFMI",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BAA92"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BAA56",
+   "name": "WriteFMII",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$BAA92"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$BAA92",
+   "name": "StopZ80",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CBD3C",
+   "name": ".continue",
+   "insns": 99,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$11272",
+    "$1129A",
+    "$CCCB2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CBD9E",
+   "name": "VWF_Draw_Stock",
+   "insns": 27,
+   "via": [
+    "unreferenced"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CBDAC",
+   "name": "VWF_NewLine",
+   "insns": 58,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CBF4A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CBE5E",
+   "name": "Ending_Window",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CBE78",
+   "name": "VWF_Glyph",
+   "insns": 45,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CBEEE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CBEEE",
+   "name": "VWF_Upload",
+   "insns": 30,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CBF4A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CBF4A",
+   "name": "VWF_VRAMWrite",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCC90",
+   "name": "CharNamesLongEnd",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCCB2",
+   "name": "Names_Insert",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCD42",
+   "name": "Names_UploadRAM",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCD5E",
+   "name": "Names_FontVRAM",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5E8E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CCD74",
+   "name": "Names_FontRAM",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$5F04",
+    "$CCD42"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CCD92",
+   "name": "Names_EntryInit",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCD9C",
+   "name": "Names_EntryMax",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCDB2",
+   "name": "Names_EntryLetter",
+   "insns": 30,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CCDF4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CCDF4",
+   "name": "Names_EntryEnd",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CCD9C",
+    "$CCE10"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CCE10",
+   "name": "Names_EntryAddr",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCE22",
+   "name": "Names_EntryStore",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCE44",
+   "name": "WT_InkRow",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCEB0",
+   "name": "WT_BuildingFont",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$CCD5E"
+   ]
+  },
+  {
+   "entry": "$CCEC6",
+   "name": "WT_LoopA3",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CCF28"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CCEDA",
+   "name": "WT_LoopA0",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CCF28"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CCF04",
+   "name": "WT_JobRun",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD01A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CCF28",
+   "name": "WT_Loop",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD01A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CCF46",
+   "name": "WT_TeleportArt",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CCF76",
+   "name": "WT_Prepare",
+   "insns": 55,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CD01A",
+   "name": "WT_Register",
+   "insns": 32,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CD06A",
+   "name": "WT_WindowDrawn",
+   "insns": 83,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD0E0",
+    "$CD338",
+    "$CD518",
+    "$CD598",
+    "$CD628",
+    "$CD64E",
+    "$CF3F6"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CD0E0",
+   "name": "WT_DrawWindow",
+   "insns": 159,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD38C",
+    "$CEFCA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CD338",
+   "name": "WT_StatsRoom",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CD38C",
+   "name": "WT_DrawRun",
+   "insns": 19,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD3C8"
+   ],
+   "tails": [
+    "$CD3C8"
+   ]
+  },
+  {
+   "entry": "$CD3C8",
+   "name": "WT_DrawPiece",
+   "insns": 116,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CCE44",
+    "$CD64E",
+    "$CD7FC",
+    "$CD82A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CD518",
+   "name": "WT_StackRedraw",
+   "insns": 44,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CD598",
+   "name": "WT_HudStart",
+   "insns": 42,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD65E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CD628",
+   "name": "WT_HudFresh",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CD64E",
+   "name": "WT_HudFloor",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$CD65E"
+   ]
+  },
+  {
+   "entry": "$CD65E",
+   "name": "WT_PoolSize",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD67A",
+    "$CD6C2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CD67A",
+   "name": "WT_Range",
+   "insns": 24,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CD6C2",
+   "name": "WT_PoolFor",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CD7FC",
+   "name": "WT_PoolTile",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD67A",
+    "$CD6C2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CD82A",
+   "name": "WT_Render",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD83E"
+   ],
+   "tails": [
+    "$CD83E"
+   ]
+  },
+  {
+   "entry": "$CD83E",
+   "name": "WT_RenderPlain",
+   "insns": 63,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD910",
+    "$CD988"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CD910",
+   "name": "WT_Glyph",
+   "insns": 48,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CD988",
+   "name": "LN_Lookup",
+   "insns": 27,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CEEF6",
+   "name": "TW_FieldArt",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CEF86",
+    "$CEF9A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CEF1A",
+   "name": "TW_BattleArt",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CEF86",
+    "$CEF9A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CEF40",
+   "name": "TW_UsedArt",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CEFA4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CEF6A",
+   "name": "TW_FullArt",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CEF86"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CEF86",
+   "name": "TW_CopyArt",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CEFA4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CEF9A",
+   "name": "TW_Header",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CEFA4",
+   "name": "TW_Forget",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CEFCA",
+   "name": "TW_FullLabel",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD38C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CF23E",
+   "name": "PM_IsPanel",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CF286",
+   "name": "PM_IsVariant",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CF2A8",
+   "name": "PM_Record",
+   "insns": 49,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF23E",
+    "$CF286",
+    "$CF3F6",
+    "$D08D2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CF342",
+   "name": "PM_Dispatch",
+   "insns": 475,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$11364",
+    "$113B0",
+    "$CD01A",
+    "$CF23E",
+    "$CF286",
+    "$CF3DC",
+    "$CF3F6",
+    "$CF518",
+    "$CF6B8",
+    "$CF6E0",
+    "$CF75E",
+    "$CF78E",
+    "$CFA60",
+    "$CFCFE",
+    "$D0490",
+    "$D04AA",
+    "$D09D6",
+    "$D0FA0",
+    "$D2D6C",
+    "$D41CC"
+   ],
+   "tails": [
+    "$1132A",
+    "$CF3DC",
+    "$D2E4E",
+    "$D2E8C",
+    "$D2EA6",
+    "$D2EB8",
+    "$D2F58",
+    "$D3048"
+   ]
+  },
+  {
+   "entry": "$CF3DC",
+   "name": "PM_Stock",
+   "insns": 1853,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D128",
+    "$F83A",
+    "$F948",
+    "$F95A",
+    "$FD50",
+    "$FF18",
+    "$FF1C",
+    "$10000",
+    "$10110",
+    "$1032E",
+    "$1051C",
+    "$10A64",
+    "$10B38",
+    "$10E8E",
+    "$10F86",
+    "$10FFA",
+    "$11010",
+    "$11028",
+    "$11060",
+    "$11064",
+    "$110EE",
+    "$112C4",
+    "$1135A",
+    "$11364",
+    "$113A6",
+    "$113B8",
+    "$CCD92",
+    "$CCD9C",
+    "$CCDB2",
+    "$CCF04",
+    "$CCF46",
+    "$CEEF6",
+    "$CEF1A",
+    "$CEF40",
+    "$CEF6A",
+    "$CFC6C",
+    "$D3528"
+   ],
+   "tails": [
+    "$F5EE",
+    "$F83A",
+    "$F95A",
+    "$FF1C",
+    "$10A64",
+    "$10B38",
+    "$11028",
+    "$11060",
+    "$11064",
+    "$110C6",
+    "$1132A",
+    "$113A6",
+    "$113B0"
+   ]
+  },
+  {
+   "entry": "$CF3F6",
+   "name": "PM_EquipMode",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CF432",
+   "name": "PM_CloseCount",
+   "insns": 62,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF3F6",
+    "$CFC6C",
+    "$D0BE0"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CF4EE",
+   "name": "PM_CursorPlace",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF3F6",
+    "$D2D20"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CF518",
+   "name": "PM_HideSprites",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CF54E",
+   "name": "PM_CloseAll",
+   "insns": 76,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF65A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CF65A",
+   "name": "PMA_Find",
+   "insns": 24,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CF6B8",
+   "name": "PM_ForgetRuns",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CF6E0",
+   "name": "PM_Fill",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CF75E",
+   "name": "PM_HPTP",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF78E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CF78E",
+   "name": "PM_PointsRow",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$1135A"
+   ],
+   "tails": [
+    "$1135A"
+   ]
+  },
+  {
+   "entry": "$CFA60",
+   "name": "PM_Decompress",
+   "insns": 52,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CFAEE",
+   "name": "PM_FieldFrame",
+   "insns": 100,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CFC22",
+    "$CFC6C",
+    "$CFD14",
+    "$CFF08",
+    "$D0A9E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CFC22",
+   "name": "PM_PlaneBBlank",
+   "insns": 68,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CFC6C",
+   "name": "PM_PlaneBBack",
+   "insns": 46,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$CFCFE",
+   "name": "PM_MistHide",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CFD42"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CFD14",
+   "name": "PM_MistBack",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CFD42",
+    "$CFDFA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CFD42",
+   "name": "PMM_Plane",
+   "insns": 64,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CFE7A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CFDFA",
+   "name": "PMM_Windows",
+   "insns": 43,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CFE7A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CFE7A",
+   "name": "PMM_Cell",
+   "insns": 49,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$8F70"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$CFF08",
+   "name": "PM_InWindow",
+   "insns": 25,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D009A",
+   "name": "TM_Open",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D00F0",
+   "name": "TM_Record",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0150",
+   "name": "OPT_GetBattle",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0164",
+   "name": "OPT_GetMessage",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0186",
+   "name": "OPT_FlashColor",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D019C",
+   "name": "OPT_HoldScale",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0150"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0234",
+   "name": "OPT_Record",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0414",
+   "name": "OPT_TintTile",
+   "insns": 45,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0490",
+   "name": "OPT_Get",
+   "insns": 36,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$D0150",
+    "$D0164"
+   ]
+  },
+  {
+   "entry": "$D04AA",
+   "name": "OPT_Set",
+   "insns": 95,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D071C",
+   "name": "BS_Gap",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0734",
+   "name": "BS_Arm",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0150"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0756",
+   "name": "BS_Redraw",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0150",
+    "$D07A8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0794",
+   "name": "BS_Snapshot",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D07A8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D07A8",
+   "name": "BS_Checksum",
+   "insns": 24,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D07EC",
+   "name": "PM_EquipQueue",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0800"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0800",
+   "name": "EQ_Filter",
+   "insns": 44,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D087A",
+   "name": "EQ_Restore",
+   "insns": 28,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D09D6"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D08D2",
+   "name": "EQ_Record",
+   "insns": 33,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D09D6",
+   "name": "EQ_Unpatch",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0A9E",
+   "name": "EQ_Frame",
+   "insns": 68,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF3F6",
+    "$D087A",
+    "$D09D6",
+    "$D0B74",
+    "$D0BE0",
+    "$D0C0E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0B74",
+   "name": "EQ_ShowSix",
+   "insns": 36,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0D12"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0BE0",
+   "name": "EQ_FindArt",
+   "insns": 15,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0C0E",
+   "name": "EQ_Simulate",
+   "insns": 71,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$AD4C",
+    "$ADBE",
+    "$D0CF4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0CF4",
+   "name": "EQ_ItemType",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0D12",
+   "name": "EQ_PutNumber",
+   "insns": 51,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0DA0"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0DA0",
+   "name": "EQ_NextCell",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0DBA",
+   "name": "EQ_StatAnim",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$9722",
+    "$CF3F6"
+   ],
+   "tails": [
+    "$9722"
+   ]
+  },
+  {
+   "entry": "$D0DD6",
+   "name": "EQ_Page1Marks",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0E1E",
+   "name": "SH_Frame",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$304",
+    "$4CA",
+    "$D1014",
+    "$D10E2"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0E4C",
+   "name": "SH_OpenList",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D113A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0E6E",
+   "name": "SH_OpenWho",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D113A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0E90",
+   "name": "SH_Close1",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D113A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0E98",
+   "name": "SH_Close2",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D113A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0EB6",
+   "name": "SH_Record",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D0FA0",
+   "name": "SH_LoadMarks",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0FDE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D0FDE",
+   "name": "SH_MarkTile",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1014",
+   "name": "SH_Marks",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1056",
+    "$D1092",
+    "$D113A",
+    "$D1174"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1056",
+   "name": "SH_Mark",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D11AE",
+    "$D11BC",
+    "$D11EA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1092",
+   "name": "SH_PutMark",
+   "insns": 27,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0DA0"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D10E2",
+   "name": "SH_Compare",
+   "insns": 30,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0B74",
+    "$D113A",
+    "$D115A",
+    "$D1174",
+    "$D11AE",
+    "$D11BC",
+    "$D11EA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D113A",
+   "name": "SH_Find",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D115A",
+   "name": "SH_Cursor",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1174",
+   "name": "SH_ListItem",
+   "insns": 19,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D113A",
+    "$D115A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D11AE",
+   "name": "SH_Record3",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D11BC",
+   "name": "SH_CanEquip",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D11EA",
+   "name": "SH_Evaluate",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0C0E",
+    "$D0CF4",
+    "$D1206"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1206",
+   "name": "SH_Hand",
+   "insns": 22,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1240"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1240",
+   "name": "SHH_try",
+   "insns": 22,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1456",
+   "name": "Popup_InitAndBuild",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$4CA"
+   ]
+  },
+  {
+   "entry": "$D1486",
+   "name": "Popup_Life",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0150"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D148C",
+   "name": "Popup_CheckEnemyAlive",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1556"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D14BE",
+   "name": "Popup_EnemyNormalDamage",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D156C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D14DE",
+   "name": "Popup_EnemyCalculateDamage",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98",
+    "$D156C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1532",
+   "name": "Popup_MegidCost",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D156C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1556",
+   "name": "Popup_RecordEnemy",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1704"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D156C",
+   "name": "Popup_RecordParty",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1704"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D159A",
+   "name": "Popup_ApplyHeal",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D156C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D15CA",
+   "name": "Popup_FullHealIfWell",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D15DC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D15D2",
+   "name": "Popup_ReviveHP",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D15DC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D15DC",
+   "name": "Popup_FullHeal",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D156C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1600",
+   "name": "Popup_SacrificeCaster",
+   "insns": 19,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D163C",
+   "name": "Popup_DrainHealParty",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D165C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D164C",
+   "name": "Popup_DrainHealEnemy",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D165C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D165C",
+   "name": "Popup_DrainHeal",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1556",
+    "$D156C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1690",
+   "name": "Popup_EnemyHeal20",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1556"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D16C0",
+   "name": "Popup_EnemyFullHeal",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1556"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D16E4",
+   "name": "Popup_EnemyInstantKill",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D156C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1704",
+   "name": "Popup_Store",
+   "insns": 35,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D177E",
+   "name": "Popup_Impact",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D17C4",
+   "name": "Popup_CastEffect",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D17F8",
+   "name": "Popup_ClosePlate",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1822",
+   "name": "Popup_ProcessPending",
+   "insns": 56,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1486",
+    "$D17F8",
+    "$D18CE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D18CE",
+   "name": "Popup_QueueWindows",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0794"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D18F6",
+   "name": "Popup_BuildSprites",
+   "insns": 86,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$4CA",
+    "$D1486",
+    "$D1822",
+    "$D1A04",
+    "$D1A72",
+    "$D1AB4",
+    "$D1B2A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1A04",
+   "name": "Popup_MoveToFront",
+   "insns": 21,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1A38"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1A38",
+   "name": "Popup_Reverse",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1A72",
+   "name": "Popup_AppendSprite",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1AB4",
+   "name": "Popup_LoadBoxArt",
+   "insns": 29,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1B2A",
+   "name": "Popup_Render",
+   "insns": 61,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1C80",
+   "name": "FH_Store",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1CA8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1C98",
+   "name": "FH_StoreAndStats",
+   "insns": 1,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1C80"
+   ],
+   "tails": [
+    "$D1C9C"
+   ]
+  },
+  {
+   "entry": "$D1C9C",
+   "name": "FH_ShowStats",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1CA8",
+   "name": "FH_QueueAtCurrentHP",
+   "insns": 25,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1CF8",
+   "name": "FH_StarMistLoop",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1C80",
+    "$D1C9C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1D1A",
+   "name": "FH_SarLoop",
+   "insns": 25,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1C80",
+    "$D20A4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1D60",
+   "name": "FH_NasakLoop",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1C80",
+    "$D20A4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1D84",
+   "name": "FH_MoonDewStore",
+   "insns": 9,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1C80"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1D9C",
+   "name": "FH_SakFinish",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D1C80",
+    "$D20A4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1DB2",
+   "name": "FH_InitAndBuild",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$4CA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1DE8",
+   "name": "FH_RunObjectsAndBuild",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$304",
+    "$CFAEE",
+    "$D1DFA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1DFA",
+   "name": "FH_BuildSprites",
+   "insns": 84,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$4CA",
+    "$CF518",
+    "$D1A04",
+    "$D1A72",
+    "$D1F06",
+    "$D1F7C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D1F06",
+   "name": "FH_LoadBoxArt",
+   "insns": 29,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D1F7C",
+   "name": "FH_Render",
+   "insns": 57,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2038",
+   "name": "Fix_LevelSpriteSlots",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2050",
+   "name": "Fix_BattleCursorInit",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D205E",
+   "name": "Fix_ShinbEscape",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$27AA"
+   ]
+  },
+  {
+   "entry": "$D2074",
+   "name": "Fix_TechSuccessRate",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D207E",
+   "name": "Fix_ClearEventFlags",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2098",
+   "name": "Fix_LevelScreenInit",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$116A4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D20A4",
+   "name": "Fix_FieldHealSound",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D20B6",
+   "name": "Fix_FieldAntiSound",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D20F6",
+   "name": "Fix_InventorGreeting",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D210E",
+   "name": "Fix_InventorGum",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$AECE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2120",
+   "name": "Fix_ScooterDisembark",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D213E",
+   "name": "Fix_TryRunRandom",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$6B98"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D21FE",
+   "name": "Fix_StealOnMotavia",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2212",
+   "name": "SearchEncounter_MarkMoved",
+   "insns": 2,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2288",
+   "name": "BattleBox_Record",
+   "insns": 49,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF2A8",
+    "$D00F0",
+    "$D019C",
+    "$D0234",
+    "$D0EB6",
+    "$D2C6A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2342",
+   "name": "BN_QueueNames",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D235A",
+   "name": "BattleBox_Floor",
+   "insns": 33,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D23D4"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D23D4",
+   "name": "BattleBox_TallUp",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2474",
+   "name": "Status_Deband",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2480",
+   "name": "Status_TPDrain",
+   "insns": 3,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D248E",
+   "name": "BM_BattleStart",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D24A8",
+   "name": "MAC_FrameBase",
+   "insns": 13,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2500",
+   "name": "BM_None",
+   "insns": 1,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2512",
+   "name": "BM_RoutinesEnd",
+   "insns": 4,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2526",
+   "name": "BM_Chosen",
+   "insns": 19,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D2A3E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2576",
+   "name": "BM_Fight",
+   "insns": 4,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D258A",
+   "name": "BM_Command",
+   "insns": 12,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D25BC",
+   "name": "BM_MacroChosen",
+   "insns": 14,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D2B9C",
+    "$D327A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D25FA",
+   "name": "BM_Retreat",
+   "insns": 3,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2608",
+   "name": "MAC_MenuEntry",
+   "insns": 23,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": [
+    "$D2638",
+    "$D2650",
+    "$D2676",
+    "$D26C6",
+    "$D26D4",
+    "$D2788",
+    "$D27CE",
+    "$D2884",
+    "$D2892",
+    "$D28BC",
+    "$D28EC",
+    "$D33B2",
+    "$D33C6",
+    "$D33D8",
+    "$D3432",
+    "$D3440",
+    "$D345C",
+    "$D3488",
+    "$D349C",
+    "$D350E"
+   ]
+  },
+  {
+   "entry": "$D2638",
+   "name": "MACF_None",
+   "insns": 1,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2650",
+   "name": "MACF_RoutinesEnd",
+   "insns": 8,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D2A3E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2676",
+   "name": "MACF_Slot",
+   "insns": 41,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D2A18",
+    "$D327A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D26C6",
+   "name": "MACF_Ask",
+   "insns": 3,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D26D4",
+   "name": "MACF_Answer",
+   "insns": 47,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D2A18"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2788",
+   "name": "MACF_Member",
+   "insns": 16,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D27CE",
+   "name": "MACF_Command",
+   "insns": 81,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D29CA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2884",
+   "name": "MACF_Notice",
+   "insns": 6,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2892",
+   "name": "MACF_Tech",
+   "insns": 61,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D29D8"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D28BC",
+   "name": "MACF_Item",
+   "insns": 60,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D29FA"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D28EC",
+   "name": "MACF_Target",
+   "insns": 59,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D29CA",
+   "name": "MAC_WhoRecord",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D29D8",
+   "name": "MAC_TechForMember",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D29FA",
+   "name": "MAC_ItemForMember",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2A18",
+   "name": "MAC_SlotAddr",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2A2A",
+   "name": "MAC_NewGame",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2A3E",
+   "name": "MAC_Ensure",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2A5A",
+   "name": "MAC_InParty",
+   "insns": 15,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2A8C",
+   "name": "MAC_EntryOK",
+   "insns": 56,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D29D8",
+    "$D29FA",
+    "$D2A5A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2B2C",
+   "name": "MAC_Has",
+   "insns": 16,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2B5A",
+   "name": "MAC_SlotInk",
+   "insns": 24,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D2A8C",
+    "$D2B2C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2B9C",
+   "name": "MAC_Apply",
+   "insns": 28,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D2A8C",
+    "$D2BF0",
+    "$D2C1E",
+    "$D2C3A"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2BF0",
+   "name": "MAC_Find",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2C1E",
+   "name": "MAC_Fields",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2C3A",
+   "name": "MAC_TargetOf",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D29D8",
+    "$D29FA",
+    "$D2C1E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2C6A",
+   "name": "MAC_Record",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D2DCE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2D20",
+   "name": "MAC_CursorPlace",
+   "insns": 12,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D2DCE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2D6C",
+   "name": "MAC_EditWindow",
+   "insns": 27,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D2DCE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2DCE",
+   "name": "MAC_Editing",
+   "insns": 17,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2E30",
+   "name": "MAC_CursorEntry",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D2E4E",
+   "name": "BM_Window",
+   "insns": 19,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$1132A",
+    "$D2E30"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D2E8C",
+   "name": "MAC_CmdsWindow",
+   "insns": 20,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D2E30"
+   ],
+   "tails": [
+    "$1132A"
+   ]
+  },
+  {
+   "entry": "$D2EA6",
+   "name": "MAC_MembersWindow",
+   "insns": 63,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$CF6B8",
+    "$D2E30"
+   ],
+   "tails": [
+    "$1132A"
+   ]
+  },
+  {
+   "entry": "$D2EB8",
+   "name": "MAC_TargetWindow",
+   "insns": 64,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$CF6B8",
+    "$D2E30"
+   ],
+   "tails": [
+    "$1132A"
+   ]
+  },
+  {
+   "entry": "$D2F58",
+   "name": "MAC_SlotsWindow",
+   "insns": 82,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$1132A",
+    "$CD01A",
+    "$CF6B8",
+    "$D2A18",
+    "$D2B5A",
+    "$D2E30",
+    "$D318C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D3048",
+   "name": "MAC_ViewWindow",
+   "insns": 55,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$CD01A",
+    "$CF6B8",
+    "$D30EE"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D30EE",
+   "name": "MAC_ViewLines",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D2A18",
+    "$D310E"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D310E",
+   "name": "MAC_LinesOf",
+   "insns": 20,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D2A8C",
+    "$D313C"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D313C",
+   "name": "MAC_CommandText",
+   "insns": 27,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D318C",
+   "name": "MAC_Reserve",
+   "insns": 52,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CD64E",
+    "$D30EE",
+    "$D3230"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D3230",
+   "name": "MAC_LinesTiles",
+   "insns": 27,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D327A",
+   "name": "MAC_Release",
+   "insns": 18,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$CF6B8",
+    "$D32C6"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D32C6",
+   "name": "MAC_Restore",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D33B2",
+   "name": "FS_RoutinesEnd",
+   "insns": 4,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D33C6",
+   "name": "FS_Slots",
+   "insns": 4,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D33D8",
+   "name": "FS_Picked",
+   "insns": 21,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D3432",
+   "name": "FS_Ask",
+   "insns": 3,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D3440",
+   "name": "FS_Answer",
+   "insns": 7,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D345C",
+   "name": "FS_Name",
+   "insns": 10,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D3514"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D3488",
+   "name": "FS_Naming",
+   "insns": 4,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D349C",
+   "name": "FS_Write",
+   "insns": 26,
+   "via": [
+    "data"
+   ],
+   "calls": [
+    "$D610",
+    "$D3514"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D350E",
+   "name": "FS_Done",
+   "insns": 1,
+   "via": [
+    "data"
+   ],
+   "calls": [],
+   "tails": [
+    "$110C6"
+   ]
+  },
+  {
+   "entry": "$D3514",
+   "name": "FS_Blank",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D3528",
+   "name": "FS_NameLetter",
+   "insns": 42,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D35B0",
+   "name": "LH_StrikeMaps",
+   "insns": 44,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D363E",
+   "name": "LH_EndAction",
+   "insns": 10,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D41CC",
+   "name": "PO_DrawSetting",
+   "insns": 110,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0414",
+    "$D0490"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D431A",
+   "name": "PO_SpeedUp",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D4332",
+   "name": "PO_SpeedDown",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D434A",
+   "name": "PO_SpeedLeft",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D4362",
+   "name": "PO_SpeedRight",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D437A",
+   "name": "PO_StepFrames",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D4392",
+   "name": "PO_ScrollUp",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D43AA",
+   "name": "PO_ScrollDown",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D43C2",
+   "name": "PO_ScrollLeft",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D43DA",
+   "name": "PO_ScrollRight",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D43F2",
+   "name": "PO_AlarmTimer",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D440A",
+   "name": "PO_CamTop",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D4422",
+   "name": "PO_CamBottom",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D443A",
+   "name": "PO_CamLeft",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D4452",
+   "name": "PO_CamRight",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D446A",
+   "name": "PO_HurtTimer",
+   "insns": 6,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D4482",
+   "name": "PO_Rewards",
+   "insns": 7,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D4494"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D4494",
+   "name": "PO_Multiply",
+   "insns": 14,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D44BC",
+   "name": "PO_DivExp",
+   "insns": 5,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D44CA",
+   "name": "PO_FadeWait",
+   "insns": 8,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D0150"
+   ],
+   "tails": [
+    "$6B8C"
+   ]
+  },
+  {
+   "entry": "$D44E6",
+   "name": "PO_NewGame",
+   "insns": 4,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  }
+ ],
+ "unreferenced_runs": [
+  [
+   "$2B4",
+   "$2B6"
+  ],
+  [
+   "$2BC",
+   "$2BE"
+  ],
+  [
+   "$2C4",
+   "$2C6"
+  ],
+  [
+   "$2CC",
+   "$2CE"
+  ],
+  [
+   "$2D4",
+   "$2D6"
+  ],
+  [
+   "$2DC",
+   "$2DE"
+  ],
+  [
+   "$2E4",
+   "$2E6"
+  ],
+  [
+   "$2818",
+   "$2836"
+  ],
+  [
+   "$2BEC",
+   "$2C28"
+  ],
+  [
+   "$3340",
+   "$3386"
+  ],
+  [
+   "$3B2C",
+   "$3BB8"
+  ],
+  [
+   "$58B0",
+   "$58B2"
+  ],
+  [
+   "$5BEA",
+   "$5C0A"
+  ],
+  [
+   "$60BE",
+   "$60C8"
+  ],
+  [
+   "$825A",
+   "$8266"
+  ],
+  [
+   "$95A6",
+   "$95AE"
+  ],
+  [
+   "$961C",
+   "$9666"
+  ],
+  [
+   "$9A0C",
+   "$9A1E"
+  ],
+  [
+   "$A434",
+   "$A440"
+  ],
+  [
+   "$A44C",
+   "$A48A"
+  ],
+  [
+   "$AA6E",
+   "$AA88"
+  ],
+  [
+   "$AA94",
+   "$AAAA"
+  ],
+  [
+   "$AAB8",
+   "$AABC"
+  ],
+  [
+   "$B3B6",
+   "$B3EA"
+  ],
+  [
+   "$BA5A",
+   "$BA5C"
+  ],
+  [
+   "$BBF0",
+   "$BBF2"
+  ],
+  [
+   "$BD86",
+   "$BD88"
+  ],
+  [
+   "$C1F0",
+   "$C1FC"
+  ],
+  [
+   "$CA74",
+   "$CA76"
+  ],
+  [
+   "$D2D6",
+   "$D2EA"
+  ],
+  [
+   "$EB2E",
+   "$EBBC"
+  ],
+  [
+   "$F7F2",
+   "$F7F4"
+  ],
+  [
+   "$F972",
+   "$F984"
+  ],
+  [
+   "$FF34",
+   "$FF46"
+  ],
+  [
+   "$10348",
+   "$1035A"
+  ],
+  [
+   "$10480",
+   "$10488"
+  ],
+  [
+   "$10528",
+   "$1053C"
+  ],
+  [
+   "$10EA6",
+   "$10EB8"
+  ],
+  [
+   "$1124E",
+   "$11250"
+  ],
+  [
+   "$11270",
+   "$11272"
+  ],
+  [
+   "$11278",
+   "$1129A"
+  ],
+  [
+   "$112A0",
+   "$112C4"
+  ],
+  [
+   "$116C0",
+   "$116DA"
+  ],
+  [
+   "$BA002",
+   "$BA00E"
+  ],
+  [
+   "$BA060",
+   "$BA06A"
+  ],
+  [
+   "$BA148",
+   "$BA152"
+  ],
+  [
+   "$CBD9E",
+   "$CBDAC"
+  ]
+ ]
+}

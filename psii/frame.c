@@ -8,14 +8,11 @@
 #include <stddef.h>
 
 #include "bus.h"
-#include "cheats.h"
 #include "frame.h"
-#include "quicksave.h"
 #include "m68k.h"
 #include "slots.h"
 #include "sound.h"
 #include "speed.h"
-#include "modern.h"
 #include "vdp.h"
 #include "wide.h"
 #include "widemap.h"
@@ -43,7 +40,6 @@ void frame_run(void) {
             vdp_compose_line(&line, &frame_pixels[y * VDP_MAX_W], w);
         }
         platform_frame(frame_pixels, w, h);
-        psii_quicksave_frame();
     } else {
         int planes = psii_wide_use_planes();
         vdp_margin_entry = planes ? psii_widemap_entry : NULL;
@@ -76,10 +72,8 @@ void frame_run(void) {
         }
         (void)right;
         platform_frame(frame_pixels, out_w, h);
-        psii_quicksave_frame();
     }
     if (!hidden) {
-        psii_modern_update();
         psii_wide_note(frame_count);
         frame_count++;
     }
@@ -94,7 +88,6 @@ void frame_run(void) {
         int n = sound_end_frame(&audio);
         platform_audio(audio, n);
     }
-    psii_cheat_apply();
     psii_slots_after_frame(bus_sram_dirty, bus_sram);
 }
 
