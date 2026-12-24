@@ -31,8 +31,12 @@ int main(void) {
     expect("clamp: off the right", E(ram, 0, 420, 0), -2);
     expect("clamp: inside", E(ram, 0, -4, 0), 0x00AA);
     w16(ram, 0xF712, 0x8000);
-    expect("fixed map", E(ram, 0, -4, 0), -1);
-    w16(ram, 0xF712, 0x40);
+    expect("fixed foreground", E(ram, 0, -4, 0), -1);
+    /* the dungeons: the foreground fixed, the floor still read from its map */
+    ram[0x9000 + 3] = 5;                  /* the same chunk in plane B's layout */
+    w16(ram, 0xF712, 0x8001);
+    expect("floor under a fixed foreground", E(ram, 1, -4, 0), 0x00AA);
+    w16(ram, 0xF712, 0x4001);
     expect("fixed background", E(ram, 1, -4, 0), -1);
     /* the VDP a step behind the camera: same tile as the plane drew, not the camera's */
     w16(ram, 0xF712, 0); w16(ram, 0xF71A, 101);                  /* the camera moved one pixel on */

@@ -1,7 +1,8 @@
 #include "widemap.h"
 #include "m68k.h"
 
-#define FLAGS_ADDR   0xF712u   /* 0: the map wraps. Non-zero: the camera clamps. Bit 15: fixed 512x256. Bit 6: plane B fixed. */
+#define FLAGS_ADDR   0xF712u   /* 0: the map wraps. Non-zero: the camera clamps. Bit 15: plane A is a fixed
+                                * 512x256 picture (the dungeons' pipes). Bit 14: plane B is. */
 #define CHUNKPTR     0xF714u   /* long: address of the chunk table */
 #define CAM_Y_FG     0xF718u
 #define CAM_X_FG     0xF71Au
@@ -16,8 +17,9 @@ static unsigned w16(const uint8_t *r, unsigned a) { return (unsigned)r[a] << 8 |
 
 int clim_widemap_entry_for(const uint8_t *ram, int plane, int x, int y, int px, int py) {
     unsigned flags = w16(ram, FLAGS_ADDR);
-    if (flags & 0x8000u) return -1;                 /* a fixed 512x256 map: the plane holds all of it */
-    if (plane == 1 && (flags & 0x40u)) return -1;   /* background that does not scroll */
+    /* A fixed plane is whole in the VDP. The other one still scrolls over its map (loc_8E00). */
+    if (plane == 0 && (flags & 0x8000u)) return -1;
+    if (plane == 1 && (flags & 0x4000u)) return -1;
 
     unsigned max_x = w16(ram, MAX_X), max_y = w16(ram, MAX_Y);
     if (max_x < 32 || max_y < 32 || (max_x & 31) || (max_y & 31)) return -1;

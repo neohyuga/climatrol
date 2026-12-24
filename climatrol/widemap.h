@@ -11,7 +11,7 @@
  *
  * ram is the 64 KB work RAM ($FFFF0000). plane: 0 = A (foreground), 1 = B.
  * x, y: screen pixel (x outside 0..319). px, py: the plane pixel the VDP drew there (its scroll). Returns a name-table word, -1 to use
- * the plane as it is (fixed 512x256 maps, background that does not scroll), or
+ * the plane as it is (a plane fixed as a 512x256 picture), or
  * -2 for the backdrop (beyond the edge of a map that does not wrap). */
 int clim_widemap_entry_for(const uint8_t *ram, int plane, int x, int y, int px, int py);
 
