@@ -1,0 +1,72 @@
+# Features
+
+## A launcher that looks like the game
+
+![The launcher](images/00-launcher.png)
+
+Blue windows, the game's red cursor and yellow highlights, a pixel font, and an original scene of the Climatrol
+tower over the battle grid. It works with a keyboard, a gamepad, a mouse or touch.
+
+![The launcher's settings](images/00-launcher-settings.png)
+
+## Widescreen, 16:9 or 21:9
+
+Towns, the world maps and dungeons show more of the map, and nothing is stretched. Battles, menus, cutscenes and
+the insides of buildings keep the original width.
+
+![A dungeon in 21:9](images/02-widescreen-dungeon-21x9.png)
+
+## Save anywhere on the map
+
+The field menu has two new entries, **Save** and **Bestiary**.
+
+![The field menu with Save and Bestiary](images/03-field-menu.png)
+
+Save in a town, out in the field or deep in a dungeon, using the game's own save slots, and Continue puts the
+party where it stood. (Not inside buildings, battles or scenes.)
+
+![Saving inside a dungeon](images/04-save-in-dungeon.png)
+
+## Play it your way
+
+Press Start on the field for the Options window:
+
+- **EXP** and **Meseta**: separate multipliers, 1x to 10x.
+- **Encounters**: random battles at 0%, 25%, 50%, 100% or 200%. Story and boss battles are unchanged.
+- **Walk Speed**, **Center View** and **Hit Flashes**.
+- **Usable Gear**, **Item Info** and **Tech Info**, described below.
+- Battle Speed, Message Speed and Damage Flash, from the retranslation.
+
+![The Options window](images/05-options.png)
+
+## Bestiary
+
+Every enemy you have met, with its HP, Attack, Defense, Agility, EXP, Meseta and how many you have defeated.
+
+![The Bestiary list](images/06-bestiary.png)
+
+Press C to see the enemy, drawn from your own ROM; left and right play its attack and technique animations. (The counts in these two pictures are sample data.)
+
+![An enemy picture in the Bestiary](images/07-bestiary-picture.png)
+
+## Know what you are buying
+
+Gear that would be an upgrade is shown in yellow, and items and techniques come with a short description.
+
+![Yellow upgrades and an item description in the armor shop](images/08-shop-upgrades-descriptions.png)
+
+## A better game underneath
+
+The game Climatrol runs is ExcalZ's English retranslation: a new script from the Japanese, proportional text,
+full-length names, menus, shops and battle macros in the style of Phantasy Star IV, and damage pop-ups. It
+includes FlamePurge's *Improvement*: bug fixes, faster walking and battles, and a **rebalance** of equipment,
+shops and techniques. The rebalance is on, so the game does not play exactly like the 1989 release.
+
+![A battle](images/09-battle.png)
+
+## And also
+
+- **Fast forward** at 2x and 4x, while the music and sound effects keep their normal speed.
+- **Your own music**: add a WAV file or a zip of WAVs from the launcher.
+- **Gamepads**, keyboard, and on-screen touch controls on touchscreens (not on the Switch).
+- Integer scaling and fullscreen.
