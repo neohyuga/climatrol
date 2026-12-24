@@ -143,7 +143,7 @@ if(NINTENDO_SWITCH)
   # Homebrew .nro (devkitA64 + libnx + switch-sdl2): packaging/build-switch.sh builds the climatrol_switch target.
   # SDL3 has no public Switch port, so the launcher's SDL3 calls go through climatrol/sdl3_on_sdl2.h (CLIM_SWITCH).
   add_executable(climatrol_switch climatrol/platform_switch.c climatrol/padmap.c climatrol/wincfg.c climatrol/settings.c climatrol/touch.c climatrol/menu.c
-    climatrol/launcher.c climatrol/font_switch.c)
+    climatrol/launcher.c climatrol/launcher_art.c climatrol/font_switch.c)
   target_include_directories(climatrol_switch PRIVATE ${DEVKITPRO}/portlibs/switch/include/SDL2 ${CMAKE_SOURCE_DIR}/third_party/stb)
   target_link_libraries(climatrol_switch PRIVATE clim_hw clim_code clim_hw SDL2 EGL glapi drm_nouveau nx)
   target_compile_definitions(climatrol_switch PRIVATE CLIM_VERSION="${CLIM_GIT_REV}"
@@ -159,7 +159,7 @@ endif()
 
 find_package(SDL3 CONFIG)
 if(SDL3_FOUND)
-  set(CLIM_SDL_SOURCES climatrol/platform_sdl.c climatrol/padmap.c climatrol/wincfg.c climatrol/settings.c climatrol/touch.c climatrol/menu.c climatrol/launcher.c)
+  set(CLIM_SDL_SOURCES climatrol/platform_sdl.c climatrol/padmap.c climatrol/wincfg.c climatrol/settings.c climatrol/touch.c climatrol/menu.c climatrol/launcher.c climatrol/launcher_art.c)
   if(ANDROID)
     list(APPEND CLIM_SDL_SOURCES climatrol/platform_android.c)
   endif()

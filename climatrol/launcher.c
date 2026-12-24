@@ -3,6 +3,7 @@
 #include "launcher.h"
 
 #include "bus.h"
+#include "launcher_art.h"
 #include "padmap.h"
 #include "mods.h"
 #include "platform_android.h"
@@ -22,144 +23,118 @@
 #include <stdlib.h>
 #include <string.h>
 
-#if defined(__GNUC__)
-#pragma GCC diagnostic push
-#pragma GCC diagnostic ignored "-Wunused-function"
-#pragma GCC diagnostic ignored "-Wsign-compare"
-#pragma GCC diagnostic ignored "-Wcast-qual"
-#endif
-#define STB_TRUETYPE_IMPLEMENTATION
-#include "stb_truetype.h"
-#if defined(__GNUC__)
-#pragma GCC diagnostic pop
-#endif
-
-static SDL_Texture *font_tex;
-static stbtt_bakedchar font_ch[96];
-static int font_ok;
-static const float FONT_PX = 32.f;
-
 static void copy_text(char *dst, size_t n, const char *s) {
     if (!s) s = "";
     snprintf(dst, n, "%s", s);
 }
 
-#if !defined(__ANDROID__) && !defined(CLIM_SWITCH)
-static void *file_bytes(const char *path, size_t *n) {
-    FILE *f = fopen(path, "rb");
-    if (!f) return NULL;
-    if (fseek(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
-    long len = ftell(f);
-    if (len <= 0 || len > 8 * 1024 * 1024) { fclose(f); return NULL; }
-    rewind(f);
-    void *b = malloc((size_t)len);
-    if (!b || fread(b, 1, (size_t)len, f) != (size_t)len) { fclose(f); free(b); return NULL; }
-    fclose(f);
-    *n = (size_t)len;
-    return b;
+/* A texture from bytes R, G, B, A, to be shown with its pixels enlarged. */
+static SDL_Texture *make_texture(SDL_Renderer *ren, const unsigned char *px, int w, int h) {
+    SDL_Surface *surf = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_RGBA32);
+    if (!surf) return NULL;
+    if (!SDL_LockSurface(surf)) { SDL_DestroySurface(surf); return NULL; }
+    for (int y = 0; y < h; y++)
+        memcpy((unsigned char *)surf->pixels + (size_t)y * (size_t)surf->pitch, px + (size_t)y * (size_t)w * 4, (size_t)w * 4);
+    SDL_UnlockSurface(surf);
+    SDL_Texture *tex = SDL_CreateTextureFromSurface(ren, surf);
+    SDL_DestroySurface(surf);
+    if (!tex) return NULL;
+    SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
+    SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_NEAREST);
+    return tex;
 }
-#endif
 
-static void *load_font_file(size_t *n) {
-#ifdef __ANDROID__
-    return SDL_LoadFile("NotoSans-Regular.ttf", n);
-#elif defined(CLIM_SWITCH)
-    return clim_switch_font_copy(n);
-#else
-    const char *rel[] = {
-        "res/fonts/NotoSans-Regular.ttf",
-        "../../res/fonts/NotoSans-Regular.ttf",
-        "../share/climatrol/NotoSans-Regular.ttf",
-        "NotoSans-Regular.ttf",
-    };
-    char base_path[1024];
-    const char *base = SDL_GetBasePath();
-    for (int i = 0; i < 4; i++) {
-        if (base && snprintf(base_path, sizeof base_path, "%s%s", base, rel[i]) < (int)sizeof base_path) {
-            void *b = file_bytes(base_path, n);
-            if (b) return b;
-        }
-        void *b = file_bytes(rel[i], n);
-        if (b) return b;
-    }
-    return NULL;
-#endif
-}
+static SDL_Texture *font_tex;
+static unsigned char font_advance[95];
 
 static void font_init(SDL_Renderer *ren) {
-    if (font_ok || !ren) return;
-    size_t n = 0;
-    unsigned char *ttf = load_font_file(&n);
-    if (!ttf) return;
-    const int dim = 512;
-    unsigned char *alpha = calloc((size_t)dim * (size_t)dim, 1);
-    if (!alpha) {
-#ifdef __ANDROID__
-        SDL_free(ttf);
-#else
-        free(ttf);
-#endif
-        return;
+    if (font_tex || !ren) return;
+    static unsigned char px[CLIM_FONT_W * CLIM_FONT_H * 4];
+    clim_art_font(px, font_advance);
+    font_tex = make_texture(ren, px, CLIM_FONT_W, CLIM_FONT_H);
+}
+
+static int glyph_of(unsigned char c) { return (c < 32 || c > 126) ? '?' - 32 : c - 32; }
+
+/* size is the output pixels in one font pixel. */
+static float text_width(const char *s, int size) {
+    int w = 0;
+    for (const unsigned char *p = (const unsigned char *)s; p && *p; p++) w += font_advance[glyph_of(*p)];
+    return (float)(w * size);
+}
+
+static void draw_text(SDL_Renderer *ren, float x, float y, int size, const char *s, SDL_Color c) {
+    if (!s || !font_tex) return;
+    SDL_SetTextureColorMod(font_tex, c.r, c.g, c.b);
+    float pen = x;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+        int g = glyph_of(*p);
+        SDL_FRect src = {(float)(g % 16 * CLIM_FONT_CELL_W), (float)(g / 16 * CLIM_FONT_CELL_H),
+                         (float)CLIM_FONT_CELL_W, (float)CLIM_FONT_CELL_H};
+        SDL_FRect dst = {pen, y, src.w * (float)size, src.h * (float)size};
+        SDL_RenderTexture(ren, font_tex, &src, &dst);
+        pen += (float)(font_advance[g] * size);
     }
-    int rows = stbtt_BakeFontBitmap(ttf, 0, FONT_PX, alpha, dim, dim, 32, 96, font_ch);
-#ifdef __ANDROID__
-    SDL_free(ttf);
-#else
-    free(ttf);
-#endif
-    if (rows <= 0) { free(alpha); return; }
-    SDL_Surface *surf = SDL_CreateSurface(dim, dim, SDL_PIXELFORMAT_RGBA32);
-    if (!surf) { free(alpha); return; }
-    if (!SDL_LockSurface(surf)) { SDL_DestroySurface(surf); free(alpha); return; }
-    Uint32 *out = (Uint32 *)surf->pixels;
-    int pitch = surf->pitch / 4;
-    for (int y = 0; y < dim; y++) {
-        for (int x = 0; x < dim; x++) {
-            unsigned char a = alpha[y * dim + x];
-            out[y * pitch + x] = (Uint32)a << 24 | 0x00FFFFFFu;
+}
+
+/* The picture behind the menu, one of its pixels to each pixel of the menu. */
+static SDL_Texture *back_tex;
+static int back_w, back_h_px;
+
+static void draw_background(SDL_Renderer *ren, int ow, int oh, int unit) {
+    int w = (ow + unit - 1) / unit;
+    int h = (oh + unit - 1) / unit;
+    if (!back_tex || w != back_w || h != back_h_px) {
+        unsigned char *px = malloc((size_t)w * (size_t)h * 4);
+        if (px) {
+            clim_art_background(px, w, h);
+            if (back_tex) SDL_DestroyTexture(back_tex);
+            back_tex = make_texture(ren, px, w, h);
+            back_w = w;
+            back_h_px = h;
+            free(px);
         }
     }
-    SDL_UnlockSurface(surf);
-    free(alpha);
-    font_tex = SDL_CreateTextureFromSurface(ren, surf);
-    SDL_DestroySurface(surf);
-    if (!font_tex) return;
-    SDL_SetTextureBlendMode(font_tex, SDL_BLENDMODE_BLEND);
-    SDL_SetTextureScaleMode(font_tex, SDL_SCALEMODE_LINEAR);
-    font_ok = 1;
+    if (back_tex) {
+        SDL_FRect all = {0.f, 0.f, (float)(w * unit), (float)(h * unit)};
+        SDL_RenderTexture(ren, back_tex, NULL, &all);
+    }
 }
 
-static float text_width(const char *s, float scale) {
-    if (!s) return 0;
-    if (!font_ok) return (float)strlen(s) * 8.f * scale;
-    float w = 0;
-    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
-        int c = (*p < 32 || *p > 126) ? '?' : (int)*p;
-        w += font_ch[c - 32].xadvance * scale;
-    }
-    return w;
+/* The game's colours. */
+static const SDL_Color C_WINDOW = {0, 0, 145, 255};
+static const SDL_Color C_LIGHT = {182, 182, 182, 255};
+static const SDL_Color C_MID = {145, 145, 145, 255};
+static const SDL_Color C_WHITE = {255, 255, 255, 255};
+static const SDL_Color C_YELLOW = {255, 255, 36, 255};
+static const SDL_Color C_DIM = {109, 109, 182, 255};
+static const SDL_Color C_RED = {218, 0, 0, 255};
+static const SDL_Color C_SHADOW = {0, 0, 36, 255};
+
+static void fill(SDL_Renderer *ren, float x, float y, float w, float h, SDL_Color c) {
+    SDL_FRect r = {x, y, w, h};
+    SDL_SetRenderDrawColor(ren, c.r, c.g, c.b, 255);
+    SDL_RenderFillRect(ren, &r);
 }
 
-static void draw_text(SDL_Renderer *ren, float x, float y, float scale, const char *s, int r, int g, int b) {
-    if (!s || !s[0]) return;
-    if (!font_ok) {
-        SDL_SetRenderScale(ren, scale, scale);
-        SDL_SetRenderDrawColor(ren, (Uint8)r, (Uint8)g, (Uint8)b, 255);
-        SDL_RenderDebugText(ren, x / scale, y / scale, s);
-        SDL_SetRenderScale(ren, 1.f, 1.f);
-        return;
-    }
-    SDL_SetTextureColorMod(font_tex, (Uint8)r, (Uint8)g, (Uint8)b);
-    float pen = x;
-    float base = y + FONT_PX * scale * 0.8f;
-    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
-        int c = (*p < 32 || *p > 126) ? '?' : (int)*p;
-        const stbtt_bakedchar *ch = &font_ch[c - 32];
-        SDL_FRect src = {(float)ch->x0, (float)ch->y0, (float)(ch->x1 - ch->x0), (float)(ch->y1 - ch->y0)};
-        SDL_FRect dst = {pen + ch->xoff * scale, base + ch->yoff * scale, src.w * scale, src.h * scale};
-        SDL_RenderTexture(ren, font_tex, &src, &dst);
-        pen += ch->xadvance * scale;
-    }
+/* A window like the game's: blue, in a frame three pixels deep, lit from the top. u is one of its pixels. */
+static void draw_window(SDL_Renderer *ren, float x, float y, float w, float h, float u) {
+    fill(ren, x, y, w, h, C_MID);
+    fill(ren, x + u, y, w - u, u, C_WHITE);
+    fill(ren, x + u, y + u, w - 2 * u, h - 2 * u, C_LIGHT);
+    fill(ren, x + 2 * u, y + 2 * u, w - 4 * u, h - 4 * u, C_WHITE);
+    fill(ren, x + 3 * u, y + 2 * u, w - 6 * u, u, C_MID);
+    fill(ren, x + 3 * u, y + 3 * u, w - 6 * u, h - 6 * u, C_WINDOW);
+}
+
+/* The game's cursor: a small key, red on the row in focus. 14 x 8 pixels. */
+static void draw_cursor(SDL_Renderer *ren, float x, float y, float u, int on) {
+    fill(ren, x, y, 14 * u, 8 * u, C_LIGHT);
+    fill(ren, x, y, 13 * u, u, C_WHITE);
+    fill(ren, x, y, u, 7 * u, C_WHITE);
+    fill(ren, x + 2 * u, y + 2 * u, 11 * u, 5 * u, C_MID);
+    fill(ren, x + 2 * u, y + 2 * u, 10 * u, 4 * u, on ? C_RED : C_WINDOW);
+    if (on) fill(ren, x + 3 * u, y + 3 * u, 2 * u, u, C_WHITE);
 }
 
 static SDL_Rect content_rect(SDL_Window *win, SDL_Renderer *ren) {
@@ -343,7 +318,7 @@ typedef struct {
     SDL_Window *win;
     ClimMenu *menu;
     ClimMenuFacts *facts;
-    float scale;
+    int unit;                         /* screen pixels in one pixel of the menu */
     int scroll;
     SDL_FRect rows[CLIM_MENU_ROWS];
     SDL_FRect back;
@@ -353,25 +328,131 @@ typedef struct {
     int row_h;
 } Draw;
 
-static void draw_note(Draw *d, float x, float y, float max_w, float scale) {
+/* The note under the list, wrapped at spaces to at most 6 lines. With draw off, only counts the lines. */
+static int note_lines(Draw *d, float x, float y, float max_w, int draw) {
     const char *s = d->menu->note;
-    if (!s[0]) return;
-    char line[128];
-    int n = 0;
-    float ly = y;
-    for (int lines = 0; lines < 3 && *s; lines++) {
-        n = 0;
-        while (*s && n < (int)sizeof line - 1) {
-            line[n] = *s;
+    int u = d->unit;
+    int lines = 0;
+    while (lines < 6 && *s) {
+        char line[160];
+        int n = 0, space = 0;
+        while (s[n] && n < (int)sizeof line - 1) {
+            line[n] = s[n];
             line[n + 1] = 0;
-            if (text_width(line, scale) > max_w) { line[n] = 0; break; }
+            if (text_width(line, u) > max_w) break;
+            if (s[n] == ' ') space = n;
             n++;
-            s++;
         }
-        if (n == 0 && *s) { line[0] = *s++; line[1] = 0; }
+        if (s[n] && space > 0) n = space;
+        if (n == 0) n = 1;
+        memcpy(line, s, (size_t)n);
+        line[n] = 0;
+        s += n;
         while (*s == ' ') s++;
-        draw_text(d->ren, x, ly, scale, line, 232, 226, 208);
-        ly += FONT_PX * scale;
+        if (draw) draw_text(d->ren, x, y + (float)(lines * 12 * u), u, line, C_WHITE);
+        lines++;
+    }
+    return lines;
+}
+
+/* s, or its end after "..." when it is wider than max_w: the file name matters more than the folders. */
+static const char *fit_tail(const char *s, int size, float max_w, char *buf, size_t n) {
+    if (text_width(s, size) <= max_w) return s;
+    for (const char *p = s + 1; *p; p++) {
+        snprintf(buf, n, "...%s", p);
+        if (text_width(buf, size) <= max_w) return buf;
+    }
+    return "";
+}
+
+/* The choices of a row that the game would list side by side, the one in use in yellow. */
+static int choices_of(const ClimMenuRow *r, const char *out[3]) {
+    int n = 0;
+    if (r->id == CLIM_ROW_WIDE) {
+        out[n++] = "Off";
+        out[n++] = "16:9";
+        out[n++] = "21:9";
+    } else if (r->id == CLIM_ROW_INTEGER || r->id == CLIM_ROW_FULL) {
+        out[n++] = "On";
+        out[n++] = "Off";
+    } else if (r->id == CLIM_ROW_BUTTONS) {
+        out[n++] = "Standard";
+        out[n++] = "Nintendo";
+    }
+    return n;
+}
+
+#define ROW_TEXT_X 22          /* where a row's label starts, past the cursor */
+
+/* The width a row needs to show all of its value, in font pixels. */
+static int row_need(const ClimMenuRow *r) {
+    const char *list[3];
+    int n = choices_of(r, list);
+    int value = (int)text_width(r->value, 1);
+    if (n) {
+        value = 0;
+        for (int i = 0; i < n; i++) value += (int)text_width(list[i], 1) + 10;
+    }
+    return ROW_TEXT_X + (int)text_width(r->label, 1) + 16 + value + 18;
+}
+
+static void draw_row(Draw *d, const ClimMenuRow *r, SDL_FRect box, int on) {
+    SDL_Renderer *ren = d->ren;
+    int u = d->unit;
+    float fu = (float)u;
+    float ty = box.y + (box.h - 7.f * fu) * 0.5f;
+    float tx = box.x + ROW_TEXT_X * fu;
+    float right = box.x + box.w - 4.f * fu;
+
+    if (!r->info) draw_cursor(ren, box.x + 3.f * fu, box.y + (box.h - 8.f * fu) * 0.5f, fu, on);
+    SDL_Color label = r->info ? C_MID : r->enabled ? C_WHITE : C_DIM;
+    draw_text(ren, tx, ty, u, r->label, label);
+    float room = right - (tx + text_width(r->label, u)) - 10.f * fu;
+
+    int opens = !r->info && r->enabled && (r->id == CLIM_ROW_SETTINGS || r->id == CLIM_ROW_ROM ||
+                                           r->id == CLIM_ROW_SAVE || r->id == CLIM_ROW_MUSIC_ADD);
+    if (opens) {
+        float aw = text_width(">", u);
+        draw_text(ren, right - aw, ty, u, ">", on ? C_YELLOW : C_WHITE);
+        right -= aw + 6.f * fu;
+        room -= aw + 6.f * fu;
+    }
+
+    const char *list[3];
+    int n = r->info ? 0 : choices_of(r, list);
+    if (n) {
+        float all = 0.f;
+        for (int i = 0; i < n; i++) all += text_width(list[i], u) + (i ? 10.f * fu : 0.f);
+        if (all <= room) {
+            float x = right - all;
+            for (int i = 0; i < n; i++) {
+                draw_text(ren, x, ty, u, list[i], strcmp(list[i], r->value) == 0 ? C_YELLOW : C_WHITE);
+                x += text_width(list[i], u) + 10.f * fu;
+            }
+            return;
+        }
+    }
+    if (!r->value[0]) return;
+    /* arrows on a row that steps through more values than are listed */
+    int steps = on && r->enabled && !r->info && !opens &&
+                (r->id == CLIM_ROW_MUSIC || r->id == CLIM_ROW_OPACITY || n);
+    float arrow = steps ? text_width("<", u) + 3.f * fu : 0.f;
+    char buf[200];
+    const char *v = fit_tail(r->value, u, room - arrow * 2.f, buf, sizeof buf);
+    float vx = right - arrow - text_width(v, u);
+    SDL_Color value = !r->enabled ? C_DIM : r->info ? C_WHITE : C_YELLOW;
+    draw_text(ren, vx, ty, u, v, value);
+    if (steps) {
+        draw_text(ren, vx - arrow, ty, u, "<", C_WHITE);
+        draw_text(ren, right - text_width(">", u) + u, ty, u, ">", C_WHITE);
+    }
+}
+
+/* A small triangle, pointing up or down: there is more of the list that way. */
+static void draw_more(SDL_Renderer *ren, float x, float y, float u, int down) {
+    for (int i = 0; i < 3; i++) {
+        int half = down ? 2 - i : i;
+        fill(ren, x - (float)half * u, y + (float)i * u, (float)(half * 2 + 1) * u, u, C_WHITE);
     }
 }
 
@@ -381,17 +462,33 @@ static void paint(Draw *d) {
     if (!SDL_GetRenderOutputSize(ren, &ow, &oh) || ow < 1 || oh < 1) return;
     SDL_SetRenderLogicalPresentation(ren, ow, oh, SDL_LOGICAL_PRESENTATION_DISABLED);
     SDL_SetRenderScale(ren, 1.f, 1.f);
-    SDL_SetRenderDrawColor(ren, 16, 24, 48, 255);
+    SDL_SetRenderDrawColor(ren, 0, 0, 36, 255);
     SDL_RenderClear(ren);
+    int u = d->unit;
+    float fu = (float)u;
+    draw_background(ren, ow, oh, u);
     d->area = content_rect(d->win, ren);
-    int back_h = d->menu->page == CLIM_PAGE_MAIN ? 0 : d->row_h;
-    int title_h = d->row_h;
-    int note_h = d->menu->note[0] ? (int)(FONT_PX * d->scale * 3.f) : 0;
-    SDL_Rect list = d->area;
-    list.y += title_h;
-    list.h -= title_h + note_h + back_h;
-    if (list.h < d->row_h) list.h = d->row_h;
-    int visible = list.h / d->row_h;
+    const SDL_Rect a = d->area;
+    int main_page = d->menu->page == CLIM_PAGE_MAIN;
+
+    /* As narrow as the page allows, so that the tower stays in view, but as wide as a long path needs. */
+    int need = main_page ? 176 : 232;
+    for (int i = 0; i < d->menu->nrows; i++) {
+        int w = row_need(&d->menu->rows[i]) + 14;
+        if (w > need) need = w;
+    }
+    int col_w = need * u;
+    if (col_w > a.w) col_w = a.w;
+    if (a.w < a.h && col_w < a.w) col_w = a.w;    /* a tall screen: use all of it */
+
+    int head_h = (main_page ? 48 : 30) * u;
+    int foot_h = 20 * u;
+    int lines = d->menu->note[0] ? note_lines(d, 0.f, 0.f, (float)(col_w - 16 * u), 0) : 0;
+    int note_h = lines ? (lines * 12 + 12) * u : 0;
+
+    int room = a.h - head_h - foot_h - note_h - 16 * u;
+    int visible = room / d->row_h;
+    if (visible > d->menu->nrows) visible = d->menu->nrows;
     if (visible < 1) visible = 1;
     int focus = d->menu->focus;
     if (focus >= 0) {
@@ -407,51 +504,68 @@ static void paint(Draw *d) {
     if (d->scroll > d->menu->nrows - visible) d->scroll = d->menu->nrows - visible;
     if (d->scroll < 0) d->scroll = 0;
 
-    draw_text(ren, (float)d->area.x, (float)d->area.y + 4.f, d->scale, d->menu->title, 212, 175, 55);
+    /* title */
+    float x0 = (float)a.x, y0 = (float)a.y;
+    if (main_page) {
+        draw_text(ren, x0 + 3 * fu, y0 + 3 * fu, 3 * u, d->menu->title, C_SHADOW);
+        draw_text(ren, x0, y0, 3 * u, d->menu->title, C_WHITE);
+        draw_text(ren, x0 + fu, y0 + 29 * fu, u, "PHANTASY STAR II", C_SHADOW);
+        draw_text(ren, x0, y0 + 28 * fu, u, "PHANTASY STAR II", C_YELLOW);
+    } else {
+        draw_window(ren, x0, y0, text_width(d->menu->title, u) + 24 * fu, 24 * fu, fu);
+        draw_text(ren, x0 + 12 * fu, y0 + 8 * fu, u, d->menu->title, C_WHITE);
+    }
+
+    /* the window with the list */
+    float card_y = y0 + (float)head_h;
+    float card_h = (float)(visible * d->row_h) + 16 * fu;
+    draw_window(ren, x0, card_y, (float)col_w, card_h, fu);
     for (int i = 0; i < CLIM_MENU_ROWS; i++) d->rows[i] = (SDL_FRect){0, 0, 0, 0};
     for (int i = d->scroll; i < d->menu->nrows && i < d->scroll + visible; i++) {
-        ClimMenuRow *r = &d->menu->rows[i];
-        float y = (float)(list.y + (i - d->scroll) * d->row_h);
-        SDL_FRect box = {(float)d->area.x, y, (float)d->area.w, (float)d->row_h - 6.f};
+        float y = card_y + 8 * fu + (float)((i - d->scroll) * d->row_h);
+        SDL_FRect box = {x0 + 5 * fu, y, (float)col_w - 10 * fu, (float)d->row_h};
         d->rows[i] = box;
-        int on = i == focus;
-        if (on) {
-            SDL_SetRenderDrawColor(ren, 28, 40, 72, 255);
-            SDL_RenderFillRect(ren, &box);
-            SDL_FRect bar = {box.x, box.y, 6.f, box.h};
-            SDL_SetRenderDrawColor(ren, 212, 175, 55, 255);
-            SDL_RenderFillRect(ren, &bar);
-        }
-        int cr = r->enabled ? 232 : 140;
-        int cg = r->enabled ? 226 : 136;
-        int cb = r->enabled ? 208 : 120;
-        float tx = box.x + 18.f;
-        float ty = box.y + (box.h - FONT_PX * d->scale) * 0.5f;
-        if (ty < box.y) ty = box.y;
-        draw_text(ren, tx, ty, d->scale, r->label, cr, cg, cb);
-        if (r->value[0]) {
-            float vw = text_width(r->value, d->scale);
-            float vx = box.x + box.w - vw - 12.f;
-            if (vx < tx + text_width(r->label, d->scale) + 16.f)
-                vx = tx + text_width(r->label, d->scale) + 16.f;
-            draw_text(ren, vx, ty, d->scale, r->value, 212, 175, 55);
-        }
+        draw_row(d, &d->menu->rows[i], box, i == focus);
     }
-    if (note_h) draw_note(d, (float)d->area.x, (float)(d->area.y + d->area.h - note_h - back_h), (float)d->area.w, d->scale * 0.85f);
-    d->back_on = back_h > 0;
+    if (d->scroll > 0) draw_more(ren, x0 + (float)col_w * 0.5f, card_y + 4 * fu, fu, 0);
+    if (d->scroll + visible < d->menu->nrows) draw_more(ren, x0 + (float)col_w * 0.5f, card_y + card_h - 7 * fu, fu, 1);
+
+    /* the note, in a window of its own, as the game says things */
+    if (note_h) {
+        draw_window(ren, x0, card_y + card_h, (float)col_w, (float)note_h, fu);
+        note_lines(d, x0 + 8 * fu, card_y + card_h + 7 * fu, (float)col_w - 16 * fu, 1);
+    }
+
+    /* the foot: Back, and what the buttons do */
+    float fh = 18 * fu;
+    float fy = (float)(a.y + a.h) - fh;
+    d->back_on = !main_page;
     if (d->back_on) {
-        d->back = (SDL_FRect){(float)d->area.x, (float)(d->area.y + d->area.h - back_h + 4), 160.f, (float)back_h - 8.f};
-        if (d->back_hover) SDL_SetRenderDrawColor(ren, 64, 88, 150, 255);
-        else SDL_SetRenderDrawColor(ren, 28, 40, 72, 255);
-        SDL_RenderFillRect(ren, &d->back);
 #if defined(__ANDROID__)
-        draw_text(ren, d->back.x + 16.f, d->back.y + 4.f, d->scale, "Back", 232, 226, 208);
+        const char *label = "Back";
 #elif defined(CLIM_SWITCH)
-        draw_text(ren, d->back.x + 16.f, d->back.y + 4.f, d->scale, "Back (B)", 232, 226, 208);
+        const char *label = "Back (B)";
 #else
-        draw_text(ren, d->back.x + 16.f, d->back.y + 4.f, d->scale, "Back (Esc)", 232, 226, 208);
+        const char *label = "Back (Esc)";
 #endif
+        d->back = (SDL_FRect){x0, fy, text_width(label, u) + 34 * fu, fh};
+        draw_window(ren, d->back.x, d->back.y, d->back.w, d->back.h, fu);
+        draw_cursor(ren, x0 + 7 * fu, fy + 5 * fu, fu, d->back_hover);
+        draw_text(ren, x0 + 26 * fu, fy + 5.5f * fu, u, label, C_WHITE);
     }
+#ifndef __ANDROID__
+#ifdef CLIM_SWITCH
+    const char *hint = "A Select   Left/Right Change";
+#else
+    const char *hint = "Enter Select   Left/Right Change";
+#endif
+    float hw = text_width(hint, u);
+    float hx = (float)(a.x + a.w) - hw;
+    if (!d->back_on || hx > d->back.x + d->back.w + 8 * fu) {
+        fill(ren, hx - 4 * fu, fy + 3 * fu, hw + 7 * fu, 13 * fu, C_SHADOW);
+        draw_text(ren, hx, fy + 6 * fu, u, hint, C_LIGHT);
+    }
+#endif
     SDL_RenderPresent(ren);
 }
 
@@ -521,6 +635,21 @@ static int take_android_rom(ClimLauncherCfg *cfg, ClimLauncherHost *host, const 
 }
 #endif
 
+/* One pixel of the menu is this many of the screen's: about the game's own 320 x 224 on a small window. */
+static void size_rows(Draw *d) {
+    int ow = 0, oh = 0;
+    SDL_GetRenderOutputSize(d->ren, &ow, &oh);
+    int unit = oh / 224;
+    if (unit > ow / 232) unit = ow / 232;
+    if (unit < 1) unit = 1;
+    d->unit = unit;
+#ifdef __ANDROID__
+    d->row_h = 20 * unit;             /* room for a finger */
+#else
+    d->row_h = 16 * unit;
+#endif
+}
+
 int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_out, size_t save_n) {
     if (!cfg || !host || !host->win || !host->ren || !save_out) return 0;
     font_init(host->ren);
@@ -549,14 +678,7 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
     d.win = host->win;
     d.menu = &menu;
     d.facts = &facts;
-    int ow = 0, oh = 0;
-    SDL_GetRenderOutputSize(host->ren, &ow, &oh);
-    d.row_h = oh / 9;
-    if (d.row_h < 48) d.row_h = 48;
-    if (d.row_h > 72) d.row_h = 72;
-    d.scale = (float)d.row_h / 64.f;
-    if (d.scale < 0.55f) d.scale = 0.55f;
-    if (d.scale > 1.1f) d.scale = 1.1f;
+    size_rows(&d);
 
     uint8_t pad_prev = 0;
     int swapped = cfg->win.swap_buttons;
@@ -583,13 +705,7 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
                     cfg->win.width = w;
                     cfg->win.height = h;
                 }
-                SDL_GetRenderOutputSize(host->ren, &ow, &oh);
-                d.row_h = oh / 9;
-                if (d.row_h < 48) d.row_h = 48;
-                if (d.row_h > 72) d.row_h = 72;
-                d.scale = (float)d.row_h / 64.f;
-                if (d.scale < 0.55f) d.scale = 0.55f;
-                if (d.scale > 1.1f) d.scale = 1.1f;
+                size_rows(&d);
             }
 #endif
 #ifdef __ANDROID__
