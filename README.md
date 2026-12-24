@@ -1,17 +1,145 @@
 # Climatrol
 
-A native port of **Phantasy Star II** (Mega Drive / Genesis, USA / Europe, Rev A,
-`GM 00005501-02`) for modern platforms. The cartridge's 68000 code is statically
-recompiled from a byte-matching disassembly, and a small runtime supplies the
-hardware. Game-specific paths and the cartridge hash are in `game.toml`. You
-bring your own dump; nothing from the game is in this repository.
+**Phantasy Star II**, running natively on Linux, Android and Nintendo Switch: in widescreen, with a new English
+translation, and with the conveniences a 1989 game never had.
+
+![A town in 21:9 widescreen](docs/images/01-widescreen-town-21x9.png)
+
+This is a fan project, made so that I and others can enjoy a great game, and the hard work people have put into
+translating and improving it, on more devices and with fewer limits than an emulator has. Most of what makes it
+good is their work: see [Thank you](#thank-you).
+
+It is a port of the Mega Drive / Genesis game (USA / Europe, Rev A, `GM 00005501-02`). The cartridge's 68000
+code is statically recompiled from a byte-matching disassembly, and a small runtime supplies the hardware. You
+bring your own dump: there is no ROM in this repository, and [no downloadable build](#why-there-are-no-downloads).
 
 Named for the Climatrol, the weather-control machine of the Algo star system.
 
+## Features
+
+### Widescreen, 16:9 or 21:9
+
+Towns, the world maps and dungeons show more of the map, and nothing is stretched. Battles, menus, cutscenes and
+the insides of buildings keep the original width.
+
+![A dungeon in 21:9](docs/images/02-widescreen-dungeon-21x9.png)
+
+### Save anywhere on the map
+
+The field menu has two new entries, **Save** and **Bestiary**.
+
+![The field menu with Save and Bestiary](docs/images/03-field-menu.png)
+
+Save in a town, out in the field or deep in a dungeon, using the game's own save slots, and Continue puts the
+party where it stood. (Not inside buildings, battles or scenes.)
+
+![Saving inside a dungeon](docs/images/04-save-in-dungeon.png)
+
+### Play it your way
+
+Press Start on the field for the Options window:
+
+- **EXP** and **Meseta**: separate multipliers, 1x to 10x.
+- **Encounters**: random battles at 0%, 25%, 50%, 100% or 200%. Story and boss battles are unchanged.
+- **Walk Speed**, **Center View** and **Hit Flashes**.
+- **Usable Gear**, **Item Info** and **Tech Info**, described below.
+- Battle Speed, Message Speed and Damage Flash, from the retranslation.
+
+![The Options window](docs/images/05-options.png)
+
+### Bestiary
+
+Every enemy you have met, with its HP, Attack, Defense, Agility, EXP, Meseta and how many you have defeated.
+
+![The Bestiary list](docs/images/06-bestiary.png)
+
+Press C to see the enemy, drawn from your own ROM; left and right play its attack and technique animations. (The counts in these two pictures are sample data.)
+
+![An enemy picture in the Bestiary](docs/images/07-bestiary-picture.png)
+
+### Know what you are buying
+
+Gear that would be an upgrade is shown in yellow, and items and techniques come with a short description.
+
+![Yellow upgrades and an item description in the armor shop](docs/images/08-shop-upgrades-descriptions.png)
+
+### A better game underneath
+
+The game Climatrol runs is ExcalZ's English retranslation: a new script from the Japanese, proportional text,
+full-length names, menus, shops and battle macros in the style of Phantasy Star IV, and damage pop-ups. It
+includes FlamePurge's *Improvement*: bug fixes, faster walking and battles, and a **rebalance** of equipment,
+shops and techniques. The rebalance is on, so the game does not play exactly like the 1989 release.
+
+![A battle](docs/images/09-battle.png)
+
+### And also
+
+- **Fast forward** at 2x and 4x, while the music and sound effects keep their normal speed.
+- **Your own music**: add a WAV file or a zip of WAVs from the launcher.
+- **Gamepads**, keyboard, and on-screen touch controls on touchscreens (not on the Switch).
+- Integer scaling and fullscreen.
+
+## Thank you
+
+Climatrol stands on years of work by people who did it for the love of this game. Thank you, all of you.
+
+**The translation**
+
+- **ExcalZ** (Excalibur_Z), for [ps2-retranslation](https://github.com/ExcalZ/ps2-retranslation). A new
+  translation from the Japanese, a rebuilt text engine and modern menus, published as readable, buildable
+  source under the MIT licence. It is the heart of this port, and the port would not be worth having without it.
+  If you only want the translation on a cartridge or emulator, get
+  [their patch](https://github.com/ExcalZ/ps2-retranslation/releases/latest).
+
+**The improvements**
+
+- **FlamePurge**, for *Phantasy Star II Improvement*
+  ([romhacking.net hack 925](https://www.romhacking.net/hacks/925/)): a careful rebalance that gives forgotten
+  characters, weapons and techniques their due, and a collection of the community's best fixes.
+- **lory1990** (lory90, also the author of the disassembly below), for the bug fixes, fast walking, Silka's
+  stealing change and the radar art.
+- **veo**, for fast battles and no red flashes.
+- **EvilJagaGenius**, for the centred field camera.
+- **Fauntleroy**, for bringing back the unused Van Leader.
+
+**The groundwork**
+
+- **lory90** (lorenzo), for the Phantasy Star II disassembly, distributed by Phantasy Star Cave. Without it
+  there would be nothing to translate, improve or recompile.
+- **innocenthedgehog**, for [ps2disasm](https://github.com/innocenthedgehog/ps2disasm), another published
+  disassembly of the game.
+- **MotaviaWorks** (PsiLok), for [PSIVRecomp](https://github.com/MotaviaWorks/PSIVRecomp), the Phantasy Star IV
+  recompilation this code started from: the recompiler, the 68000 core and the launcher. Its full history is
+  preserved here.
+- **carbiecarbie**, for [PSModern](https://github.com/carbiecarbie/psmodern), whose options and presentation
+  informed this port.
+- **bamalf**, whose [PSII Modernization Enhanced](https://github.com/bamalf/PSII-Modernization-Enhanced-ENG)
+  inspired ideas such as yellow gear and in-game descriptions. Climatrol has its own implementation and text and
+  includes nothing from that mod.
+
+**The libraries**: [SDL](https://libsdl.org), Aaron Giles's [ymfm](https://github.com/aaronsgiles/ymfm), Andre
+Weissflog's [chips](https://github.com/floooh/chips), Sean Barrett's [stb](https://github.com/nothings/stb), the
+Noto fonts, and libnx.
+
+And **SEGA** and the team who made Phantasy Star II in 1989. If this sends even a few people back to Algo, or
+helps show that the series is still loved, it has done its job.
+
+Licence terms and notices are in [NOTICE.md](NOTICE.md). If you made something used here and want the credit
+changed, or your work handled differently, please open an issue.
+
+## Why there are no downloads
+
+A finished build of Climatrol is not just this project's code. Recompiling turns the game's own program into
+part of the app, so an AppImage, APK or NRO contains SEGA's copyrighted game code. Sharing one would be sharing
+the game. The disassembly it is built from was also shared for non-commercial use, without a licence that covers
+redistributing builds.
+
+So this repository holds only the tools and the port. You supply your own copy of the game and build it
+yourself, and the result is for you. Please do not share your builds or the generated files.
+
 ## Build from source
 
-There are no downloadable builds: you build the port from this source and your own dump. If you use an AI
-coding assistant, point it at this section.
+If you use an AI coding assistant, point it at this section.
 
 **You need** your own dump of Phantasy Star II (USA, Europe), **Rev A** (786,432 bytes, SHA-1
 `0711080e968490a6b8c5fafbb9db3e62ba597231`), and Linux with git, Python 3.11+, gcc, CMake, Ninja, zlib, SDL3
@@ -47,24 +175,7 @@ The four steps above must come first for every target:
 On the Switch, put your dump at `/switch/climatrol/climatrol.bin`. On Android, pick it in the launcher's
 settings. Do not share the builds or the generated files: they contain the game's code.
 
-## Credits
-
-Climatrol is a derivative work and would not exist without these projects:
-
-- **[PSIVRecomp](https://github.com/MotaviaWorks/PSIVRecomp)** by MotaviaWorks (PsiLok):
-  the Phantasy Star IV recompilation this code base started from, including the recompiler
-  pipeline, the 68000 core design and the launcher. The full commit history of that
-  project is preserved here.
-- **[PSModern](https://github.com/carbiecarbie/psmodern)** by carbiecarbie: the
-  Phantasy Star remake for the Master System, whose modern options and presentation
-  informed this port.
-- **[ps2disasm](https://github.com/innocenthedgehog/ps2disasm)** (innocenthedgehog) and
-  **[ps2-retranslation](https://github.com/ExcalZ/ps2-retranslation)** (ExcalZ): the
-  disassembly and retranslation the port is built against. The game this port runs is
-  **ExcalZ's English retranslation**, with **FlamePurge's Improvement** changes as ExcalZ read them
-  back into the source. Full credits and licence text are in [NOTICE.md](NOTICE.md).
-- [ymfm](https://github.com/aaronsgiles/ymfm), [chips](https://github.com/floooh/chips),
-  SDL3 and Noto Sans, under their own licences (see License below).
+## Rebuilding the stock cartridge
 
 Rebuild the cartridge from a clean checkout plus your own dump. This needs
 Python 3.11+, gcc, and Wine. The disassembly matches Macro Assembler AS
@@ -126,14 +237,15 @@ stood. The menu only opens on the map screen, so there is no Save inside buildin
 
 **Bestiary.** Below Save. It lists the enemies the party has met in this save slot, with their stats and how
 many have been defeated (left and right turn the page). C shows the highlighted enemy's picture, drawn by
-the port from your ROM; C or B puts it away. The counts are not in the 8 KB save, which is full:
+the port from your ROM; C or B puts it away. While it is up, left and right choose Idle, Attack or Technique. The counts are not in the 8 KB save, which is full:
 they are in `<save>.kills` beside it. Copy both files, or the bestiary starts over. They reach the file
 when the game is saved.
 
 Keys in the game are the arrows, Z/X/C for A/B/C, Enter for Start, Esc to quit,
 and F10 to return to the launcher. A gamepad is read at the same time, and one
 plugged in later is picked up. The D-pad and the left stick both move; the
-stick ignores its center 8,000 counts. West is A, south is B, east is C and
+stick ignores its center 8,000 counts. On Android, a Nintendo-layout pad can arrive with its buttons traded
+(bottom confirms, top talks): set Settings > Button layout to Nintendo. West is A, south is B, east is C and
 Start is Start, the same places as Z, X, C and Enter. C confirms and B cancels.
 Hold Start for 1.5 seconds to return to the launcher. F11 toggles fullscreen.
 When the touch buttons are showing, MENU in the corner returns to the launcher.
@@ -146,8 +258,8 @@ config is 0 to 100 and defaults to 65.
 
 The window remembers its size and fullscreen state in
 `$XDG_CONFIG_HOME/climatrol/config.ini`, or `~/.config/climatrol/config.ini`.
-The keys are `width`, `height`, `fullscreen`, `integer_scale` and
-`touch_opacity`. A missing file or a bad value uses 960×672 in a window.
+The keys are `width`, `height`, `fullscreen`, `integer_scale`,
+`touch_opacity` and `swap_buttons` (the Button layout row). A missing file or a bad value uses 960×672 in a window.
 `integer_scale=1` uses whole multiples of the frame. The frame is 320×224
 unless widescreen is on, as below.
 `--fullscreen`, `--windowed` and `--scale N` (1 to 8) override the file for
@@ -1352,8 +1464,8 @@ prohibited by its author.
 
 Climatrol is based on PSIV Recomp, Copyright (C) 2026 MotaviaWorks, with later changes
 Copyright (C) 2026 neohyuga. It is free software under the
-[GNU General Public License v3.0](LICENSE). It contains none of the game:
-Phantasy Star is a trademark of SEGA, this is an unofficial fan project not
+[GNU General Public License v3.0](LICENSE). It contains no ROM or game data
+files (the screenshots above show the game, which is SEGA's). Phantasy Star is a trademark of SEGA, this is an unofficial fan project not
 affiliated with or endorsed by SEGA, and players supply their own ROM.
 
 The libraries it builds with keep their own licences (copies ship in each
