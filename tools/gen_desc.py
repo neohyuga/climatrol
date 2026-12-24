@@ -113,7 +113,7 @@ def labels(listing, *names):
 
 
 def generate(rom, listing, script_json, encode, out):
-    at = labels(listing, "InventoryData", "TechniqueData", "VWF_Font", "VWF_Width")
+    at = labels(listing, "InventoryData", "TechniqueData", "EnemyData", "loc_6A18", "loc_6A8C", "VWF_Font", "VWF_Width")
     seg = json.loads(script_json.read_text(encoding="utf-8"))["segments"]
     tech_names = [r["en"] for r in seg["techs"]["runs"]]
     items = {}
@@ -166,6 +166,9 @@ def generate(rom, listing, script_json, encode, out):
                    f"const uint32_t clim_desc_techs_at = 0x{at['TechniqueData']:X};\n"
                    f"const uint32_t clim_desc_font_at = 0x{at['VWF_Font']:X};\n"
                    f"const uint32_t clim_desc_width_at = 0x{at['VWF_Width']:X};\n"
+                   f"const uint32_t clim_enemy_data_at = 0x{at['EnemyData']:X};\n"
+                   f"const uint32_t clim_brain_body_at = 0x{at['loc_6A8C']:X};\n"
+                   f"const uint32_t clim_brain_water_at = 0x{at['loc_6A18']:X};\n"
                    f"const char clim_desc_can_wear[] = \"{who_word}\";\n"
                    f"const char clim_desc_comma[] = \"{comma}\";\n\n"
                    + table("clim_item_desc", items, 128) + table("clim_tech_desc", techs, 64))

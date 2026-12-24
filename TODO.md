@@ -3,7 +3,10 @@
 Things known and not done, newest first. The PSIV half of the project has its own lists in `docs/IDEAS.md`.
 
 ## Bestiary
-- Not run on hardware. No enemy picture yet (the owner's idea for later: the attack animation, on a keypress).
+- The picture is a still (C on the list). The attack animation is next if wanted: the frame order and timing
+  are not worked out, and effects drawn apart from the enemy may not be in its frames.
+- Mother Brain's colours are one step of the battle's cycle, and Darkside and Firefall use a chosen later
+  frame (`climatrol/picture.c`); these three are picked by ID.
 - `<save>.kills` does not travel with a copied or imported `.sram`; a `.sram` swapped in under the same name keeps the old counts.
 - An enemy put back into its group after dying (a path in the battle code, not tried) would be counted again.
 

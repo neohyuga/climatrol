@@ -107,6 +107,16 @@ static void draw_wearers(uint32_t *px, int stride, int x, int y, int end, unsign
     if (any) draw_text(px, stride, x, y, end, clim_desc_can_wear, ink);
 }
 
+void clim_desc_box(uint32_t *px, int stride, int x, int y, int cols, int rows) {
+    for (int j = 0; j < rows; j++)
+        for (int i = 0; i < cols; i++) {
+            unsigned art = !j ? (!i ? 0xB8 : i == cols - 1 ? 0xBA : 0xB9)
+                         : j == rows - 1 ? (!i ? 0xBD : i == cols - 1 ? 0xBF : 0xBE)
+                         : !i ? 0xBB : i == cols - 1 ? 0xBC : 0x26;
+            draw_tile(px, stride, x + i * 8, y + j * 8, FONT_BASE + art);
+        }
+}
+
 void clim_desc_draw(uint32_t *px, int stride, int w, int h) {
     int win_row, win_rows;
     if (w != 320) return;
@@ -124,13 +134,7 @@ void clim_desc_draw(uint32_t *px, int stride, int w, int h) {
         y0 = SHOP_ROW * 8;
     }
 
-    for (int j = 0; j < BOX_H; j++)
-        for (int i = 0; i < cells; i++) {
-            unsigned art = !j ? (!i ? 0xB8 : i == cells - 1 ? 0xBA : 0xB9)
-                         : j == BOX_H - 1 ? (!i ? 0xBD : i == cells - 1 ? 0xBF : 0xBE)
-                         : !i ? 0xBB : i == cells - 1 ? 0xBC : 0x26;
-            draw_tile(px, stride, x0 + i * 8, y0 + j * 8, FONT_BASE + art);
-        }
+    clim_desc_box(px, stride, x0, y0, cells, BOX_H);
 
     uint32_t ink = vdp_color(1);
     int x = x0 + 8, end = x + (cells - 2) * 8;

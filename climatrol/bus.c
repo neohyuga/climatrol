@@ -7,7 +7,7 @@
  *   $A00000-$A01FFF  Z80 RAM          $A04000-$A04003  YM2612
  *   $A10001          version          $A10003/5        pad data
  *   $A11100          Z80 bus request  $A11200          Z80 reset
- *   $A15000-$A15011  bestiary counts (bestiary.h; words only, the port's own)
+ *   $A15000-$A15013  bestiary counts (bestiary.h; words only, the port's own)
  *   $C00000-$C00003  VDP data         $C00004-$C00007  VDP control/status
  *   $C00008-$C0000F  HV counter       $C00011          PSG
  */

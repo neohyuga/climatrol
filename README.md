@@ -125,7 +125,8 @@ before writing over a used slot, and writes the game's own save format; Continue
 stood. The menu only opens on the map screen, so there is no Save inside buildings, battles or scenes.
 
 **Bestiary.** Below Save. It lists the enemies the party has met in this save slot, with their stats and how
-many have been defeated (left and right turn the page). The counts are not in the 8 KB save, which is full:
+many have been defeated (left and right turn the page). C shows the highlighted enemy's picture, drawn by
+the port from your ROM; C or B puts it away. The counts are not in the 8 KB save, which is full:
 they are in `<save>.kills` beside it. Copy both files, or the bestiary starts over. They reach the file
 when the game is saved.
 
