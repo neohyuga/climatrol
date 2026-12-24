@@ -7,7 +7,7 @@
 #include <stdint.h>
 
 #define CLIM_BESTIARY_BASE  0xA15000u
-#define CLIM_BESTIARY_END   0xA15014u
+#define CLIM_BESTIARY_END   0xA15016u
 #define CLIM_BESTIARY_IDS   129
 #define CLIM_BESTIARY_MAX   9999
 
@@ -19,5 +19,8 @@ uint16_t clim_bestiary_read(uint32_t address);
 
 /* The enemy whose picture the Bestiary asks for, 0 for none (picture.c draws it). */
 int clim_bestiary_picture(void);
+
+/* The presses of left (-1) and right (+1) on the picture since the last call, which choose its animation. */
+int clim_bestiary_take_step(void);
 
 #endif

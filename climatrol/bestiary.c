@@ -59,11 +59,19 @@ static void read_file(void) {
 }
 
 static uint16_t picture;
+static int step;
 
 int clim_bestiary_picture(void) { return picture; }
 
+int clim_bestiary_take_step(void) {
+    int taken = step;
+    step = 0;
+    return taken;
+}
+
 void clim_bestiary_bind(const char *sram_path) {
     picture = 0;
+    step = 0;
     memset(&live, 0, sizeof live);
     memset(slots, 0, sizeof slots);
     selected = nth = 0;
@@ -101,6 +109,7 @@ void clim_bestiary_write(uint32_t address, uint16_t value) {
     case 0xC: selected = value; break;
     case 0xE: nth = value; break;
     case 0x12: picture = value; break;
+    case 0x14: step += (int16_t)value; break;
     }
 }
 

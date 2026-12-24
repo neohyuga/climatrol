@@ -1,4 +1,4 @@
-/* The Bestiary's picture of an enemy: its first battle frame, read from the ROM and drawn over the finished
+/* The Bestiary's picture of an enemy: its battle animations, read from the ROM and drawn over the finished
  * picture. */
 #ifndef CLIM_PICTURE_H
 #define CLIM_PICTURE_H

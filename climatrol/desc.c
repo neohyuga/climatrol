@@ -107,6 +107,16 @@ static void draw_wearers(uint32_t *px, int stride, int x, int y, int end, unsign
     if (any) draw_text(px, stride, x, y, end, clim_desc_can_wear, ink);
 }
 
+int clim_desc_text_width(const char *s) {
+    int width = 0;
+    for (; (uint8_t)*s != TEXT_END; s++) width += m68k_rom[clim_desc_width_at + (uint8_t)*s];
+    return width;
+}
+
+void clim_desc_text(uint32_t *px, int stride, int x, int y, const char *s) {
+    draw_text(px, stride, x, y, x + clim_desc_text_width(s), s, vdp_color(1));
+}
+
 void clim_desc_box(uint32_t *px, int stride, int x, int y, int cols, int rows) {
     for (int j = 0; j < rows; j++)
         for (int i = 0; i < cols; i++) {
