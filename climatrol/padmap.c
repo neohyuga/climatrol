@@ -1,6 +1,14 @@
 #include "padmap.h"
 #include "bus.h"
 
+void clim_pad_swap(ClimPad *pad) {
+    int south = pad->south, west = pad->west;
+    pad->south = pad->east;
+    pad->east = south;
+    pad->west = pad->north;
+    pad->north = west;
+}
+
 uint8_t clim_map_pad(const ClimPad *pad) {
     uint8_t p = 0;
     if (!pad) return 0;

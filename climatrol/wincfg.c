@@ -7,6 +7,7 @@ void clim_window_default(ClimWindow *w) {
     w->fullscreen = 0;
     w->integer_scale = 0;
     w->touch_opacity = 65;
+    w->swap_buttons = 0;
 }
 
 void clim_window_load(ClimWindow *w) {

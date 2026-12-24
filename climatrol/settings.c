@@ -79,6 +79,7 @@ static void apply_key(ClimLauncherCfg *c, const char *key, const char *val) {
     else if (!strcmp(key, "height") && n >= 224 && n <= 4320) c->win.height = n;
     else if (!strcmp(key, "fullscreen") && (n == 0 || n == 1)) c->win.fullscreen = n;
     else if (!strcmp(key, "integer_scale") && (n == 0 || n == 1)) c->win.integer_scale = n;
+    else if (!strcmp(key, "swap_buttons") && (n == 0 || n == 1)) c->win.swap_buttons = n;
     else if (!strcmp(key, "touch_opacity") && n >= 0 && n <= 100) c->win.touch_opacity = n;
 }
 
@@ -116,10 +117,11 @@ int clim_launcher_cfg_save(const ClimLauncherCfg *c) {
     int wrote = snprintf(path, sizeof path, "%s/config.ini", dir);
     if (wrote < 0 || (size_t)wrote >= sizeof path) return 0;
     wrote = snprintf(body, sizeof body,
-                     "width=%d\nheight=%d\nfullscreen=%d\ninteger_scale=%d\ntouch_opacity=%d\n"
+                     "width=%d\nheight=%d\nfullscreen=%d\ninteger_scale=%d\ntouch_opacity=%d\nswap_buttons=%d\n"
                      "widescreen=%s\nrom_path=%s\nsave_dir=%s\nmusic_on=%d\nmusic_pack=%s\n",
                      c->win.width, c->win.height, c->win.fullscreen ? 1 : 0,
                      c->win.integer_scale ? 1 : 0, c->win.touch_opacity,
+                     c->win.swap_buttons ? 1 : 0,
                      wide, c->rom_path, c->save_dir, c->music_on ? 1 : 0, c->music_pack);
     if (wrote < 0 || (size_t)wrote >= sizeof body) return 0;
     return clim_write_atomic(path, body, (size_t)wrote);

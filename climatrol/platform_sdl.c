@@ -165,6 +165,7 @@ static uint8_t read_gamepad(void) {
     in.west = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_WEST);
     in.south = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_SOUTH);
     in.east = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_EAST);
+    in.north = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_NORTH);
     in.start = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_START);
     in.up = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP);
     in.down = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
@@ -172,6 +173,7 @@ static uint8_t read_gamepad(void) {
     in.right = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
     in.axis_x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX);
     in.axis_y = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
+    if (wcfg.swap_buttons) clim_pad_swap(&in);
     return clim_map_pad(&in);
 }
 

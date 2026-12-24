@@ -91,6 +91,8 @@ void clim_menu_open(ClimMenu *m, const ClimLauncherCfg *cfg, const ClimMenuFacts
         add_row(m, CLIM_ROW_INTEGER, "Integer scale", cfg->win.integer_scale ? "On" : "Off", 1, 0);
         if (f->show_fullscreen)
             add_row(m, CLIM_ROW_FULL, "Fullscreen", cfg->win.fullscreen ? "On" : "Off", 1, 0);
+        if (f->android)
+            add_row(m, CLIM_ROW_BUTTONS, "Button layout", cfg->win.swap_buttons ? "Nintendo" : "Standard", 1, 0);
         if (f->show_opacity) {
             char opacity[16];
             int o = cfg->win.touch_opacity;
@@ -149,6 +151,8 @@ static int apply_cycle(ClimMenu *m, ClimLauncherCfg *cfg, const ClimMenuFacts *f
         cfg->win.fullscreen = cfg->win.fullscreen ? 0 : 1;
     else if (id == CLIM_ROW_OPACITY)
         cfg->win.touch_opacity = cycle_list(k_opacity, 6, cfg->win.touch_opacity, dir);
+    else if (id == CLIM_ROW_BUTTONS)
+        cfg->win.swap_buttons = cfg->win.swap_buttons ? 0 : 1;
     else if (id == CLIM_ROW_MUSIC && f)
         cycle_music(cfg, f, dir);
     else
@@ -185,6 +189,7 @@ int clim_menu_activate(ClimMenu *m, ClimLauncherCfg *cfg, const ClimMenuFacts *f
     case CLIM_ROW_INTEGER:
     case CLIM_ROW_FULL:
     case CLIM_ROW_OPACITY:
+    case CLIM_ROW_BUTTONS:
         if (!cfg) return CLIM_ACT_NONE;
         apply_cycle(m, cfg, f, +1);
         return CLIM_ACT_APPLY;

@@ -55,6 +55,24 @@ int main(void) {
     pad.axis_y = CLIM_PAD_DEADZONE + 1;
     expect("up and down", clim_map_pad(&pad), PAD_UP | PAD_DOWN);
 
+    /* Swapped: each face button acts as its opposite number. */
+    memset(&pad, 0, sizeof pad);
+    pad.east = 1;
+    clim_pad_swap(&pad);
+    expect("swap east to B", clim_map_pad(&pad), PAD_B);
+    memset(&pad, 0, sizeof pad);
+    pad.south = 1;
+    clim_pad_swap(&pad);
+    expect("swap south to C", clim_map_pad(&pad), PAD_C);
+    memset(&pad, 0, sizeof pad);
+    pad.north = 1;
+    clim_pad_swap(&pad);
+    expect("swap north to A", clim_map_pad(&pad), PAD_A);
+    memset(&pad, 0, sizeof pad);
+    pad.west = 1;
+    clim_pad_swap(&pad);
+    expect("swap west to nothing", clim_map_pad(&pad), 0);
+
     if (fails) return 1;
     fprintf(stderr, "pad map ok\n");
     return 0;

@@ -559,6 +559,7 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
     if (d.scale > 1.1f) d.scale = 1.1f;
 
     uint8_t pad_prev = 0;
+    int swapped = cfg->win.swap_buttons;
     Uint64 pad_rep = 0;
     int finger = 0;
     float finger_x = 0, finger_y = 0;
@@ -705,14 +706,22 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
             in.west = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_WEST);
             in.south = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_SOUTH);
             in.east = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_EAST);
+            in.north = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_NORTH);
             in.up = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP);
             in.down = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
             in.left = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
             in.right = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
             in.axis_x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX);
             in.axis_y = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
+    if (cfg->win.swap_buttons) clim_pad_swap(&in);
         }
 #endif
+        /* Changing the layout renames the button still held down: wait for it to be let go. */
+        if (cfg->win.swap_buttons != swapped) {
+            swapped = cfg->win.swap_buttons;
+            pad_prev = 0xFF;
+            have_pad = 0;
+        }
         if (have_pad) {
             uint8_t bits = clim_map_pad(&in);
             uint8_t edge = (uint8_t)(bits & ~pad_prev);
