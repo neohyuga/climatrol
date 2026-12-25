@@ -55,6 +55,21 @@ Gear that would be an upgrade is shown in yellow, and items and techniques come 
 
 ![Yellow upgrades and an item description in the armor shop](images/08-shop-upgrades-descriptions.png)
 
+## Battle backgrounds
+
+Every place with random battles has its own scenery behind the fight, drawn for this port, in place of the empty
+grid: both planets' open country, Uzo's shore, the sea passage, the ice crevice, the tubes, the buried city, the
+towers, the dams, the labs, the satellite and the old places of Dezolis. It follows the game's flashes and fades.
+The last battle keeps the game's own picture.
+
+## Save slots that say more
+
+With the cursor on a slot, a window shows when it was saved and everyone in the party with their levels.
+
+## No accidental exits
+
+Esc, closing the window, F10, holding Start and the Switch's + and − ask before they drop a running game.
+
 ## A better game underneath
 
 The game Climatrol runs is ExcalZ's English retranslation: a new script from the Japanese, proportional text,

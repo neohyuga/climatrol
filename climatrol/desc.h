@@ -19,6 +19,9 @@ extern const char *const clim_anim_names[3];
 extern const uint32_t clim_desc_items_at, clim_desc_techs_at, clim_desc_font_at, clim_desc_width_at;
 extern const char clim_desc_can_wear[], clim_desc_comma[];
 extern const ClimDesc clim_item_desc[128], clim_tech_desc[64];
+/* The save-slot window's art address, and the script byte for each ASCII character from 32 (0: none, or a space). */
+extern const uint32_t clim_slot_window_art;
+extern const uint8_t clim_ascii_glyph[95];
 
 /* Draw onto the game's own 320 x h picture at `px` (rows `stride` pixels apart), if a list item is highlighted.
  * Reads the game's memory only. */

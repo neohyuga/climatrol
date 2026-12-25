@@ -60,6 +60,8 @@ def main() -> int:
     OUT_LST.write_bytes(listing)
     write_delta(rom)
     write_descriptions(rom, listing)
+    import make_backdrops
+    make_backdrops.generate(OUT_DELTA.with_name("rt_backdrop.c"))
     shutil.rmtree(ROOT / "build" / "disasm-rt" / "src", ignore_errors=True)
     print(f"OK: {OUT_ROM.relative_to(ROOT)} {len(rom)} bytes, CRC-32 {zlib.crc32(rom):08X}; "
           f"listing {OUT_LST.relative_to(ROOT)}; {OUT_DELTA.relative_to(ROOT)}")

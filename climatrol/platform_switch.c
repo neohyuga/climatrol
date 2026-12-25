@@ -62,6 +62,7 @@ static ClimLauncherCfg cfg;
 static char sram_path[512];
 static jmp_buf game_jmp;
 static int in_game, wide_on, pad_armed;
+static int asking;                         /* the quit question is up: + and - do not count */
 
 /* Timing log, /switch/climatrol/perf.log: one line every 2 s (first 900 lines, half an hour). work = the game's own time between
  * frames; show = drawing, vsync and the pacing wait. pads = silence added for an underrun, drops = audio skipped. */
@@ -162,6 +163,8 @@ static uint8_t read_pad(void) {
 }
 
 /* + and - held together for a second */
+static int ask(const char *question, const char *line1, const char *line2, const char *stay, const char *go);
+
 static int quit_combo(uint64_t held, uint32_t ms) {
     if ((held & HidNpadButton_Plus) && (held & HidNpadButton_Minus)) {
         if (!quit_held_ms) quit_held_ms = ms ? ms : 1;
@@ -170,6 +173,29 @@ static int quit_combo(uint64_t held, uint32_t ms) {
         quit_held_ms = 0;
     }
     return 0;
+}
+
+static SDL_Rect shown_src;   /* the last frame, to draw again behind the question */
+static SDL_FRect shown_game;
+
+static void behind_question(void *ud) {
+    (void)ud;
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);
+    SDL_RenderClear(ren);
+    if (in_game) SDL_RenderCopyF(ren, tex, &shown_src, &shown_game);
+}
+
+static int ask(const char *question, const char *line1, const char *line2, const char *stay, const char *go) {
+    asking = 1;
+    pad_armed = 0;
+    quit_held_ms = 0;
+    int yes = clim_confirm(ren, NULL, 0, behind_question, NULL, question, line1, line2, stay, go);
+    asking = 0;
+    pad_armed = 0;
+    quit_held_ms = 0;
+    next_tick = 0;
+    t_exit = 0;
+    return yes;
 }
 
 /* The launcher's pad: the same buttons, read with libnx so that Nintendo's A confirms and B goes back (SDL's
@@ -187,7 +213,10 @@ int clim_switch_pad(ClimPad *out) {
         quit_held_ms = 0;
         return 1;
     }
-    if (quit_combo(held, SDL_GetTicks())) leave(0);
+    if (!asking && quit_combo(held, SDL_GetTicks())) {
+        if (ask("Quit Climatrol?", NULL, NULL, "Stay", "Quit")) leave(0);
+        memset(out, 0, sizeof *out);
+    }
     return 1;
 }
 
@@ -203,7 +232,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
 
     SDL_Event e;
     while (SDL_PollEvent(&e)) {
-        if (e.type == SDL_QUIT) leave(0);
+        if (e.type == SDL_QUIT) leave(0);      /* the system is closing the app */
     }
 
     SDL_UpdateTexture(tex, NULL, px, VDP_MAX_W * 4);
@@ -221,6 +250,8 @@ void platform_frame(const uint32_t *px, int w, int h) {
     SDL_RenderClear(ren);
     SDL_RenderCopyF(ren, tex, &src, &game);
     SDL_RenderPresent(ren);
+    shown_src = src;
+    shown_game = game;
 
     bus_pad[0] = read_pad();
 
@@ -243,7 +274,8 @@ void platform_frame(const uint32_t *px, int w, int h) {
     keep_boost(ms);
     if (ms - last_save > 2000) { clim_save_sram(sram_path); last_save = ms; }
 
-    if (quit_combo(held, ms)) {
+    if (quit_combo(held, ms) && ask("Return to the launcher?", "Anything since your last save", "will be lost.",
+                                    "Keep playing", "Leave the game")) {
         /* back to the launcher, as the desktop does */
         clim_save_sram(sram_path);
         if (audio) SDL_ClearQueuedAudio(audio);

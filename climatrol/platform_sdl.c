@@ -60,7 +60,7 @@ static void save_cfg(void) {
     clim_launcher_cfg_save(&cfg);
 }
 
-/* Save, then leave the game loop. Esc still quits the process instead. */
+/* Save, then leave the game loop. */
 static void return_to_launcher(void) {
     clim_save_sram(sram_path);
     save_cfg();
@@ -479,6 +479,59 @@ static void present_android(const SDL_FRect *src, int frame_w, int frame_h) {
 }
 #endif
 
+/* The last frame the game gave, drawn again without being shown. */
+static int shown_w = 320, shown_h = 224;
+
+static void draw_frame(void) {
+    int w = shown_w, h = shown_h;
+    SDL_FRect src = {0, 0, (float)w, (float)h};
+#ifdef __ANDROID__
+    present_android(&src, w, h);
+#else
+    SDL_RendererLogicalPresentation mode = wcfg.integer_scale
+        ? SDL_LOGICAL_PRESENTATION_INTEGER_SCALE : SDL_LOGICAL_PRESENTATION_LETTERBOX;
+    SDL_SetRenderLogicalPresentation(ren, w, h, mode);
+    SDL_SetRenderDrawColor(ren, 0, 0, 0, 255);   /* the bars: not whatever was drawn last */
+    SDL_RenderClear(ren);
+    SDL_RenderTexture(ren, tex, &src, NULL);
+    if (!SDL_GetRenderOutputSize(ren, &out_w, &out_h) || out_w < 1 || out_h < 1) {
+        out_w = 0;
+        out_h = 0;
+    } else if (!SDL_GetRenderLogicalPresentationRect(ren, &game_out)) {
+        game_out = (SDL_FRect){0.f, 0.f, (float)out_w, (float)out_h};
+    }
+#endif
+    touch_points_from_fingers();
+    draw_touch_controls();
+    draw_speed_note();
+}
+
+static void behind_question(void *ud) {
+    (void)ud;
+    draw_frame();
+}
+
+/* Before anything that drops the running game: ask. The game is stopped while the question is up. */
+static int confirm_leaving(const char *question, const char *go) {
+    int yes = clim_confirm(ren, &pad, wcfg.swap_buttons, behind_question, NULL, question,
+                           "Anything since your last save", "will be lost.", "Keep playing", go);
+    /* the question took the releases of whatever was held */
+    memset(touch_slots, 0, sizeof touch_slots);
+    touch_n = 0;
+    ff_finger_down = menu_finger_down = 0;
+    start_held_ms = 0;
+    next_tick = 0;
+    return yes;
+}
+
+static void ask_quit(void) {
+    if (confirm_leaving("Quit Climatrol?", "Quit")) quit();
+}
+
+static void ask_launcher(void) {
+    if (confirm_leaving("Return to the launcher?", "Leave the game")) return_to_launcher();
+}
+
 void platform_frame(const uint32_t *px, int w, int h) {
     SDL_Event e;
 #ifdef __ANDROID__
@@ -489,7 +542,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
     }
 #endif
     while (SDL_PollEvent(&e)) {
-        if (e.type == SDL_EVENT_QUIT) quit();
+        if (e.type == SDL_EVENT_QUIT) ask_quit();
 #ifdef __ANDROID__
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_AC_BACK && !e.key.repeat) {
             clim_save_sram(sram_path);
@@ -498,10 +551,10 @@ void platform_frame(const uint32_t *px, int w, int h) {
             continue;
         }
 #endif
-        if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_ESCAPE) quit();
+        if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_ESCAPE && !e.key.repeat) ask_quit();
 #ifndef __ANDROID__
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F10 && !e.key.repeat)
-            return_to_launcher();
+            ask_launcher();
 #endif
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_F11) {
             int fs = !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN);
@@ -562,7 +615,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
                     finger_to_output(e.tfinger.x, e.tfinger.y, &ox, &oy) &&
                     ox - menu_down_x < 12.f && menu_down_x - ox < 12.f &&
                     oy - menu_down_y < 12.f && menu_down_y - oy < 12.f)
-                    return_to_launcher();
+                    ask_launcher();
             } else {
                 touch_slot(e.tfinger.fingerID, e.tfinger.x, e.tfinger.y, 0);
             }
@@ -575,25 +628,9 @@ void platform_frame(const uint32_t *px, int w, int h) {
         }
     }
     SDL_UpdateTexture(tex, NULL, px, VDP_MAX_W * 4);
-    SDL_FRect src = {0, 0, (float)w, (float)h};
-#ifdef __ANDROID__
-    present_android(&src, w, h);
-#else
-    SDL_RendererLogicalPresentation mode = wcfg.integer_scale
-        ? SDL_LOGICAL_PRESENTATION_INTEGER_SCALE : SDL_LOGICAL_PRESENTATION_LETTERBOX;
-    SDL_SetRenderLogicalPresentation(ren, w, h, mode);
-    SDL_RenderClear(ren);
-    SDL_RenderTexture(ren, tex, &src, NULL);
-    if (!SDL_GetRenderOutputSize(ren, &out_w, &out_h) || out_w < 1 || out_h < 1) {
-        out_w = 0;
-        out_h = 0;
-    } else if (!SDL_GetRenderLogicalPresentationRect(ren, &game_out)) {
-        game_out = (SDL_FRect){0.f, 0.f, (float)out_w, (float)out_h};
-    }
-#endif
-    touch_points_from_fingers();
-    draw_touch_controls();
-    draw_speed_note();
+    shown_w = w;
+    shown_h = h;
+    draw_frame();
     SDL_RenderPresent(ren);
     bus_pad[0] = read_pad();
 
@@ -610,7 +647,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
         if (!start_held_ms) start_held_ms = now ? now : 1;
         else if (now - start_held_ms >= 1500) {
             start_held_ms = 0;
-            return_to_launcher();
+            ask_launcher();
         }
     } else {
         start_held_ms = 0;
@@ -651,7 +688,7 @@ CLIM_DESKTOP_ONLY static void usage(FILE *out) {
         "Launcher: arrows, Enter or C confirms, Esc or X goes back.\n"
         "Settings picks the ROM and save folder and installs a music pack.\n"
         "Game: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits, F10 returns\n"
-        "to the launcher, F11 fullscreen, Tab cycles fast forward (1x, 2x, 4x;\n"
+        "to the launcher (both ask first), F11 fullscreen, Tab cycles fast forward (1x, 2x, 4x;\n"
         "the music stays at 1x; right shoulder on a pad, the >> button on touch). Hold Start on a pad for 1.5 seconds\n"
         "to return to the launcher.\n"
         "Pad: D-pad and left stick, west = A, south = B, east = C, Start = Start.\n");

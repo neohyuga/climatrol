@@ -326,6 +326,7 @@ typedef struct {
     int back_hover;                   /* the mouse is over Back */
     SDL_Rect area;
     int row_h;
+    int no_present;                   /* drawing as the background of the quit question */
 } Draw;
 
 /* The note under the list, wrapped at spaces to at most 6 lines. With draw off, only counts the lines. */
@@ -566,7 +567,7 @@ static void paint(Draw *d) {
         draw_text(ren, hx, fy + 6 * fu, u, hint, C_LIGHT);
     }
 #endif
-    SDL_RenderPresent(ren);
+    if (!d->no_present) SDL_RenderPresent(ren);
 }
 
 static int hit_row(const Draw *d, float x, float y) {
@@ -650,6 +651,155 @@ static void size_rows(Draw *d) {
 #endif
 }
 
+/* The pad as Genesis buttons, the way the launcher reads it. */
+static uint8_t pad_bits(SDL_Gamepad **slot, int swap) {
+    ClimPad in = {0};
+#ifdef CLIM_SWITCH
+    (void)slot;
+    (void)swap;
+    if (!clim_switch_pad(&in)) return 0;
+#else
+    if (!slot || !*slot) return 0;
+    SDL_Gamepad *pad = *slot;
+    in.west = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_WEST);
+    in.south = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_SOUTH);
+    in.east = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_EAST);
+    in.north = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_NORTH);
+    in.start = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_START);
+    in.up = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_UP);
+    in.down = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_DOWN);
+    in.left = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
+    in.right = SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_DPAD_RIGHT);
+    in.axis_x = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTX);
+    in.axis_y = SDL_GetGamepadAxis(pad, SDL_GAMEPAD_AXIS_LEFTY);
+    if (swap) clim_pad_swap(&in);
+#endif
+    return clim_map_pad(&in);
+}
+
+int clim_confirm(SDL_Renderer *ren, SDL_Gamepad **pad, int swap_buttons, void (*back)(void *), void *back_ud,
+                 const char *question, const char *line1, const char *line2, const char *stay, const char *go) {
+    font_init(ren);
+    int choice = 0, answer = -1;
+    uint8_t prev = 0xFF;              /* nothing counts until it is let go: the buttons that asked are still down */
+    SDL_FRect opt[2] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
+    const char *label[2] = {stay, go};
+
+    while (answer < 0) {
+        if (back) back(back_ud);
+        int ow = 0, oh = 0;
+        SDL_GetRenderOutputSize(ren, &ow, &oh);
+        SDL_SetRenderLogicalPresentation(ren, ow, oh, SDL_LOGICAL_PRESENTATION_DISABLED);
+        SDL_SetRenderScale(ren, 1.f, 1.f);
+        int u = oh / 224;
+        if (u > ow / 232) u = ow / 232;
+        if (u < 1) u = 1;
+        float fu = (float)u;
+        SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_BLEND);
+        SDL_SetRenderDrawColor(ren, 0, 0, 0, 160);
+        SDL_FRect all = {0.f, 0.f, (float)ow, (float)oh};
+        SDL_RenderFillRect(ren, &all);
+        SDL_SetRenderDrawBlendMode(ren, SDL_BLENDMODE_NONE);
+
+        float tw = text_width(question, u);
+        if (line1 && text_width(line1, u) > tw) tw = text_width(line1, u);
+        if (line2 && text_width(line2, u) > tw) tw = text_width(line2, u);
+        float w = tw + 32 * fu;
+        if (w < 180 * fu) w = 180 * fu;
+        int lines = (line1 ? 1 : 0) + (line2 ? 1 : 0);
+        float h = (float)(24 + lines * 12 + (lines ? 6 : 0) + 2 * 18 + 10) * fu;
+        float x = (float)(int)(((float)ow - w) / 2), y = (float)(int)(((float)oh - h) / 2);
+        draw_window(ren, x, y, w, h, fu);
+        float ty = y + 12 * fu;
+        draw_text(ren, x + (w - text_width(question, u)) / 2, ty, u, question, C_YELLOW);
+        ty += 18 * fu;
+        if (line1) { draw_text(ren, x + (w - text_width(line1, u)) / 2, ty, u, line1, C_WHITE); ty += 12 * fu; }
+        if (line2) { draw_text(ren, x + (w - text_width(line2, u)) / 2, ty, u, line2, C_WHITE); ty += 12 * fu; }
+        if (lines) ty += 6 * fu;
+        for (int i = 0; i < 2; i++) {
+            opt[i] = (SDL_FRect){x + 8 * fu, ty, w - 16 * fu, 18 * fu};
+            draw_cursor(ren, x + 24 * fu, ty + 5 * fu, fu, choice == i);
+            draw_text(ren, x + 46 * fu, ty + 5 * fu, u, label[i], C_WHITE);
+            ty += 18 * fu;
+        }
+        SDL_RenderPresent(ren);
+
+        SDL_Event e;
+        while (answer < 0 && SDL_PollEvent(&e)) {
+            /* a second close or ESC does not answer "yes" for the player */
+            if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
+                SDL_Scancode sc = CLIM_KEY_SCANCODE(e);
+                if (sc == SDL_SCANCODE_UP || sc == SDL_SCANCODE_LEFT) choice = 0;
+                else if (sc == SDL_SCANCODE_DOWN || sc == SDL_SCANCODE_RIGHT) choice = 1;
+                else if (sc == SDL_SCANCODE_RETURN || sc == SDL_SCANCODE_KP_ENTER || sc == SDL_SCANCODE_C) answer = choice;
+                else if (sc == SDL_SCANCODE_ESCAPE || sc == SDL_SCANCODE_X || sc == SDL_SCANCODE_AC_BACK) answer = 0;
+            }
+            int hit = -1, press = 0;
+            float px = 0, py = 0;
+            if (e.type == SDL_EVENT_MOUSE_MOTION && e.motion.which != SDL_TOUCH_MOUSEID &&
+                SDL_ConvertEventToRenderCoordinates(ren, &e)) {
+                px = (float)e.motion.x;
+                py = (float)e.motion.y;
+                hit = 0;
+            } else if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN && e.button.which != SDL_TOUCH_MOUSEID &&
+                       e.button.button == SDL_BUTTON_LEFT && SDL_ConvertEventToRenderCoordinates(ren, &e)) {
+                px = (float)e.button.x;
+                py = (float)e.button.y;
+                hit = 0;
+                press = 1;
+            } else if (e.type == SDL_EVENT_FINGER_UP && event_xy(ren, &e, &px, &py)) {
+                hit = 0;
+                press = 1;
+            }
+            if (hit == 0) {
+                for (int i = 0; i < 2; i++) {
+                    if (px < opt[i].x || py < opt[i].y || px >= opt[i].x + opt[i].w || py >= opt[i].y + opt[i].h) continue;
+                    choice = i;
+                    if (press) answer = i;
+                }
+            }
+#ifndef CLIM_SWITCH
+            if (e.type == SDL_EVENT_GAMEPAD_ADDED && pad && !*pad) *pad = SDL_OpenGamepad(e.gdevice.which);
+            if (e.type == SDL_EVENT_GAMEPAD_REMOVED && pad && *pad && SDL_GetGamepadID(*pad) == e.gdevice.which) {
+                SDL_CloseGamepad(*pad);
+                *pad = NULL;
+            }
+#endif
+        }
+
+        uint8_t bits = pad_bits(pad, swap_buttons);
+        uint8_t edge = (uint8_t)(bits & ~prev);
+        prev = bits;
+        if (answer < 0) {
+            if (edge & (PAD_UP | PAD_LEFT)) choice = 0;
+            if (edge & (PAD_DOWN | PAD_RIGHT)) choice = 1;
+            if (edge & PAD_C) answer = choice;
+            else if (edge & PAD_B) answer = 0;
+        }
+        SDL_Delay(16);
+    }
+
+    /* Let the answer's button go before the game or the launcher reads it. */
+    for (int i = 0; i < 300; i++) {
+        SDL_PumpEvents();
+#ifdef CLIM_SWITCH
+        const Uint8 *k = SDL_GetKeyboardState(NULL);
+#else
+        const bool *k = SDL_GetKeyboardState(NULL);
+#endif
+        if (!pad_bits(pad, swap_buttons) && !k[SDL_SCANCODE_RETURN] && !k[SDL_SCANCODE_C] && !k[SDL_SCANCODE_X]) break;
+        SDL_Delay(10);
+    }
+    return answer == 1;
+}
+
+static void launcher_behind(void *ud) {
+    Draw *d = ud;
+    d->no_present = 1;
+    paint(d);
+    d->no_present = 0;
+}
+
 int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_out, size_t save_n) {
     if (!cfg || !host || !host->win || !host->ren || !save_out) return 0;
     font_init(host->ren);
@@ -696,8 +846,9 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
         SDL_Event e;
         int got = SDL_WaitEventTimeout(&e, 16);
         int acted = CLIM_ACT_NONE;
+        int closing = 0;
         if (got) do {
-            if (e.type == SDL_EVENT_QUIT) return 0;
+            if (e.type == SDL_EVENT_QUIT) closing = 1;
 #ifndef CLIM_SWITCH
             if (e.type == SDL_EVENT_WINDOW_RESIZED) {
                 int w = 0, h = 0;
@@ -858,6 +1009,17 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
             pad_prev = bits;
         }
 
+        if (closing || (acted == CLIM_ACT_BACK && !host->android)) {
+            if (clim_confirm(host->ren, host->pad, cfg->win.swap_buttons, launcher_behind, &d,
+                             "Quit Climatrol?", NULL, NULL, "Stay", "Quit")) {
+                clim_launcher_cfg_save(cfg);
+                return 0;
+            }
+            pad_prev = 0xFF;
+            finger = 0;
+            continue;
+        }
+
         if (acted == CLIM_ACT_APPLY) {
             clim_wide_set(cfg->widescreen);
             clim_touch_set_opacity(cfg->win.touch_opacity / 100.f);
@@ -865,7 +1027,7 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
             SDL_SetWindowFullscreen(host->win, cfg->win.fullscreen);
 #endif
             clim_launcher_cfg_save(cfg);
-        } else if (acted == CLIM_ACT_QUIT || (acted == CLIM_ACT_BACK && !host->android)) {
+        } else if (acted == CLIM_ACT_QUIT) {
             clim_launcher_cfg_save(cfg);
             return 0;
         } else if (acted == CLIM_ACT_BACK && host->android) {

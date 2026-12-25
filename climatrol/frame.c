@@ -7,6 +7,8 @@
  */
 #include <stddef.h>
 
+#include "backdrop.h"
+
 #include "bus.h"
 #include "frame.h"
 #include "m68k.h"
@@ -17,6 +19,7 @@
 #include "wide.h"
 #include "widemap.h"
 #include "desc.h"
+#include "slotinfo.h"
 #include "picture.h"
 
 #define VBLANK_ROUTINE 0xF62Au         /* vblank_routine = $FFFFF62A */
@@ -30,7 +33,10 @@ void frame_run(void) {
     int h = vdp_height(), w = vdp_width();
     int out_w = clim_wide_output_width();
     int hidden = clim_speed_frame_begin();      /* fast forward: the game runs, the picture and the sound do not */
-    if (!hidden) clim_wide_update();
+    if (!hidden) {
+        clim_wide_update();
+        clim_backdrop_frame();
+    }
     vdp.in_vblank = 0;
     if (hidden) {
         /* run the game's frame only */
@@ -40,8 +46,10 @@ void frame_run(void) {
             vdp.line = y;
             vdp_render_line(y, &line);
             vdp_compose_line(&line, &frame_pixels[y * VDP_MAX_W], w);
+            clim_backdrop_line(&line, y, &frame_pixels[y * VDP_MAX_W], w, 0);
         }
         clim_desc_draw(frame_pixels, VDP_MAX_W, w, h);
+        clim_slotinfo_draw(frame_pixels, VDP_MAX_W, w, h);
         clim_picture_draw(frame_pixels, VDP_MAX_W, w, h);
         platform_frame(frame_pixels, w, h);
     } else {
@@ -60,7 +68,10 @@ void frame_run(void) {
             uint32_t border = vdp_color(line.backdrop);
             for (int x = 0; x < out_w; x++) row[x] = border;
             if (planes) vdp_compose_line(&line, row, out_w);
-            else vdp_compose_line(&line, row + xoff, w);
+            else {
+                vdp_compose_line(&line, row + xoff, w);
+                clim_backdrop_line(&line, y, row, out_w, xoff);
+            }
             /* The centre 320 is the game's own picture, menu and all. Only the bars dim, and only while a
              * field window is up, so the map stays put instead of turning black. */
             if (clim_wide_dim_margins()) {
@@ -76,6 +87,7 @@ void frame_run(void) {
         }
         (void)right;
         clim_desc_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
+        clim_slotinfo_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
         clim_picture_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
         platform_frame(frame_pixels, out_w, h);
     }

@@ -12,4 +12,7 @@ void clim_slots_bind(const char *sram_path, const uint8_t *sram);
  * not fail the frame. */
 void clim_slots_after_frame(int dirty, const uint8_t *sram);
 
+/* When the slot (0-3) was last written, as time() gives it; 0 if not recorded. */
+int64_t clim_slots_time(int slot);
+
 #endif

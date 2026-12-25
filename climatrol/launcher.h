@@ -28,6 +28,12 @@ typedef struct {
 int clim_switch_pad(ClimPad *out);
 #endif
 
+/* "Are you sure?" in the launcher's style, over whatever `back` draws (it must not present). 1: go ahead. The safe
+ * choice is selected at first. Returns once the buttons that answered have been let go. `pad` may be null;
+ * `line2` may be null. */
+int clim_confirm(SDL_Renderer *ren, SDL_Gamepad **pad, int swap_buttons, void (*back)(void *), void *back_ud,
+                 const char *question, const char *line1, const char *line2, const char *stay, const char *go);
+
 int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host,
                       char *save_out, size_t save_n);
 

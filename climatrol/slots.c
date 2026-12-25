@@ -105,3 +105,7 @@ void clim_slots_after_frame(int dirty, const uint8_t *sram) {
     }
     if (changed) write_times(bound_path);
 }
+
+int64_t clim_slots_time(int slot) {
+    return slot >= 0 && slot < N_SLOTS / 2 ? times_of[slot] : 0;
+}
