@@ -445,7 +445,8 @@ static int ym_index(int ch) {
 static void mute_music(void) {
     hold_dac = 0;
     if (!file_on) return;
-    for (int i = 0; i < 9; i++) {
+    /* The six music tracks only: the three after them ($D150) are the sound effects'. */
+    for (int i = 0; i < 6; i++) {
         unsigned a = 0xD030u + (unsigned)i * 0x30u;
         uint8_t flags = m68k_ram[a];
         uint8_t chn = m68k_ram[a + 1];
