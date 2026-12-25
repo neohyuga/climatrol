@@ -2,6 +2,7 @@
 #include "bestiary.h"
 #include "bus.h"
 #include "frame.h"
+#include "map.h"
 #include "m68k.h"
 #include "mods.h"
 #include "music.h"
@@ -111,6 +112,7 @@ int clim_load(const char *rom_path, const char *sram_path) {
     bus_sram_dirty = 0;
     bus_pad[0] = bus_pad[1] = 0;
     clim_music_reset();
+    clim_map_reset();
     bus_init(rom, CLIM_EDITION_BYTES);
     if (sram_path) {
         size_t m;

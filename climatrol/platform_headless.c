@@ -7,10 +7,12 @@
  *                 [--poke FRAME:ADDR:BYTE ...]       set a byte of work RAM (hex) at that frame
  *                 [--call FRAME:ADDR:D0 ...]         run the ROM routine at ADDR (hex) with d0 = d5 = D0
  *                 [--press BTN@FRAME+LEN ...]      BTN: up down left right a b c start
+ *                 [--map KEY@FRAME ...]            the dungeon map's buttons; KEY: map next prev
  */
 #include "bus.h"
 #include "diag.h"
 #include "frame.h"
+#include "map.h"
 #include "music.h"
 #include "run.h"
 #include "sound.h"
@@ -21,6 +23,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+static struct { long at; int what; } mapkeys[32];
+static int nmapkey;
 
 static long max_frames = 600, every = 0;
 static const char *shot_dir;
@@ -114,6 +119,11 @@ void platform_frame(const uint32_t *px, int w, int h) {
         pad |= held;
     }
     bus_pad[0] = pad;
+    for (int i = 0; i < nmapkey; i++)
+        if (n + 1 == mapkeys[i].at) {
+            if (mapkeys[i].what) clim_map_floor_step(mapkeys[i].what);
+            else clim_map_toggle();
+        }
 }
 
 int main(int argc, char **argv) {
@@ -160,6 +170,13 @@ int main(int argc, char **argv) {
                 return 2;
             }
             clim_wide_set(m);
+        }
+        else if (!strcmp(argv[i], "--map") && i + 1 < argc && nmapkey < 32) {
+            char b[16]; long at;
+            if (sscanf(argv[++i], "%15[a-z]@%ld", b, &at) == 2) {
+                mapkeys[nmapkey].at = at;
+                mapkeys[nmapkey++].what = !strcmp(b, "next") ? 1 : !strcmp(b, "prev") ? -1 : 0;
+            }
         }
         else if (!strcmp(argv[i], "--press") && i + 1 < argc && npress < 64) {
             char b[16]; long at, len;

@@ -1,6 +1,6 @@
 # Climatrol indirect jumps (resolve.py)
 
-123 indirect sites, 0 `trap #2` callers; 25991/26388 listed instructions reachable from the vectors; 47 unreferenced code runs (397 instructions) compiled anyway; 909 functions; 6 discovery rounds.
+123 indirect sites, 0 `trap #2` callers; 26000/26397 listed instructions reachable from the vectors; 47 unreferenced code runs (397 instructions) compiled anyway; 909 functions; 6 discovery rounds.
 
 Function entry points by reason: call 539, indirect 282, unreferenced 47, data 37, imm 8, vector 4
 
@@ -31,9 +31,9 @@ Function entry points by reason: call 539, indirect 282, unreferenced 47, data 3
 
 ## Coverage
 
-68000 code in the listing: 26388 instructions, 92408 bytes.
-Reached from the vectors: 25991 instructions, 91330 bytes (98.83%).
-In the function map (reached plus unreferenced runs compiled anyway): 26334 instructions, 92204 bytes (99.78%).
+68000 code in the listing: 26397 instructions, 92444 bytes.
+Reached from the vectors: 26000 instructions, 91366 bytes (98.83%).
+In the function map (reached plus unreferenced runs compiled anyway): 26343 instructions, 92240 bytes (99.78%).
 
 Code labels not reached: loc_3B56 ($3B56), loc_3B64 ($3B64), loc_3B68 ($3B68), loc_3B7C ($3B7C), loc_3BB0 ($3BB0), loc_3BB2 ($3BB2), DrawScriptToVDP_Stock ($961E), StateEntry_ActionIndex ($A438), loc_A44C ($A44C), StateEntry_OpenedActionIndex ($A45A), loc_A462 ($A462), loc_A474 ($A474), loc_A486 ($A486), Menu_StrngEntry ($AA6E), StrngEntry_ActionIndex ($AA78), loc_AA94 ($AA94), loc_AAB8 ($AAB8), loc_D2DC ($D2DC), loc_D2E4 ($D2E4), loc_EB32 ($EB32), loc_EB46 ($EB46), loc_EB52 ($EB52), loc_EB78 ($EB78), Script_ProcessCharNames ($112A2), cf_SetFMVol ($BA002), cf_SetLFOSpd ($BA060), cf_unused ($BA148), VWF_Draw_Stock ($CBD9E)
 
@@ -158,9 +158,9 @@ Code labels not reached: loc_3B56 ($3B56), loc_3B64 ($3B64), loc_3B68 ($3B68), l
 | $BA418 | PlaySnd_Command+$C | `jsr	$BA420(pc,d0.w)` | pc_branch_table | table | 2: CmdJumpTable .. sub_BA424 | no index mask; bounded by the run of branch instructions |
 | $BA8B8 | RefreshVolume+$A | `jmp	$BA8BC(pc,d5.w)` | pc_branch_table | table | 8: loc_BA8BC .. sub_BA8D8 | no index mask; bounded by the run of branch instructions |
 | $CF3FC | PM_Stock+$18 | `rts` | manual_table | manual | 117: WindowsIndexTable .. sub_F7BE | manual: PM_Stock: target entry of WindowsIndexTable(d0*4) pushed over the return address, then rts |
-| $D2654 | BM_Standby+$26 | `jmp	$D265A(pc,d1.w)` | pc_offset_table | table | 8: BM_RoutinesEnd .. BM_Retreat |  |
-| $D279A | MAC_NotSave+$1A | `jmp	$D27A0(pc,d1.w)` | pc_offset_table | table | 11: MACF_RoutinesEnd .. MACF_Notice |  |
-| $D2EC8 | MAC_Window+$10 | `jmp	$D2ECE(pc,d0.w)` | pc_offset_table | table | 6: BM_Window .. MAC_TargetWindow |  |
-| $D3508 | MAC_CmdArtEnd+$E | `jmp	$D350E(pc,d1.w)` | pc_offset_table | table | 9: FS_RoutinesEnd .. FS_Done |  |
+| $D2666 | BM_Standby+$26 | `jmp	$D266C(pc,d1.w)` | pc_offset_table | table | 8: BM_RoutinesEnd .. BM_Retreat |  |
+| $D27BA | MAC_NotSave+$1A | `jmp	$D27C0(pc,d1.w)` | pc_offset_table | table | 11: MACF_RoutinesEnd .. MACF_Notice |  |
+| $D2EE8 | MAC_Window+$10 | `jmp	$D2EEE(pc,d0.w)` | pc_offset_table | table | 6: BM_Window .. MAC_TargetWindow |  |
+| $D3528 | MAC_CmdArtEnd+$E | `jmp	$D352E(pc,d1.w)` | pc_offset_table | table | 9: FS_RoutinesEnd .. FS_Done |  |
 | $A456 | loc_A44C+$A | `jmp	$A45A(pc,d0.w)` | pc_branch_table | table | 2: StateEntry_OpenedActionIndex .. sub_A45E | index mask $C: 2 of 2 run entries in range; in unreferenced code |
 | $AA74 | Menu_StrngEntry+$6 | `jmp	$AA74(pc,d1.w)` | pc_branch_table | table | 4: StrngEntry_ActionIndex .. sub_AA84 | entry 0 ($AA74) is not a table entry; table starts at $AA78; index mask $1C: 4 of 4 run entries in range; in unreferenced code |

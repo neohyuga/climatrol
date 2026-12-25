@@ -1,8 +1,8 @@
 {
  "rounds": 6,
- "reached": 25993,
- "listed_code": 26388,
- "reached_listed": 25991,
+ "reached": 26002,
+ "listed_code": 26397,
+ "reached_listed": 26000,
  "unreferenced_runs": 47,
  "functions": 909,
  "sites": [
@@ -1389,7 +1389,7 @@
     {
      "addr": "$3B12",
      "label": "sub_3B12",
-     "final": "$D22A0"
+     "final": "$D22B2"
     },
     {
      "addr": "$3B16",
@@ -3158,17 +3158,17 @@
     {
      "addr": "$AF3C",
      "label": "PtrBuilding_WeaponStore",
-     "final": "$D1488"
+     "final": "$D149A"
     },
     {
      "addr": "$AF40",
      "label": "PtrBuilding_ArmorStore",
-     "final": "$D14EE"
+     "final": "$D1500"
     },
     {
      "addr": "$AF44",
      "label": "PtrBuilding_ItemStore",
-     "final": "$D13C6"
+     "final": "$D13D8"
     },
     {
      "addr": "$AF48",
@@ -3208,7 +3208,7 @@
     {
      "addr": "$AF64",
      "label": "PtrBuilding_TeleportStation",
-     "final": "$D1554"
+     "final": "$D1566"
     },
     {
      "addr": "$AF68",
@@ -3877,7 +3877,7 @@
     {
      "addr": "$C172",
      "label": "sub_C172",
-     "final": "$D221A"
+     "final": "$D222C"
     },
     {
      "addr": "$C176",
@@ -5037,7 +5037,7 @@
     {
      "addr": "$EB1C",
      "label": "BattleScreen_EventIndex",
-     "final": "$D262E"
+     "final": "$D2640"
     },
     {
      "addr": "$EB20",
@@ -5052,7 +5052,7 @@
     {
      "addr": "$EB28",
      "label": "Battle_EventIndex_Standby",
-     "final": "$D262E"
+     "final": "$D2640"
     }
    ]
   },
@@ -6140,218 +6140,218 @@
    ]
   },
   {
-   "addr": "$D2654",
+   "addr": "$D2666",
    "func": "BattleScreen_CheckRoutine",
    "label": "BM_Standby+$26",
-   "insn": "jmp\t$D265A(pc,d1.w)",
+   "insn": "jmp\t$D266C(pc,d1.w)",
    "kind": "pc_offset_table",
    "klass": "table",
    "confidence": "high",
    "notes": [],
    "targets": [
     {
-     "addr": "$D266A",
+     "addr": "$D267C",
      "label": "BM_RoutinesEnd",
-     "final": "$D266A"
+     "final": "$D267C"
     },
     {
-     "addr": "$D267E",
+     "addr": "$D2690",
      "label": "BM_Chosen",
-     "final": "$D267E"
+     "final": "$D2690"
     },
     {
-     "addr": "$D26E2",
+     "addr": "$D26F4",
      "label": "BM_Command",
-     "final": "$D26E2"
+     "final": "$D26F4"
     },
     {
-     "addr": "$D2658",
+     "addr": "$D266A",
      "label": "BM_None",
      "final": "rts"
     },
     {
-     "addr": "$D2658",
+     "addr": "$D266A",
      "label": "BM_None",
      "final": "rts"
     },
     {
-     "addr": "$D26CE",
+     "addr": "$D26E0",
      "label": "BM_Fight",
-     "final": "$D26CE"
+     "final": "$D26E0"
     },
     {
-     "addr": "$D2714",
+     "addr": "$D2726",
      "label": "BM_MacroChosen",
-     "final": "$D2714"
+     "final": "$D2726"
     },
     {
-     "addr": "$D2752",
+     "addr": "$D2764",
      "label": "BM_Retreat",
-     "final": "$D2752"
+     "final": "$D2764"
     }
    ]
   },
   {
-   "addr": "$D279A",
+   "addr": "$D27BA",
    "func": "MAC_MenuEntry",
    "label": "MAC_NotSave+$1A",
-   "insn": "jmp\t$D27A0(pc,d1.w)",
+   "insn": "jmp\t$D27C0(pc,d1.w)",
    "kind": "pc_offset_table",
    "klass": "table",
    "confidence": "high",
    "notes": [],
    "targets": [
     {
-     "addr": "$D27B6",
+     "addr": "$D27D6",
      "label": "MACF_RoutinesEnd",
-     "final": "$D27B6"
+     "final": "$D27D6"
     },
     {
-     "addr": "$D27DC",
+     "addr": "$D27FC",
      "label": "MACF_Slot",
-     "final": "$D27DC"
+     "final": "$D27FC"
     },
     {
-     "addr": "$D282C",
+     "addr": "$D284C",
      "label": "MACF_Ask",
-     "final": "$D282C"
+     "final": "$D284C"
     },
     {
-     "addr": "$D283A",
+     "addr": "$D285A",
      "label": "MACF_Answer",
-     "final": "$D283A"
+     "final": "$D285A"
     },
     {
-     "addr": "$D279E",
+     "addr": "$D27BE",
      "label": "MACF_None",
      "final": "rts"
     },
     {
-     "addr": "$D28EE",
+     "addr": "$D290E",
      "label": "MACF_Member",
-     "final": "$D28EE"
+     "final": "$D290E"
     },
     {
-     "addr": "$D2934",
+     "addr": "$D2954",
      "label": "MACF_Command",
-     "final": "$D2934"
+     "final": "$D2954"
     },
     {
-     "addr": "$D29F8",
+     "addr": "$D2A18",
      "label": "MACF_Tech",
-     "final": "$D29F8"
+     "final": "$D2A18"
     },
     {
-     "addr": "$D2A22",
+     "addr": "$D2A42",
      "label": "MACF_Item",
-     "final": "$D2A22"
+     "final": "$D2A42"
     },
     {
-     "addr": "$D2A52",
+     "addr": "$D2A72",
      "label": "MACF_Target",
-     "final": "$D2A52"
+     "final": "$D2A72"
     },
     {
-     "addr": "$D29EA",
+     "addr": "$D2A0A",
      "label": "MACF_Notice",
-     "final": "$D29EA"
+     "final": "$D2A0A"
     }
    ]
   },
   {
-   "addr": "$D2EC8",
+   "addr": "$D2EE8",
    "func": "PM_Dispatch",
    "label": "MAC_Window+$10",
-   "insn": "jmp\t$D2ECE(pc,d0.w)",
+   "insn": "jmp\t$D2EEE(pc,d0.w)",
    "kind": "pc_offset_table",
    "klass": "table",
    "confidence": "high",
    "notes": [],
    "targets": [
     {
-     "addr": "$D2FBC",
+     "addr": "$D2FDC",
      "label": "BM_Window",
-     "final": "$D2FBC"
+     "final": "$D2FDC"
     },
     {
-     "addr": "$D30C6",
+     "addr": "$D30E6",
      "label": "MAC_SlotsWindow",
-     "final": "$D30C6"
+     "final": "$D30E6"
     },
     {
-     "addr": "$D31B6",
+     "addr": "$D31D6",
      "label": "MAC_ViewWindow",
-     "final": "$D31B6"
+     "final": "$D31D6"
     },
     {
-     "addr": "$D3014",
+     "addr": "$D3034",
      "label": "MAC_MembersWindow",
-     "final": "$D3014"
+     "final": "$D3034"
     },
     {
-     "addr": "$D2FFA",
+     "addr": "$D301A",
      "label": "MAC_CmdsWindow",
-     "final": "$D2FFA"
+     "final": "$D301A"
     },
     {
-     "addr": "$D3026",
+     "addr": "$D3046",
      "label": "MAC_TargetWindow",
-     "final": "$D3026"
+     "final": "$D3046"
     }
    ]
   },
   {
-   "addr": "$D3508",
+   "addr": "$D3528",
    "func": "MAC_MenuEntry",
    "label": "MAC_CmdArtEnd+$E",
-   "insn": "jmp\t$D350E(pc,d1.w)",
+   "insn": "jmp\t$D352E(pc,d1.w)",
    "kind": "pc_offset_table",
    "klass": "table",
    "confidence": "high",
    "notes": [],
    "targets": [
     {
-     "addr": "$D3520",
+     "addr": "$D3540",
      "label": "FS_RoutinesEnd",
-     "final": "$D3520"
+     "final": "$D3540"
     },
     {
-     "addr": "$D3534",
+     "addr": "$D3554",
      "label": "FS_Slots",
-     "final": "$D3534"
+     "final": "$D3554"
     },
     {
-     "addr": "$D3546",
+     "addr": "$D3566",
      "label": "FS_Picked",
-     "final": "$D3546"
+     "final": "$D3566"
     },
     {
-     "addr": "$D35A0",
+     "addr": "$D35C0",
      "label": "FS_Ask",
-     "final": "$D35A0"
+     "final": "$D35C0"
     },
     {
-     "addr": "$D35AE",
+     "addr": "$D35CE",
      "label": "FS_Answer",
-     "final": "$D35AE"
+     "final": "$D35CE"
     },
     {
-     "addr": "$D35CA",
+     "addr": "$D35EA",
      "label": "FS_Name",
-     "final": "$D35CA"
+     "final": "$D35EA"
     },
     {
-     "addr": "$D35F6",
+     "addr": "$D3616",
      "label": "FS_Naming",
-     "final": "$D35F6"
+     "final": "$D3616"
     },
     {
-     "addr": "$D360A",
+     "addr": "$D362A",
      "label": "FS_Write",
-     "final": "$D360A"
+     "final": "$D362A"
     },
     {
-     "addr": "$D367C",
+     "addr": "$D369C",
      "label": "FS_Done",
      "final": "$110C6"
     }
@@ -6420,12 +6420,12 @@
   }
  ],
  "coverage": {
-  "code_bytes": 92408,
-  "code_insns": 26388,
-  "reached_bytes": 91330,
-  "reached_insns": 25991,
-  "function_map_bytes": 92204,
-  "function_map_insns": 26334,
+  "code_bytes": 92444,
+  "code_insns": 26397,
+  "reached_bytes": 91366,
+  "reached_insns": 26000,
+  "function_map_bytes": 92240,
+  "function_map_insns": 26343,
   "unreached_labels": [
    {
     "addr": "$3B56",

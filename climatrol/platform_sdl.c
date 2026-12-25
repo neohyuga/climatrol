@@ -11,6 +11,7 @@
 #include "wincfg.h"
 #include "wide.h"
 #include "speed.h"
+#include "map.h"
 #include "launcher.h"
 #ifdef __ANDROID__
 #include "platform_android.h"
@@ -43,6 +44,10 @@ static SDL_FRect menu_btn;
 static int menu_btn_on;
 static SDL_FRect ff_btn;
 static int ff_btn_on, ff_finger_down;
+/* The dungeon map's touch buttons; while the map is up, floor up stands where >> does. */
+static SDL_FRect map_btn, down_btn;
+static int map_btn_on, down_btn_on;
+static int last_input_pad;              /* for the map's hint line */
 static SDL_FingerID ff_finger;
 static int menu_finger_down;
 static SDL_FingerID menu_finger;
@@ -332,6 +337,8 @@ static void draw_touch_controls(void) {
     for (int i = 0; i < 8; i++) touch_button(rects[i], labels[i], alpha);
     menu_btn_on = 0;
     ff_btn_on = 0;
+    map_btn_on = 0;
+    down_btn_on = 0;
     {
         SDL_Rect area = safe_output_pixels(out_w, out_h);
         ClimTouchRect menu;
@@ -347,10 +354,24 @@ static void draw_touch_controls(void) {
         ff.x = menu.x - menu.w - 8.f;
         if (ff.x < (float)area.x) ff.x = (float)area.x;
         char label[8];
-        snprintf(label, sizeof label, ">> %dx", clim_speed_get());
+        if (clim_map_shown()) snprintf(label, sizeof label, "FLOOR +");
+        else snprintf(label, sizeof label, ">> %dx", clim_speed_get());
         touch_button(&ff, label, alpha);
         ff_btn = (SDL_FRect){ff.x, ff.y, ff.w, ff.h};
         ff_btn_on = 1;
+        ClimTouchRect next = ff;
+        next.x = ff.x - menu.w - 8.f;
+        if (clim_map_shown()) {
+            touch_button(&next, "FLOOR -", alpha);
+            down_btn = (SDL_FRect){next.x, next.y, next.w, next.h};
+            down_btn_on = 1;
+            next.x -= menu.w + 8.f;
+        }
+        if (clim_map_shown() || clim_map_here()) {
+            touch_button(&next, "MAP", alpha);
+            map_btn = (SDL_FRect){next.x, next.y, next.w, next.h};
+            map_btn_on = 1;
+        }
     }
 
     SDL_SetRenderScale(ren, sx, sy);
@@ -563,8 +584,21 @@ void platform_frame(const uint32_t *px, int w, int h) {
         }
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode == SDL_SCANCODE_TAB && !e.key.repeat)
             clim_speed_cycle();
-        if (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)
-            clim_speed_cycle();
+        if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
+            if (e.key.scancode == SDL_SCANCODE_M) clim_map_toggle();
+            if (e.key.scancode == SDL_SCANCODE_PAGEUP) clim_map_floor_step(1);
+            if (e.key.scancode == SDL_SCANCODE_PAGEDOWN) clim_map_floor_step(-1);
+        }
+        if (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN) {
+            /* the top face button; a swapped pad reports it as the left one */
+            if (e.gbutton.button == (wcfg.swap_buttons ? SDL_GAMEPAD_BUTTON_WEST : SDL_GAMEPAD_BUTTON_NORTH))
+                clim_map_toggle();
+            if (e.gbutton.button == SDL_GAMEPAD_BUTTON_LEFT_SHOULDER) clim_map_floor_step(-1);
+            if (e.gbutton.button == SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER) {
+                if (clim_map_shown()) clim_map_floor_step(1);
+                else clim_speed_cycle();
+            }
+        }
         if (e.type == SDL_EVENT_WINDOW_RESIZED) remember_size();
         if (e.type == SDL_EVENT_GAMEPAD_ADDED) open_pad(e.gdevice.which);
         if (e.type == SDL_EVENT_GAMEPAD_REMOVED && pad && SDL_GetGamepadID(pad) == e.gdevice.which) {
@@ -575,6 +609,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
         }
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.scancode != SDL_SCANCODE_AC_BACK) {
             had_physical_key = 1;
+            last_input_pad = 0;
             last_key_ms = SDL_GetTicks();
             touch_is_active = 0;
         }
@@ -587,12 +622,26 @@ void platform_frame(const uint32_t *px, int w, int h) {
             int on_ff = placed && ff_btn_on &&
                         ox >= ff_btn.x && oy >= ff_btn.y &&
                         ox < ff_btn.x + ff_btn.w && oy < ff_btn.y + ff_btn.h;
+            int on_map = placed && map_btn_on &&
+                         ox >= map_btn.x && oy >= map_btn.y &&
+                         ox < map_btn.x + map_btn.w && oy < map_btn.y + map_btn.h;
+            int on_down = placed && down_btn_on &&
+                          ox >= down_btn.x && oy >= down_btn.y &&
+                          ox < down_btn.x + down_btn.w && oy < down_btn.y + down_btn.h;
             touch_is_active = 1;
             pad_used = 0;
+            last_input_pad = 0;
             if (on_ff) {
                 ff_finger_down = 1;
                 ff_finger = e.tfinger.fingerID;
-                clim_speed_cycle();
+                if (clim_map_shown()) clim_map_floor_step(1);
+                else clim_speed_cycle();
+            } else if (on_map || on_down) {
+                /* held as the >> finger is, so that it is not also a pad press */
+                ff_finger_down = 1;
+                ff_finger = e.tfinger.fingerID;
+                if (on_map) clim_map_toggle();
+                else clim_map_floor_step(-1);
             } else if (on_menu) {
                 menu_finger_down = 1;
                 menu_finger = e.tfinger.fingerID;
@@ -624,9 +673,14 @@ void platform_frame(const uint32_t *px, int w, int h) {
             (e.type == SDL_EVENT_GAMEPAD_AXIS_MOTION &&
              (e.gaxis.value > CLIM_PAD_DEADZONE || e.gaxis.value < -CLIM_PAD_DEADZONE))) {
             pad_used = 1;
+            last_input_pad = 1;
             touch_is_active = 0;
         }
     }
+    clim_map_hints(touch_controls_visible() ? CLIM_MAP_TOUCH
+                   : !last_input_pad        ? CLIM_MAP_KEYS
+                   : wcfg.swap_buttons      ? CLIM_MAP_PAD_SWAPPED
+                                            : CLIM_MAP_PAD);
     SDL_UpdateTexture(tex, NULL, px, VDP_MAX_W * 4);
     shown_w = w;
     shown_h = h;
@@ -687,7 +741,8 @@ CLIM_DESKTOP_ONLY static void usage(FILE *out) {
         "\n"
         "Launcher: arrows, Enter or C confirms, Esc or X goes back.\n"
         "Settings picks the ROM and save folder and installs a music pack.\n"
-        "Game: arrows, Z/X/C = A/B/C, Enter = Start, Esc quits, F10 returns\n"
+        "Game: arrows, Z/X/C = A/B/C, Enter = Start, M opens the dungeon map\n"
+        "(top face button on a pad; PgUp/PgDn or the shoulders change floor), Esc quits, F10 returns\n"
         "to the launcher (both ask first), F11 fullscreen, Tab cycles fast forward (1x, 2x, 4x;\n"
         "the music stays at 1x; right shoulder on a pad, the >> button on touch). Hold Start on a pad for 1.5 seconds\n"
         "to return to the launcher.\n"

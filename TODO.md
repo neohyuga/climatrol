@@ -10,10 +10,21 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 - A dungeon map. It opens on the whole screen, zoomed out so the full map fits; a button zooms in, and the directions then move the map; other buttons go to the other floors of the same dungeon. Stairs, chests and places of interest (story things, such as the body with the key and the letter in the first dungeon) are highlighted to be easy to see, a legend says what each mark is, and stairs are labelled so the same staircase can be told on another floor.
 - A bundled tool that converts a music pack: point it at a folder with the 23 files and it renames them and converts them (MP3 or another format) to WAV. On any error, unsupported format or file it cannot match to one of the 23 songs, it stops and says what was wrong.
 
-Built, waiting for the owner's test: location in save details. Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
+Built, waiting for the owner's test: location in save details. Tested by the owner: dungeon map. Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
+
+## Dungeon map
+- Owner's choices: top face button (Y; X on the Switch), M, MAP on touch and a Map row in the field menu; confirm zooms, shoulders (PgUp/PgDn) change floor, cancel closes; everything shows from the start.
+- Checked headless: Nido (menu row, button, zoom, floors, walking through stairs B), a few other dungeons by setting the level, Paseo's "no map" note, 4:3 to 21:9. `clim_map_test` reads every dungeon and pairs every staircase.
+- The owner tested the map, changing floors, zoom, and opened and unopened chests (2026-12-25; device not recorded).
+- Dams and the Control Tower have dozens of staircases, lettered up to BQ; crowded until zoomed in.
+- Story marks stay after the event is over. The legend says "Story" and "Examine", not what each one is.
+- The menu row is the `field_map` option in the submodule `disasm/ps2-retranslation`.
 
 ## Music packs
-- With a pack of silent files a faint smooth signal remains in the recording (about -38 dBFS RMS in the field and menus). Not identified: it may be chip music getting through the muting, or the chip's own noise floor. Sound effects were fixed on 2026-12-25 (the muting also silenced the three effect tracks), and the owner confirmed them by ear.
+- The muting missed the channels a track drives in the sound driver's chord mode, stopped during a song's load and
+  ran out before the game's own fade. Fixed; the owner tested it and heard no extra sounds (2026-12-25). With a silent pack what is left is sound
+  effects and clicks of a few milliseconds at some song changes. A faded file now cuts after about 0.1 s, while
+  the game's own fade is longer.
 
 ## Battle backgrounds
 - One picture per style of place, 21 in all (`tools/make_backdrops.py`; the map-to-picture table is in `climatrol/backdrop.c`). Checked headless with forced battles, setting the level on a town save: not in real random encounters, in a technique's effects, or on a device.

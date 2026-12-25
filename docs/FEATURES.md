@@ -16,9 +16,17 @@ the insides of buildings keep the original width.
 
 ![A dungeon in 21:9](images/02-widescreen-dungeon-21x9.png)
 
+## Dungeon maps
+
+**Map** in the field menu, or one button (the top face button on a pad, X on the Switch, M on a keyboard,
+MAP on a touch screen), shows the floor you are on with a marker where you stand. Every floor of the dungeon
+can be looked at. Stairs carry the same letter at both ends, and chests, doors, pits, harmful floor and the
+story's finds are marked. Confirm zooms in, the directions move the zoomed map, the shoulder buttons
+(Page Up and Page Down) change floor, and Cancel closes it.
+
 ## Save anywhere on the map
 
-The field menu has two new entries, **Save** and **Bestiary**.
+The field menu has three new entries, **Save**, **Map** and **Bestiary**.
 
 ![The field menu with Save and Bestiary](images/03-field-menu.png)
 

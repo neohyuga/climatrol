@@ -21,6 +21,7 @@
 #include "desc.h"
 #include "slotinfo.h"
 #include "picture.h"
+#include "map.h"
 
 #define VBLANK_ROUTINE 0xF62Au         /* vblank_routine = $FFFFF62A */
 #define SPIN_PC 0x6B90u                /* WaitForVBlank's `tst.b`: where the interrupted code resumes */
@@ -28,8 +29,22 @@
 uint32_t frame_pixels[VDP_MAX_W * VDP_MAX_H];
 uint64_t frame_count;
 
+/* The dungeon map: it takes the screen and the buttons, and the game does not advance until it closes. */
+static void hold_for_map(void) {
+    while (clim_map_holding()) {
+        clim_map_step(bus_pad[0]);
+        if (!clim_map_holding()) break;
+        int out_w = clim_wide_output_width(), h = vdp_height();
+        int w = out_w ? out_w : vdp_width();
+        clim_map_draw(frame_pixels, VDP_MAX_W, w, h);
+        platform_frame(frame_pixels, w, h);
+        frame_count++;
+    }
+}
+
 void frame_run(void) {
     static VdpLine line;
+    hold_for_map();
     int h = vdp_height(), w = vdp_width();
     int out_w = clim_wide_output_width();
     int hidden = clim_speed_frame_begin();      /* fast forward: the game runs, the picture and the sound do not */

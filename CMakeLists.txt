@@ -28,6 +28,9 @@ set(CLIM_DESC ${CMAKE_SOURCE_DIR}/build/delta-rt/rt_desc.c)
 # The battle backgrounds (tools/make_backdrops.py, run by build_edition.py).
 set(CLIM_BACKDROP_ART ${CMAKE_SOURCE_DIR}/build/delta-rt/rt_backdrop.c)
 
+# Where the dungeon map reads from (tools/gen_map.py).
+set(CLIM_MAP_AT ${CMAKE_SOURCE_DIR}/build/delta-rt/rt_map.c)
+
 # Recompiled game code + CPU semantics
 add_library(clim_code STATIC ${GEN_SOURCES} climatrol/m68k.c climatrol/diag.c)
 target_include_directories(clim_code PUBLIC climatrol ${GEN_DIR})
@@ -54,7 +57,7 @@ find_package(Threads REQUIRED)
 find_package(ZLIB REQUIRED)
 
 add_library(clim_hw STATIC climatrol/bus.c climatrol/vdp.c climatrol/sound.c climatrol/psg.c climatrol/frame.c climatrol/run.c climatrol/userdir.c climatrol/wide.c climatrol/widemap.c climatrol/speed.c climatrol/z80_impl.c
-  climatrol/music.c climatrol/patch.c ${CLIM_DELTA} climatrol/desc.c climatrol/picture.c climatrol/backdrop.c ${CLIM_BACKDROP_ART} climatrol/slotinfo.c ${CLIM_DESC} climatrol/slots.c climatrol/bestiary.c climatrol/mods.c
+  climatrol/music.c climatrol/patch.c ${CLIM_DELTA} climatrol/desc.c climatrol/picture.c climatrol/backdrop.c ${CLIM_BACKDROP_ART} climatrol/slotinfo.c climatrol/places.c climatrol/mapdata.c climatrol/map.c ${CLIM_MAP_AT} ${CLIM_DESC} climatrol/slots.c climatrol/bestiary.c climatrol/mods.c
   climatrol/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
 target_include_directories(clim_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
 target_include_directories(clim_hw PUBLIC climatrol)
@@ -92,6 +95,11 @@ target_compile_options(clim_widemap_test PRIVATE ${WARN})
 add_executable(clim_wide_test climatrol/wide_test.c)
 target_include_directories(clim_wide_test PRIVATE climatrol)
 target_compile_options(clim_wide_test PRIVATE ${WARN})
+
+# The dungeon map's reading of the ROM. clim_map_test rom-rt.bin [level]
+add_executable(clim_map_test climatrol/map_test.c climatrol/mapdata.c climatrol/places.c ${CLIM_MAP_AT})
+target_include_directories(clim_map_test PRIVATE climatrol)
+target_compile_options(clim_map_test PRIVATE ${WARN})
 
 # On-screen pad map, no SDL and no touchscreen.
 add_executable(clim_touch_test climatrol/touch_test.c climatrol/touch.c)

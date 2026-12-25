@@ -17,6 +17,7 @@
 #include "settings.h"
 #include "sound.h"
 #include "speed.h"
+#include "map.h"
 #include "touch.h"
 #include "userdir.h"
 #include "wide.h"
@@ -257,8 +258,13 @@ void platform_frame(const uint32_t *px, int w, int h) {
 
     uint64_t d = padGetButtonsDown(&hid);
     uint64_t held = padGetButtons(&hid);
-    if (d & HidNpadButton_R) clim_speed_cycle();
-    if (d & HidNpadButton_L) {
+    clim_map_hints(CLIM_MAP_SWITCH);
+    if (d & HidNpadButton_X) clim_map_toggle();
+    if (clim_map_shown()) {
+        if (d & HidNpadButton_R) clim_map_floor_step(1);
+        if (d & HidNpadButton_L) clim_map_floor_step(-1);
+    } else if (d & HidNpadButton_R) clim_speed_cycle();
+    if (!clim_map_shown() && (d & HidNpadButton_L)) {
         wide_on = !wide_on;
         clim_wide_set(wide_on ? CLIM_WIDE_16_9 : CLIM_WIDE_OFF);
     }

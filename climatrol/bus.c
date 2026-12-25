@@ -8,11 +8,13 @@
  *   $A10001          version          $A10003/5        pad data
  *   $A11100          Z80 bus request  $A11200          Z80 reset
  *   $A15000-$A15015  bestiary counts (bestiary.h; words only, the port's own)
+ *   $A15020          a word opens the dungeon map (map.h; the port's own)
  *   $C00000-$C00003  VDP data         $C00004-$C00007  VDP control/status
  *   $C00008-$C0000F  HV counter       $C00011          PSG
  */
 #include "bus.h"
 #include "bestiary.h"
+#include "map.h"
 #include "m68k.h"
 #include "sound.h"
 #include "vdp.h"
@@ -137,6 +139,7 @@ void bus_wr16(uint32_t a, uint16_t v) {
         return;
     }
     if (a >= CLIM_BESTIARY_BASE && a < CLIM_BESTIARY_END) { clim_bestiary_write(a, v); return; }
+    if (a == CLIM_MAP_PORT) { clim_map_open(); return; }
     if (a == 0xA11100) { sound_busreq_write(v); return; }
     if (a == 0xA11200) { sound_reset_write(v); return; }
     if (a >= 0xC00010 && a < 0xC00018) { sound_psg_write((uint8_t)v); return; }
