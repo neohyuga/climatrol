@@ -14,7 +14,7 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 Order asked for, first to last: location in save details, dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
 
 ## Music packs
-- With a pack of silent files a faint smooth signal remains in the recording (about -38 dBFS RMS in the field and menus). Not identified: it may be chip music getting through the muting, or the chip's own noise floor. Sound effects were fixed on 2026-12-25 (the muting also silenced the three effect tracks); not yet confirmed by ear.
+- With a pack of silent files a faint smooth signal remains in the recording (about -38 dBFS RMS in the field and menus). Not identified: it may be chip music getting through the muting, or the chip's own noise floor. Sound effects were fixed on 2026-12-25 (the muting also silenced the three effect tracks), and the owner confirmed them by ear.
 
 ## Battle backgrounds
 - One picture per style of place, 21 in all (`tools/make_backdrops.py`; the map-to-picture table is in `climatrol/backdrop.c`). Checked headless with forced battles, setting the level on a town save: not in real random encounters, in a technique's effects, or on a device.
