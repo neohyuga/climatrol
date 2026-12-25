@@ -3,7 +3,6 @@
 Things known and not done, newest first. The PSIV half of the project has its own lists in `docs/IDEAS.md`.
 
 ## Asked for by the owner (2026-12-25)
-- Load screen: in each save's details show where it was saved: the town or dungeon's name and, where it applies, the floor.
 - A Load entry in the in-game menu beside Save, so a save can be loaded from anywhere.
 - Change the music pack from within the game.
 - Show the hours and minutes played in each save's details and on a new stats screen.
@@ -11,7 +10,7 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 - A dungeon map. It opens on the whole screen, zoomed out so the full map fits; a button zooms in, and the directions then move the map; other buttons go to the other floors of the same dungeon. Stairs, chests and places of interest (story things, such as the body with the key and the letter in the first dungeon) are highlighted to be easy to see, a legend says what each mark is, and stairs are labelled so the same staircase can be told on another floor.
 - A bundled tool that converts a music pack: point it at a folder with the 23 files and it renames them and converts them (MP3 or another format) to WAV. On any error, unsupported format or file it cannot match to one of the 23 songs, it stops and says what was wrong.
 
-Order asked for, first to last: location in save details, dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
+Built, waiting for the owner's test: location in save details. Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
 
 ## Music packs
 - With a pack of silent files a faint smooth signal remains in the recording (about -38 dBFS RMS in the field and menus). Not identified: it may be chip music getting through the muting, or the chip's own noise floor. Sound effects were fixed on 2026-12-25 (the muting also silenced the three effect tracks), and the owner confirmed them by ear.

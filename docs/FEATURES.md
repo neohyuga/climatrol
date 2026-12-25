@@ -64,7 +64,8 @@ The last battle keeps the game's own picture.
 
 ## Save slots that say more
 
-With the cursor on a slot, a window shows when it was saved and everyone in the party with their levels.
+With the cursor on a slot, a window shows when it was saved, where (the town or dungeon, and the floor) and
+everyone in the party with their levels.
 
 ## No accidental exits
 
