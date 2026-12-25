@@ -3,8 +3,8 @@
  * SoundDriverInput runs clim_sound_tick before DoSoundQueue clears Sound_queue
  * ($FFFFD004). Those three bytes are read here. Pause ($FFFFD012) and the fade
  * counter ($FFFFD016) are read in clim_music_before_mix, after the driver has
- * written them. The file is added in sound_end_frame. While a file is actually
- * playing, music channels on the YM2612 are silenced and the drum DAC is held.
+ * written them. The file is added in sound_end_frame. While the pack owns the current song (its file is
+ * loading, playing or faded out), music channels on the YM2612 are silenced and the drum DAC is held.
  * A channel an effect owns (track bit 2) is left alone.
  *
  * CLIM_MUSIC_LOG=1 prints each song id and its name from the disassembly. */
@@ -49,6 +49,7 @@ static Track *cur;
 static double pos;
 static float ramp, ramp_to;
 static int paused, file_on, hold_dac;
+static int owned;      /* the pack has a file for the current song, whether or not it is sounding */
 static int log_on = -1;
 static int song, pending_song;
 static char pending_path[600];
@@ -399,7 +400,8 @@ static void start_song(int id) {
     log_song(id, exists ? path : NULL);
     pending_song = 0;
     pending_path[0] = 0;
-    if (!exists || is_bad(path)) {
+    owned = exists && !is_bad(path);
+    if (!owned) {
         cur = NULL;
         file_on = 0;
         ramp_to = 0.0f;
@@ -424,6 +426,7 @@ static void start_song(int id) {
 static void try_pending(void) {
     if (!pending_song || song != pending_song || !pending_path[0]) return;
     if (is_bad(pending_path)) {
+        owned = 0;
         pending_song = 0;
         return;
     }
@@ -444,13 +447,22 @@ static int ym_index(int ch) {
 
 static void mute_music(void) {
     hold_dac = 0;
-    if (!file_on) return;
-    /* The six music tracks only: the three after them ($D150) are the sound effects'. */
+    if (!owned) return;
+    /* The six music tracks only: the three after them ($D150) are the sound effects'. A track in chord mode
+     * ($21: how many tracks, its own included) also plays its notes on the channels of the tracks that follow,
+     * which are not marked in use. */
+    int chord = 0;                              /* tracks still covered by an earlier one's chord */
     for (int i = 0; i < 6; i++) {
         unsigned a = 0xD030u + (unsigned)i * 0x30u;
         uint8_t flags = m68k_ram[a];
         uint8_t chn = m68k_ram[a + 1];
-        if ((flags & 0x80) == 0 || (flags & 0x04) != 0) continue;
+        int plays = chord > 0;
+        if (plays) chord--;
+        if (flags & 0x80) {
+            plays = 1;
+            if (m68k_ram[a + 0x21] > chord + 1) chord = m68k_ram[a + 0x21] - 1;
+        }
+        if (!plays || (flags & 0x04) != 0) continue;
         if (chn == 0x80) hold_dac = 1;
         else {
             int ym = ym_index(chn);
@@ -501,6 +513,7 @@ void clim_music_shutdown(void) {
     cur = NULL;
     file_on = 0;
     hold_dac = 0;
+    owned = 0;
     enabled = 0;
     folder[0] = 0;
 }
@@ -532,6 +545,7 @@ void clim_music_set_folder(const char *dir) {
     cur = NULL;
     file_on = 0;
     hold_dac = 0;
+    owned = 0;
     pending_song = 0;
     pending_path[0] = 0;
     unreadable[0] = 0;
@@ -547,6 +561,7 @@ void clim_music_reset(void) {
     cur = NULL;
     file_on = 0;
     hold_dac = 0;
+    owned = 0;
     pending_song = 0;
     pending_path[0] = 0;
     nq = 0;

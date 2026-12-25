@@ -15,7 +15,7 @@ void clim_music_shutdown(void);
 void clim_music_on_tick(void);
 
 /* After the driver has run, before this frame's samples are generated.
- * Silences music channels while a file is actually playing. */
+ * Silences music channels while the current song is one the pack has a file for. */
 void clim_music_before_mix(void);
 
 /* 1 while a file owns the drum channel, so DAC writes are dropped. */
