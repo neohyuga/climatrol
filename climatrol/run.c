@@ -6,6 +6,7 @@
 #include "m68k.h"
 #include "mods.h"
 #include "music.h"
+#include "musicscreen.h"
 #include "patch.h"
 #include "slots.h"
 #include "stats.h"
@@ -116,6 +117,7 @@ int clim_load(const char *rom_path, const char *sram_path) {
     clim_music_reset();
     clim_map_reset();
     clim_statscreen_reset();
+    clim_musicscreen_reset();
     bus_init(rom, CLIM_EDITION_BYTES);
     if (sram_path) {
         size_t m;

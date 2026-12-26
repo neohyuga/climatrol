@@ -55,6 +55,12 @@ static int song, pending_song;
 static char pending_path[600];
 static char unreadable[600];
 static uint8_t qcmd[3];
+/* The song the game has playing, pack or no pack, and for how many output samples, so that a pack chosen
+ * part way through a song starts its file at the same time into it. */
+static int live_song, resume, resume_pending;
+static uint64_t elapsed;
+static unsigned quieted;    /* YM2612 channels silenced, a bit each */
+static int dac_off;         /* the drum DAC is switched off */
 static int nq;
 
 static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
@@ -375,10 +381,19 @@ static void prepare(Track *t, int id) {
     if (t->start < 0 || t->start >= t->frames) t->start = 0;
 }
 
+/* The frame of a track `elapsed` samples into the song, round its loop. */
+static double seek(const Track *t) {
+    double p = (double)t->start + (double)elapsed * (double)t->rate / (double)SOUND_RATE;
+    double len = (double)(t->loop_end - t->loop_start);
+    if (len >= 1.0 && p >= (double)t->loop_end) p = (double)t->loop_start + fmod(p - (double)t->loop_start, len);
+    return p;
+}
+
 static void begin_play(Track *t, int id) {
     prepare(t, id);
     cur = t;
-    pos = (double)t->start;
+    pos = resume_pending ? seek(t) : (double)t->start;
+    resume_pending = 0;
     ramp = 0.0f;
     ramp_to = 1.0f;
     file_on = 1;
@@ -395,6 +410,7 @@ static void log_song(int id, const char *path) {
 
 static void start_song(int id) {
     song = id;
+    resume_pending = 0;
     char path[600];
     int exists = file_for(id, path, sizeof path);
     log_song(id, exists ? path : NULL);
@@ -445,9 +461,22 @@ static int ym_index(int ch) {
     return -1;
 }
 
+/* Give back the levels of the channels quieted before: the driver writes them only with a new instrument or
+ * volume, so a song the pack let go of part way through would otherwise stay silent. */
+static void restore_music(void) {
+    if (dac_off) sound_ym_restore_dac();
+    dac_off = 0;
+    for (int ch = 0; ch < 6; ch++)
+        if (quieted & (1u << ch)) sound_ym_restore_levels(ch);
+    quieted = 0;
+}
+
 static void mute_music(void) {
     hold_dac = 0;
-    if (!owned) return;
+    if (!owned) {
+        restore_music();
+        return;
+    }
     /* The six music tracks only: the three after them ($D150) are the sound effects'. A track in chord mode
      * ($21: how many tracks, its own included) also plays its notes on the channels of the tracks that follow,
      * which are not marked in use. */
@@ -466,13 +495,17 @@ static void mute_music(void) {
         if (chn == 0x80) hold_dac = 1;
         else {
             int ym = ym_index(chn);
-            if (ym >= 0) ym_quiet_channel(ym);
+            if (ym >= 0) {
+                ym_quiet_channel(ym);
+                quieted |= 1u << ym;
+            }
         }
     }
     if (hold_dac) {
         ym_write(0, 0x2B);
         ym_write(1, 0x00);
-    }
+    } else if (dac_off) sound_ym_restore_dac();
+    dac_off = hold_dac;
 }
 
 static void frame_at(const Track *t, double p, float *l, float *r) {
@@ -555,6 +588,13 @@ void clim_music_set_folder(const char *dir) {
     if (on) snprintf(folder, sizeof folder, "%s", dir);
     else folder[0] = 0;
     enabled = on;
+    resume_pending = 0;
+    resume = on && live_song;
+}
+
+int clim_music_is_folder(const char *dir) {
+    if (!dir || !dir[0]) return !enabled;
+    return enabled && !strcmp(dir, folder);
 }
 
 void clim_music_reset(void) {
@@ -570,10 +610,13 @@ void clim_music_reset(void) {
     ramp = 0.0f;
     ramp_to = 0.0f;
     pos = 0.0;
+    live_song = resume = resume_pending = 0;
+    elapsed = 0;
+    quieted = 0;
+    dac_off = 0;
 }
 
 void clim_music_on_tick(void) {
-    if (!enabled) return;
     if (log_on < 0) {
         const char *v = getenv("CLIM_MUSIC_LOG");
         log_on = (v && v[0] && strcmp(v, "0") != 0) ? 1 : 0;
@@ -588,32 +631,49 @@ void clim_music_on_tick(void) {
 }
 
 void clim_music_before_mix(void) {
-    if (!enabled) return;
-    poll_load();
-    try_pending();
+    if (enabled) {
+        poll_load();
+        try_pending();
+    }
     int started = 0;
     for (int i = 0; i < nq; i++) {
         uint8_t id = qcmd[i];
         if (id >= 0x81 && id <= 0x9F) {
-            start_song(id);
+            live_song = id;
+            elapsed = 0;
+            resume = 0;
+            if (enabled) start_song(id);
             started = 1;
         } else if (id == 0xE0) {
+            live_song = 0;
             ramp_to = 0.0f;
         } else {
+            live_song = 0;
             pending_song = 0;
             song = 0;
             ramp_to = 0.0f;
         }
     }
     nq = 0;
-    if (!started && m68k_ram[0xD016]) ramp_to = 0.0f;
+    if (!started && m68k_ram[0xD016]) {
+        live_song = 0;
+        ramp_to = 0.0f;
+    }
     paused = m68k_ram[0xD012] != 0;
+    if (enabled && resume && live_song) {
+        start_song(live_song);
+        /* cached, it is playing already; else begin_play seeks when the load is done */
+        if (file_on) pos = seek(cur);
+        else resume_pending = 1;
+    }
+    resume = 0;
     mute_music();
 }
 
 int clim_music_hold_dac(void) { return hold_dac; }
 
 void clim_music_mix(int16_t *stereo, int frames) {
+    if (live_song && !paused && frames > 0) elapsed += (unsigned)frames;
     if (!enabled || !file_on || !cur || !cur->pcm || paused || !stereo || frames <= 0) return;
     Track *t = cur;
     for (int n = 0; n < frames; n++) {

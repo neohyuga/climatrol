@@ -37,7 +37,7 @@ minutes. Counting starts with this version: older saves start from zero. The cou
 
 ## Save anywhere on the map
 
-The field menu has four new entries: **Map**, **Bestiary**, **Stats** and, at the bottom, **Save**. The cursor wraps,
+The field menu has five new entries: **Map**, **Bestiary**, **Stats**, **Music** and, at the bottom, **Save**. The cursor wraps,
 so Save is one press up from the top.
 
 ![The field menu with Map, Bestiary, Stats and Save](images/03-field-menu.png)
@@ -103,6 +103,8 @@ shops and techniques. The rebalance is on, so the game does not play exactly lik
 ## And also
 
 - **Fast forward** at 2x and 4x, while the music and sound effects keep their normal speed.
-- **Your own music**: add a WAV file or a zip of WAVs from the launcher.
+- **Your own music**: add a WAV file or a zip of WAVs from the launcher. **Music** in the field menu changes
+  the pack, or turns packs off, without leaving the game: the song carries on from the same time into it. The
+  choice is the launcher's setting too.
 - **Gamepads**, keyboard, and on-screen touch controls on touchscreens (not on the Switch).
 - Integer scaling and fullscreen.

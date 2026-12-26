@@ -18,6 +18,7 @@
 #include "map.h"
 #include "stats.h"
 #include "statscreen.h"
+#include "musicscreen.h"
 #include "m68k.h"
 #include "sound.h"
 #include "vdp.h"
@@ -155,6 +156,7 @@ void bus_wr16(uint32_t a, uint16_t v) {
     if (a == CLIM_STATS_SCREEN) { clim_statscreen_open(); return; }
     if (a >= CLIM_STATS_BASE && a < CLIM_STATS_END) { clim_stats_write(a, v); return; }
     if (a == CLIM_MAP_PORT) { clim_map_open(); return; }
+    if (a == CLIM_MUSIC_PORT) { clim_musicscreen_open(); return; }
     if (a == 0xA11100) { sound_busreq_write(v); return; }
     if (a == 0xA11200) { sound_reset_write(v); return; }
     if (a >= 0xC00010 && a < 0xC00018) { sound_psg_write((uint8_t)v); return; }

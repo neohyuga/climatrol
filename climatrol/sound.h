@@ -23,6 +23,10 @@ void     platform_audio(const int16_t *samples, int count);   /* front end */
 /* chips */
 void ym_reset(void);
 void ym_write(unsigned port, uint8_t v);
+/* Write channel ch's (0-5) operator levels again as the game had them (after ym_quiet_channel). */
+void sound_ym_restore_levels(int ch);
+/* And the drum DAC's enable, after it was switched off over the game's. */
+void sound_ym_restore_dac(void);
 uint8_t ym_read(void);
 void ym_generate(int32_t *left, int32_t *right, int n);
 /* Silence one FM channel (0-5). Used while a music file replaces that channel. */

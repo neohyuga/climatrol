@@ -10,7 +10,8 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 - A dungeon map. It opens on the whole screen, zoomed out so the full map fits; a button zooms in, and the directions then move the map; other buttons go to the other floors of the same dungeon. Stairs, chests and places of interest (story things, such as the body with the key and the letter in the first dungeon) are highlighted to be easy to see, a legend says what each mark is, and stairs are labelled so the same staircase can be told on another floor.
 - A bundled tool that converts a music pack: point it at a folder with the 23 files and it renames them and converts them (MP3 or another format) to WAV. On any error, unsupported format or file it cannot match to one of the 23 songs, it stops and says what was wrong.
 
-Built, waiting for the owner's test: location in save details, hours played, stats screen. Tested by the owner: dungeon map. Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
+Built, waiting for the owner's test: location in save details, hours played, stats screen. Tested by the owner: dungeon map,
+change music pack in game. Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
 
 ## Statistics
 - Owner's choices: a Stats row in the field menu; MST counts battle rewards only; time is real time (fast forward
@@ -37,6 +38,13 @@ Built, waiting for the owner's test: location in save details, hours played, sta
   ran out before the game's own fade. Fixed; the owner tested it and heard no extra sounds (2026-12-25). With a silent pack what is left is sound
   effects and clicks of a few milliseconds at some song changes. A faded file now cuts after about 0.1 s, while
   the game's own fade is longer.
+
+- In game: a Music row in the field menu, above Save (field only). Owner's choices: the new pack carries on from the same
+  time into the song; remembered as the launcher's setting. Checked headless with test packs and a copy of a save.
+  The owner switched between Off and three packs (2026-12-26): it switches fine; the place in the song is a little off
+  (the recordings differ, and there may be a small delay), which the owner accepts. No need to work on it.
+  Not checked: saving the choice (desktop, Switch), the APK and Switch builds. `docs/images/03-field-menu.png` does
+  not show the row yet.
 
 ## Battle backgrounds
 - One picture per style of place, 21 in all (`tools/make_backdrops.py`; the map-to-picture table is in `climatrol/backdrop.c`). Checked headless with forced battles, setting the level on a town save: not in real random encounters, in a technique's effects, or on a device.

@@ -18,6 +18,7 @@
 #include "sound.h"
 #include "speed.h"
 #include "map.h"
+#include "musicscreen.h"
 #include "stats.h"
 #include "touch.h"
 #include "userdir.h"
@@ -158,6 +159,15 @@ static void read_pad_struct(ClimPad *p) {
     *p = in;
 }
 
+/* A music pack chosen in the game is the launcher's setting too. */
+static void keep_music_choice(void) {
+    char name[sizeof cfg.music_pack];
+    if (!clim_musicscreen_take(name, sizeof name)) return;
+    cfg.music_on = name[0] != 0;
+    if (cfg.music_on) snprintf(cfg.music_pack, sizeof cfg.music_pack, "%s", name);
+    clim_launcher_cfg_save(&cfg);
+}
+
 static uint8_t read_pad(void) {
     ClimPad in;
     read_pad_struct(&in);
@@ -257,6 +267,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
     shown_game = game;
 
     bus_pad[0] = read_pad();
+    keep_music_choice();
 
     uint64_t d = padGetButtonsDown(&hid);
     uint64_t held = padGetButtons(&hid);

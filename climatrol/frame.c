@@ -24,6 +24,7 @@
 #include "picture.h"
 #include "map.h"
 #include "stats.h"
+#include "musicscreen.h"
 #include "statscreen.h"
 
 #define VBLANK_ROUTINE 0xF62Au         /* vblank_routine = $FFFFF62A */
@@ -62,6 +63,7 @@ void frame_run(void) {
         clim_slotinfo_draw(frame_pixels, VDP_MAX_W, w, h);
         clim_picture_draw(frame_pixels, VDP_MAX_W, w, h);
         if (clim_statscreen_holding()) clim_statscreen_draw(frame_pixels, VDP_MAX_W, w, h);
+        if (clim_musicscreen_holding()) clim_musicscreen_draw(frame_pixels, VDP_MAX_W, w, h);
         clim_map_draw(frame_pixels, VDP_MAX_W, w, h);
         platform_frame(frame_pixels, w, h);
     } else {
@@ -102,14 +104,16 @@ void frame_run(void) {
         clim_slotinfo_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
         clim_picture_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
         if (clim_statscreen_holding()) clim_statscreen_draw(frame_pixels, VDP_MAX_W, out_w, h);
+        if (clim_musicscreen_holding()) clim_musicscreen_draw(frame_pixels, VDP_MAX_W, out_w, h);
         clim_map_draw(frame_pixels, VDP_MAX_W, out_w, h);
         platform_frame(frame_pixels, out_w, h);
     }
-    /* The statistics screen and the dungeon map take the buttons, and the game goes on behind them: its music
+    /* The statistics and music screens and the dungeon map take the buttons, and the game goes on behind them: its music
      * is the 68000's work, so a game that stands still is silent. */
     if (!hidden && clim_statscreen_holding()) clim_statscreen_step(bus_pad[0]);
+    if (!hidden && clim_musicscreen_holding()) clim_musicscreen_step(bus_pad[0]);
     if (!hidden && clim_map_holding()) clim_map_step(bus_pad[0]);
-    if (clim_statscreen_holding() || clim_map_holding()) bus_pad[0] = 0;
+    if (clim_statscreen_holding() || clim_musicscreen_holding() || clim_map_holding()) bus_pad[0] = 0;
     if (!hidden) {
         clim_wide_note(frame_count);
         frame_count++;

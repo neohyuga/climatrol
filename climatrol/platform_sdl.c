@@ -12,6 +12,7 @@
 #include "wide.h"
 #include "speed.h"
 #include "map.h"
+#include "musicscreen.h"
 #include "stats.h"
 #include "launcher.h"
 #ifdef __ANDROID__
@@ -419,6 +420,15 @@ static uint8_t read_touch(void) {
     return clim_touch_bits(&lay, touch_pts, touch_n);
 }
 
+/* A music pack chosen in the game is the launcher's setting too. */
+static void keep_music_choice(void) {
+    char name[sizeof cfg.music_pack];
+    if (!clim_musicscreen_take(name, sizeof name)) return;
+    cfg.music_on = name[0] != 0;
+    if (cfg.music_on) snprintf(cfg.music_pack, sizeof cfg.music_pack, "%s", name);
+    save_cfg();
+}
+
 static uint8_t read_pad(void) {
     return (uint8_t)(read_keyboard() | read_gamepad() | read_touch());
 }
@@ -693,6 +703,7 @@ void platform_frame(const uint32_t *px, int w, int h) {
     draw_frame();
     SDL_RenderPresent(ren);
     bus_pad[0] = read_pad();
+    keep_music_choice();
 
     /* 59.92 frames a second */
     Uint64 now = SDL_GetPerformanceCounter();

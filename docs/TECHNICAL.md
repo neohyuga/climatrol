@@ -49,7 +49,7 @@ build/cmake/climatrol rom/climatrol.bin [save.sram]              # play: arrows,
 build/cmake/climatrol_headless rom/climatrol.bin --frames 1500 --shot build/shots --every 100
 ```
 
-The port runs one game: ExcalZ's retranslation with Map, Bestiary, Stats and Save rows in the field menu. The player supplies only
+The port runs one game: ExcalZ's retranslation with Map, Bestiary, Stats, Music and Save rows in the field menu. The player supplies only
 the Rev A ROM; the difference from it is compiled into the port and applied in memory.
 
 The battery save is `$XDG_DATA_HOME/climatrol/climatrol.sram`, or
@@ -135,7 +135,12 @@ under the data directory as `mods/music/<name>/`. Song files are named by the
 hex id, such as `81.wav`. `music.ini` in that folder can set the file name,
 loop, start, and gain. A WAV `smpl` loop is used when the ini does not set
 one. The file starts, fades, pauses, and stops with the game's song. Sound
-effects stay on the chips. `CLIM_MUSIC_LOG=1` prints each song id and its
+effects stay on the chips.
+
+The field menu's Music row opens a window drawn by the port (`climatrol/musicscreen.c`). A pack chosen part way
+through a song starts its file the same time into it, wrapped by the file's loop, counted in output samples from
+the game's request. Packs differ in intro, tempo and loop, so the same time is not always the same bar. Turning
+packs off gives back the operator levels and the DAC enable the muting overwrote. `CLIM_MUSIC_LOG=1` prints each song id and its
 name.
 
 The time each save slot last changed is written to a `<save>.times` file beside

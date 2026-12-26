@@ -39,6 +39,32 @@ static int32_t raw_l[MAX_SAMPLES], raw_r[MAX_SAMPLES], raw_p[MAX_SAMPLES];
 static int nsamples;
 static uint8_t ym_reg;
 
+/* The operator levels (registers $40-$4F) as the game last wrote them, a set for each half of the chip. */
+static uint8_t ym_address[2], ym_levels[2][16];
+static uint8_t ym_dac_enable;       /* register $2B */
+
+static void game_ym_write(unsigned port, uint8_t v) {
+    unsigned half = (port >> 1) & 1;
+    if (!(port & 1)) ym_address[half] = v;
+    else if (ym_address[half] >= 0x40 && ym_address[half] <= 0x4F) ym_levels[half][ym_address[half] - 0x40] = v;
+    ym_write(port, v);
+}
+
+void sound_ym_restore_dac(void) {
+    ym_write(0, 0x2B);
+    ym_write(1, ym_dac_enable);
+}
+
+void sound_ym_restore_levels(int ch) {
+    if (ch < 0 || ch > 5) return;
+    unsigned half = ch < 3 ? 0u : 1u;
+    for (unsigned op = 0; op < 4; op++) {
+        unsigned reg = 4 * op + (unsigned)(ch % 3);
+        ym_write(2 * half, (uint8_t)(0x40 + reg));
+        ym_write(2 * half + 1, ym_levels[half][reg]);
+    }
+}
+
 uint64_t sound_ticks;
 
 /* ------------------------------------------------------------------ Z80 */
@@ -54,12 +80,13 @@ static void z80_mem_write(uint16_t a, uint8_t v) {
         unsigned port = a & 3;
         if ((port & 1) == 0) {
             ym_reg = v;
-            ym_write(port, v);
+            game_ym_write(port, v);
             return;
         }
         /* A music file owns the drums: drop DAC data ($2A) and the DAC enable ($2B). */
+        if (ym_reg == 0x2B) ym_dac_enable = v;
         if (clim_music_hold_dac() && (ym_reg == 0x2A || ym_reg == 0x2B)) return;
-        ym_write(port, v);
+        game_ym_write(port, v);
         return;
     }
     if ((a & 0xFFF1) == 0x7F11) psg_write(v);
@@ -122,7 +149,10 @@ uint8_t sound_68k_read(uint32_t a) {
 void sound_68k_write(uint32_t a, uint8_t v) {
     a &= 0xFFFFFF;
     if (a < 0xA02000) z80_ram[a & 0x1FFF] = v;
-    else if (a >= 0xA04000 && a < 0xA04004) ym_write(a & 3, v);
+    else if (a >= 0xA04000 && a < 0xA04004) {
+        if ((a & 3) == 1 && ym_address[0] == 0x2B) ym_dac_enable = v;
+        game_ym_write(a & 3, v);
+    }
 }
 
 uint16_t sound_busreq_read(void) {

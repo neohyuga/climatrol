@@ -132,7 +132,7 @@
     "$79EA",
     "$88B4",
     "$CCD74",
-    "$D21F4"
+    "$D2206"
    ],
    "tails": []
   },
@@ -183,9 +183,9 @@
     "$116BA",
     "$11808",
     "$CCD74",
-    "$D1F28",
-    "$D1F5E",
-    "$D220E"
+    "$D1F3A",
+    "$D1F70",
+    "$D2220"
    ],
    "tails": []
   },
@@ -223,7 +223,7 @@
     "$AEE4",
     "$F5AC",
     "$CCEB0",
-    "$D0F54"
+    "$D0F66"
    ],
    "tails": []
   },
@@ -274,11 +274,11 @@
     "$F5AC",
     "$CCD5E",
     "$CCD74",
-    "$D15CC",
-    "$D1A6C",
-    "$D24C6",
-    "$D2612",
-    "$D4F70"
+    "$D15DE",
+    "$D1A7E",
+    "$D24D8",
+    "$D2624",
+    "$D4FA6"
    ],
    "tails": []
   },
@@ -1400,7 +1400,7 @@
    ],
    "calls": [
     "$5F04",
-    "$D376E"
+    "$D378E"
    ],
    "tails": []
   },
@@ -1414,7 +1414,7 @@
    "calls": [
     "$AE9C",
     "$D02E",
-    "$D21AE"
+    "$D21C0"
    ],
    "tails": [
     "$5E0A"
@@ -1488,7 +1488,7 @@
     "indirect"
    ],
    "calls": [
-    "$D21C6"
+    "$D21D8"
    ],
    "tails": []
   },
@@ -1652,16 +1652,16 @@
     "$AEA0",
     "$F4F8",
     "$F570",
-    "$D01C4",
-    "$D16A8",
-    "$D1710",
-    "$D1740",
-    "$D1748",
-    "$D1776",
-    "$D17B2",
-    "$D21D4",
-    "$D25F8",
-    "$D3D1A"
+    "$D01D6",
+    "$D16BA",
+    "$D1722",
+    "$D1752",
+    "$D175A",
+    "$D1788",
+    "$D17C4",
+    "$D21E6",
+    "$D260A",
+    "$D3D50"
    ],
    "tails": [
     "$2604"
@@ -1676,7 +1676,7 @@
    ],
    "calls": [
     "$3282",
-    "$D3DA8"
+    "$D3DDE"
    ],
    "tails": []
   },
@@ -1804,7 +1804,7 @@
    ],
    "calls": [
     "$6B98",
-    "$D1602"
+    "$D1614"
    ],
    "tails": []
   },
@@ -1829,7 +1829,7 @@
    ],
    "calls": [
     "$6B98",
-    "$D1602"
+    "$D1614"
    ],
    "tails": []
   },
@@ -1842,7 +1842,7 @@
    ],
    "calls": [
     "$6B98",
-    "$D1602"
+    "$D1614"
    ],
    "tails": []
   },
@@ -1967,12 +1967,12 @@
     "$2FA4",
     "$3282",
     "$6B98",
-    "$D17C2",
-    "$D1806",
-    "$D1836",
-    "$D185A",
-    "$D2604",
-    "$D377C"
+    "$D17D4",
+    "$D1818",
+    "$D1848",
+    "$D186C",
+    "$D2616",
+    "$D379C"
    ],
    "tails": [
     "$2AA8",
@@ -2022,7 +2022,7 @@
    ],
    "calls": [
     "$6B98",
-    "$D1634"
+    "$D1646"
    ],
    "tails": []
   },
@@ -2058,7 +2058,7 @@
     "call"
    ],
    "calls": [
-    "$D1654"
+    "$D1666"
    ],
    "tails": []
   },
@@ -2083,7 +2083,7 @@
    ],
    "calls": [
     "$6B98",
-    "$D21EA"
+    "$D21FC"
    ],
    "tails": []
   },
@@ -2216,7 +2216,7 @@
     "$3308",
     "$3622",
     "$6B98",
-    "$D193A"
+    "$D194C"
    ],
    "tails": [
     "$3308",
@@ -2231,8 +2231,8 @@
     "call"
    ],
    "calls": [
-    "$D18F4",
-    "$D4EE2"
+    "$D1906",
+    "$D4F18"
    ],
    "tails": []
   },
@@ -2279,20 +2279,20 @@
     "$6D9C",
     "$6F56",
     "$8BBA",
-    "$D2388",
-    "$D4D92",
-    "$D4DAA",
-    "$D4DC2",
-    "$D4DDA",
-    "$D4DF2",
-    "$D4E0A",
-    "$D4E22",
-    "$D4E3A",
-    "$D4E52",
-    "$D4E82",
-    "$D4E9A",
-    "$D4EB2",
-    "$D4ECA"
+    "$D239A",
+    "$D4DC8",
+    "$D4DE0",
+    "$D4DF8",
+    "$D4E10",
+    "$D4E28",
+    "$D4E40",
+    "$D4E58",
+    "$D4E70",
+    "$D4E88",
+    "$D4EB8",
+    "$D4ED0",
+    "$D4EE8",
+    "$D4F00"
    ],
    "tails": []
   },
@@ -2721,7 +2721,7 @@
     "$4AF4",
     "$6DD0",
     "$8BBA",
-    "$D2388"
+    "$D239A"
    ],
    "tails": [
     "$4AF4"
@@ -3687,7 +3687,7 @@
     "$5C14",
     "$6018",
     "$937A",
-    "$D24DE"
+    "$D24F0"
    ],
    "tails": []
   },
@@ -4590,8 +4590,8 @@
     "$8AAC",
     "$B3B0",
     "$CCC90",
-    "$D2BE0",
-    "$D4F8C"
+    "$D2C00",
+    "$D4FC2"
    ],
    "tails": [
     "$AD3E"
@@ -4893,9 +4893,9 @@
     "$9872",
     "$99A8",
     "$CD06A",
-    "$D01A2",
-    "$D0EF0",
-    "$D2406"
+    "$D01B4",
+    "$D0F02",
+    "$D2418"
    ],
    "tails": []
   },
@@ -4985,7 +4985,7 @@
    ],
    "calls": [
     "$9858",
-    "$D2634"
+    "$D2646"
    ],
    "tails": []
   },
@@ -5057,15 +5057,15 @@
     "$110C0",
     "$CF43A",
     "$CFC74",
-    "$D0922",
-    "$D1E0E",
-    "$D1E6E",
-    "$D1E90",
-    "$D1ED6",
-    "$D1EFA",
-    "$D1F12",
-    "$D222C",
-    "$D2794"
+    "$D0934",
+    "$D1E20",
+    "$D1E80",
+    "$D1EA2",
+    "$D1EE8",
+    "$D1F0C",
+    "$D1F24",
+    "$D223E",
+    "$D27A6"
    ],
    "tails": [
     "$AA48",
@@ -5188,7 +5188,7 @@
     "call"
    ],
    "calls": [
-    "$D0F0C"
+    "$D0F1E"
    ],
    "tails": []
   },
@@ -5371,13 +5371,13 @@
     "$D610",
     "$F550",
     "$CF43A",
-    "$D0F82",
-    "$D0FA4",
-    "$D0FC6",
-    "$D0FCE",
-    "$D226C",
-    "$D2284",
-    "$D2374"
+    "$D0F94",
+    "$D0FB6",
+    "$D0FD8",
+    "$D0FE0",
+    "$D227E",
+    "$D2296",
+    "$D2386"
    ],
    "tails": [
     "$206",
@@ -5455,10 +5455,10 @@
     "$D01C",
     "$D108",
     "$D128",
-    "$D0F82",
-    "$D0FA4",
-    "$D0FC6",
-    "$D0FCE"
+    "$D0F94",
+    "$D0FB6",
+    "$D0FD8",
+    "$D0FE0"
    ],
    "tails": []
   },
@@ -5474,10 +5474,10 @@
     "$D01C",
     "$D108",
     "$D128",
-    "$D0F82",
-    "$D0FA4",
-    "$D0FC6",
-    "$D0FCE"
+    "$D0F94",
+    "$D0FB6",
+    "$D0FD8",
+    "$D0FE0"
    ],
    "tails": []
   },
@@ -5618,7 +5618,7 @@
     "$D700",
     "$D71E",
     "$CF43A",
-    "$D00D8"
+    "$D00EA"
    ],
    "tails": [
     "$5E0A",
@@ -5657,7 +5657,7 @@
     "call"
    ],
    "calls": [
-    "$D378C"
+    "$D37AC"
    ],
    "tails": []
   },
@@ -5712,7 +5712,7 @@
     "call"
    ],
    "calls": [
-    "$D37A0"
+    "$D37C0"
    ],
    "tails": []
   },
@@ -5741,8 +5741,8 @@
     "$110C6",
     "$116BA",
     "$1183A",
-    "$D2296",
-    "$D4E6A"
+    "$D22A8",
+    "$D4EA0"
    ],
    "tails": [
     "$AD3E",
@@ -5820,25 +5820,25 @@
     "$ADBE",
     "$DDB0",
     "$F430",
-    "$D0852",
-    "$D086A",
-    "$D088C",
-    "$D22B4",
-    "$D3CC6",
-    "$D3CD6",
+    "$D0864",
+    "$D087C",
+    "$D089E",
+    "$D22C6",
     "$D3CE6",
     "$D3CF6",
-    "$D4F0E",
-    "$D4F32"
+    "$D3D06",
+    "$D3D16",
+    "$D4F44",
+    "$D4F68"
    ],
    "tails": [
-    "$D268C",
     "$D269E",
-    "$D26B2",
-    "$D2702",
-    "$D2716",
-    "$D2748",
-    "$D2786"
+    "$D26B0",
+    "$D26C4",
+    "$D2714",
+    "$D2728",
+    "$D275A",
+    "$D2798"
    ]
   },
   {
@@ -5979,7 +5979,7 @@
    ],
    "calls": [
     "$CCF28",
-    "$D118C"
+    "$D119E"
    ],
    "tails": [
     "$CCEC6"
@@ -6322,7 +6322,7 @@
     "$11272",
     "$1129A",
     "$CCCB2",
-    "$D4F5A"
+    "$D4F90"
    ],
    "tails": []
   },
@@ -6337,7 +6337,7 @@
     "$11272",
     "$1129A",
     "$CCCB2",
-    "$D4F5A"
+    "$D4F90"
    ],
    "tails": []
   },
@@ -6532,7 +6532,7 @@
    ],
    "calls": [
     "$1171C",
-    "$D4ABC"
+    "$D4AF2"
    ],
    "tails": [
     "$1171C"
@@ -6547,7 +6547,7 @@
    ],
    "calls": [
     "$1171C",
-    "$D4ABC"
+    "$D4AF2"
    ],
    "tails": [
     "$1171C"
@@ -7682,7 +7682,7 @@
     "$11272",
     "$1129A",
     "$CCCB2",
-    "$D4F5A"
+    "$D4F90"
    ],
    "tails": []
   },
@@ -8304,7 +8304,7 @@
     "$CF23E",
     "$CF286",
     "$CF3FE",
-    "$D0A08"
+    "$D0A1A"
    ],
    "tails": []
   },
@@ -8330,32 +8330,32 @@
     "$CF796",
     "$CFA68",
     "$CFD06",
-    "$D04D6",
-    "$D04F0",
-    "$D0B0C",
-    "$D10D6",
-    "$D2F2A",
-    "$D39C0",
-    "$D39E8",
-    "$D3A00",
+    "$D04E8",
+    "$D0502",
+    "$D0B1E",
+    "$D10E8",
+    "$D2F4A",
+    "$D39E0",
+    "$D3A08",
     "$D3A20",
-    "$D3A3C",
-    "$D3A6A",
-    "$D3A80",
-    "$D3C08",
-    "$D495E",
-    "$D4FAE"
+    "$D3A40",
+    "$D3A5C",
+    "$D3A8A",
+    "$D3AA0",
+    "$D3C28",
+    "$D4994",
+    "$D4FE4"
    ],
    "tails": [
     "$1132A",
     "$CF3E4",
-    "$D300C",
-    "$D304A",
-    "$D3064",
-    "$D3076",
-    "$D3116",
-    "$D3206",
-    "$D3A80"
+    "$D302C",
+    "$D306A",
+    "$D3084",
+    "$D3096",
+    "$D3136",
+    "$D3226",
+    "$D3AA0"
    ]
   },
   {
@@ -8402,7 +8402,7 @@
     "$CEF40",
     "$CEF6A",
     "$CFC74",
-    "$D36E6"
+    "$D3706"
    ],
    "tails": [
     "$F5EE",
@@ -8441,7 +8441,7 @@
    "calls": [
     "$CF3FE",
     "$CFC74",
-    "$D0D16"
+    "$D0D28"
    ],
    "tails": []
   },
@@ -8454,7 +8454,7 @@
    ],
    "calls": [
     "$CF3FE",
-    "$D2EDE"
+    "$D2EFE"
    ],
    "tails": []
   },
@@ -8558,7 +8558,7 @@
     "$CFC74",
     "$CFD1C",
     "$CFF10",
-    "$D0BD4"
+    "$D0BE6"
    ],
    "tails": []
   },
@@ -8654,7 +8654,7 @@
    "tails": []
   },
   {
-   "entry": "$D00D8",
+   "entry": "$D00EA",
    "name": "TM_Open",
    "insns": 12,
    "via": [
@@ -8664,7 +8664,7 @@
    "tails": []
   },
   {
-   "entry": "$D012E",
+   "entry": "$D0140",
    "name": "TM_Record",
    "insns": 6,
    "via": [
@@ -8674,7 +8674,7 @@
    "tails": []
   },
   {
-   "entry": "$D018E",
+   "entry": "$D01A0",
    "name": "OPT_GetBattle",
    "insns": 7,
    "via": [
@@ -8684,7 +8684,7 @@
    "tails": []
   },
   {
-   "entry": "$D01A2",
+   "entry": "$D01B4",
    "name": "OPT_GetMessage",
    "insns": 7,
    "via": [
@@ -8694,7 +8694,7 @@
    "tails": []
   },
   {
-   "entry": "$D01C4",
+   "entry": "$D01D6",
    "name": "OPT_FlashColor",
    "insns": 5,
    "via": [
@@ -8704,19 +8704,19 @@
    "tails": []
   },
   {
-   "entry": "$D01DA",
+   "entry": "$D01EC",
    "name": "OPT_HoldScale",
    "insns": 10,
    "via": [
     "call"
    ],
    "calls": [
-    "$D018E"
+    "$D01A0"
    ],
    "tails": []
   },
   {
-   "entry": "$D0272",
+   "entry": "$D0284",
    "name": "OPT_Record",
    "insns": 4,
    "via": [
@@ -8726,7 +8726,7 @@
    "tails": []
   },
   {
-   "entry": "$D045A",
+   "entry": "$D046C",
    "name": "OPT_TintTile",
    "insns": 45,
    "via": [
@@ -8736,7 +8736,7 @@
    "tails": []
   },
   {
-   "entry": "$D04D6",
+   "entry": "$D04E8",
    "name": "OPT_Get",
    "insns": 42,
    "via": [
@@ -8744,26 +8744,26 @@
    ],
    "calls": [],
    "tails": [
-    "$D018E",
-    "$D01A2",
-    "$D49E0",
-    "$D4ABC"
+    "$D01A0",
+    "$D01B4",
+    "$D4A16",
+    "$D4AF2"
    ]
   },
   {
-   "entry": "$D04F0",
+   "entry": "$D0502",
    "name": "OPT_Set",
    "insns": 121,
    "via": [
     "call"
    ],
    "calls": [
-    "$D49F8"
+    "$D4A2E"
    ],
    "tails": []
   },
   {
-   "entry": "$D0852",
+   "entry": "$D0864",
    "name": "BS_Gap",
    "insns": 8,
    "via": [
@@ -8773,44 +8773,44 @@
    "tails": []
   },
   {
-   "entry": "$D086A",
+   "entry": "$D087C",
    "name": "BS_Arm",
    "insns": 8,
    "via": [
     "call"
    ],
    "calls": [
-    "$D018E"
+    "$D01A0"
    ],
    "tails": []
   },
   {
-   "entry": "$D088C",
+   "entry": "$D089E",
    "name": "BS_Redraw",
    "insns": 18,
    "via": [
     "call"
    ],
    "calls": [
-    "$D018E",
-    "$D08DE"
+    "$D01A0",
+    "$D08F0"
    ],
    "tails": []
   },
   {
-   "entry": "$D08CA",
+   "entry": "$D08DC",
    "name": "BS_Snapshot",
    "insns": 6,
    "via": [
     "call"
    ],
    "calls": [
-    "$D08DE"
+    "$D08F0"
    ],
    "tails": []
   },
   {
-   "entry": "$D08DE",
+   "entry": "$D08F0",
    "name": "BS_Checksum",
    "insns": 24,
    "via": [
@@ -8820,19 +8820,19 @@
    "tails": []
   },
   {
-   "entry": "$D0922",
+   "entry": "$D0934",
    "name": "PM_EquipQueue",
    "insns": 4,
    "via": [
     "call"
    ],
    "calls": [
-    "$D0936"
+    "$D0948"
    ],
    "tails": []
   },
   {
-   "entry": "$D0936",
+   "entry": "$D0948",
    "name": "EQ_Filter",
    "insns": 44,
    "via": [
@@ -8842,19 +8842,19 @@
    "tails": []
   },
   {
-   "entry": "$D09B0",
+   "entry": "$D09C2",
    "name": "EQ_Restore",
    "insns": 28,
    "via": [
     "call"
    ],
    "calls": [
-    "$D0B0C"
+    "$D0B1E"
    ],
    "tails": []
   },
   {
-   "entry": "$D0A08",
+   "entry": "$D0A1A",
    "name": "EQ_Record",
    "insns": 33,
    "via": [
@@ -8864,7 +8864,7 @@
    "tails": []
   },
   {
-   "entry": "$D0B0C",
+   "entry": "$D0B1E",
    "name": "EQ_Unpatch",
    "insns": 13,
    "via": [
@@ -8874,7 +8874,7 @@
    "tails": []
   },
   {
-   "entry": "$D0BD4",
+   "entry": "$D0BE6",
    "name": "EQ_Frame",
    "insns": 68,
    "via": [
@@ -8882,28 +8882,28 @@
    ],
    "calls": [
     "$CF3FE",
-    "$D09B0",
-    "$D0B0C",
-    "$D0CAA",
-    "$D0D16",
-    "$D0D44"
+    "$D09C2",
+    "$D0B1E",
+    "$D0CBC",
+    "$D0D28",
+    "$D0D56"
    ],
    "tails": []
   },
   {
-   "entry": "$D0CAA",
+   "entry": "$D0CBC",
    "name": "EQ_ShowSix",
    "insns": 36,
    "via": [
     "call"
    ],
    "calls": [
-    "$D0E48"
+    "$D0E5A"
    ],
    "tails": []
   },
   {
-   "entry": "$D0D16",
+   "entry": "$D0D28",
    "name": "EQ_FindArt",
    "insns": 15,
    "via": [
@@ -8913,7 +8913,7 @@
    "tails": []
   },
   {
-   "entry": "$D0D44",
+   "entry": "$D0D56",
    "name": "EQ_Simulate",
    "insns": 71,
    "via": [
@@ -8922,12 +8922,12 @@
    "calls": [
     "$AD4C",
     "$ADBE",
-    "$D0E2A"
+    "$D0E3C"
    ],
    "tails": []
   },
   {
-   "entry": "$D0E2A",
+   "entry": "$D0E3C",
    "name": "EQ_ItemType",
    "insns": 10,
    "via": [
@@ -8937,19 +8937,19 @@
    "tails": []
   },
   {
-   "entry": "$D0E48",
+   "entry": "$D0E5A",
    "name": "EQ_PutNumber",
    "insns": 51,
    "via": [
     "call"
    ],
    "calls": [
-    "$D0ED6"
+    "$D0EE8"
    ],
    "tails": []
   },
   {
-   "entry": "$D0ED6",
+   "entry": "$D0EE8",
    "name": "EQ_NextCell",
    "insns": 8,
    "via": [
@@ -8959,7 +8959,7 @@
    "tails": []
   },
   {
-   "entry": "$D0EF0",
+   "entry": "$D0F02",
    "name": "EQ_StatAnim",
    "insns": 20,
    "via": [
@@ -8974,7 +8974,7 @@
    ]
   },
   {
-   "entry": "$D0F0C",
+   "entry": "$D0F1E",
    "name": "EQ_Page1Marks",
    "insns": 17,
    "via": [
@@ -8984,7 +8984,7 @@
    "tails": []
   },
   {
-   "entry": "$D0F54",
+   "entry": "$D0F66",
    "name": "SH_Frame",
    "insns": 11,
    "via": [
@@ -8993,61 +8993,61 @@
    "calls": [
     "$304",
     "$4CA",
-    "$D114A",
-    "$D1218"
+    "$D115C",
+    "$D122A"
    ],
    "tails": []
   },
   {
-   "entry": "$D0F82",
+   "entry": "$D0F94",
    "name": "SH_OpenList",
    "insns": 8,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1270"
+    "$D1282"
    ],
    "tails": []
   },
   {
-   "entry": "$D0FA4",
+   "entry": "$D0FB6",
    "name": "SH_OpenWho",
    "insns": 8,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1270"
+    "$D1282"
    ],
    "tails": []
   },
   {
-   "entry": "$D0FC6",
+   "entry": "$D0FD8",
    "name": "SH_Close1",
    "insns": 9,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1270"
+    "$D1282"
    ],
    "tails": []
   },
   {
-   "entry": "$D0FCE",
+   "entry": "$D0FE0",
    "name": "SH_Close2",
    "insns": 8,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1270"
+    "$D1282"
    ],
    "tails": []
   },
   {
-   "entry": "$D0FEC",
+   "entry": "$D0FFE",
    "name": "SH_Record",
    "insns": 14,
    "via": [
@@ -9057,19 +9057,19 @@
    "tails": []
   },
   {
-   "entry": "$D10D6",
+   "entry": "$D10E8",
    "name": "SH_LoadMarks",
    "insns": 17,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1114"
+    "$D1126"
    ],
    "tails": []
   },
   {
-   "entry": "$D1114",
+   "entry": "$D1126",
    "name": "SH_MarkTile",
    "insns": 16,
    "via": [
@@ -9079,67 +9079,67 @@
    "tails": []
   },
   {
-   "entry": "$D114A",
+   "entry": "$D115C",
    "name": "SH_Marks",
    "insns": 21,
    "via": [
     "call"
    ],
    "calls": [
-    "$D118C",
-    "$D11C8",
-    "$D1270",
-    "$D12AA"
+    "$D119E",
+    "$D11DA",
+    "$D1282",
+    "$D12BC"
    ],
    "tails": []
   },
   {
-   "entry": "$D118C",
+   "entry": "$D119E",
    "name": "SH_Mark",
    "insns": 22,
    "via": [
     "call"
    ],
    "calls": [
-    "$D12E4",
-    "$D12F2",
-    "$D1320",
-    "$D133C"
+    "$D12F6",
+    "$D1304",
+    "$D1332",
+    "$D134E"
    ],
    "tails": []
   },
   {
-   "entry": "$D11C8",
+   "entry": "$D11DA",
    "name": "SH_PutMark",
    "insns": 27,
    "via": [
     "call"
    ],
    "calls": [
-    "$D0ED6"
+    "$D0EE8"
    ],
    "tails": []
   },
   {
-   "entry": "$D1218",
+   "entry": "$D122A",
    "name": "SH_Compare",
    "insns": 30,
    "via": [
     "call"
    ],
    "calls": [
-    "$D0CAA",
-    "$D1270",
-    "$D1290",
-    "$D12AA",
-    "$D12E4",
-    "$D12F2",
-    "$D1320"
+    "$D0CBC",
+    "$D1282",
+    "$D12A2",
+    "$D12BC",
+    "$D12F6",
+    "$D1304",
+    "$D1332"
    ],
    "tails": []
   },
   {
-   "entry": "$D1270",
+   "entry": "$D1282",
    "name": "SH_Find",
    "insns": 12,
    "via": [
@@ -9149,7 +9149,7 @@
    "tails": []
   },
   {
-   "entry": "$D1290",
+   "entry": "$D12A2",
    "name": "SH_Cursor",
    "insns": 10,
    "via": [
@@ -9159,20 +9159,20 @@
    "tails": []
   },
   {
-   "entry": "$D12AA",
+   "entry": "$D12BC",
    "name": "SH_ListItem",
    "insns": 19,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1270",
-    "$D1290"
+    "$D1282",
+    "$D12A2"
    ],
    "tails": []
   },
   {
-   "entry": "$D12E4",
+   "entry": "$D12F6",
    "name": "SH_Record3",
    "insns": 6,
    "via": [
@@ -9182,7 +9182,7 @@
    "tails": []
   },
   {
-   "entry": "$D12F2",
+   "entry": "$D1304",
    "name": "SH_CanEquip",
    "insns": 14,
    "via": [
@@ -9192,21 +9192,21 @@
    "tails": []
   },
   {
-   "entry": "$D1320",
+   "entry": "$D1332",
    "name": "SH_Evaluate",
    "insns": 9,
    "via": [
     "call"
    ],
    "calls": [
-    "$D0D44",
-    "$D0E2A",
-    "$D137E"
+    "$D0D56",
+    "$D0E3C",
+    "$D1390"
    ],
    "tails": []
   },
   {
-   "entry": "$D133C",
+   "entry": "$D134E",
    "name": "SH_Stat",
    "insns": 19,
    "via": [
@@ -9216,20 +9216,20 @@
    "tails": []
   },
   {
-   "entry": "$D137E",
+   "entry": "$D1390",
    "name": "SH_Hand",
    "insns": 22,
    "via": [
     "call"
    ],
    "calls": [
-    "$D133C",
-    "$D13B6"
+    "$D134E",
+    "$D13C8"
    ],
    "tails": []
   },
   {
-   "entry": "$D13B6",
+   "entry": "$D13C8",
    "name": "SHH_try",
    "insns": 22,
    "via": [
@@ -9239,7 +9239,7 @@
    "tails": []
   },
   {
-   "entry": "$D15CC",
+   "entry": "$D15DE",
    "name": "Popup_InitAndBuild",
    "insns": 11,
    "via": [
@@ -9251,43 +9251,43 @@
    ]
   },
   {
-   "entry": "$D15FC",
+   "entry": "$D160E",
    "name": "Popup_Life",
    "insns": 4,
    "via": [
     "call"
    ],
    "calls": [
-    "$D018E"
+    "$D01A0"
    ],
    "tails": []
   },
   {
-   "entry": "$D1602",
+   "entry": "$D1614",
    "name": "Popup_CheckEnemyAlive",
    "insns": 14,
    "via": [
     "call"
    ],
    "calls": [
-    "$D16CC"
+    "$D16DE"
    ],
    "tails": []
   },
   {
-   "entry": "$D1634",
+   "entry": "$D1646",
    "name": "Popup_EnemyNormalDamage",
    "insns": 9,
    "via": [
     "call"
    ],
    "calls": [
-    "$D16E2"
+    "$D16F4"
    ],
    "tails": []
   },
   {
-   "entry": "$D1654",
+   "entry": "$D1666",
    "name": "Popup_EnemyCalculateDamage",
    "insns": 23,
    "via": [
@@ -9295,96 +9295,96 @@
    ],
    "calls": [
     "$6B98",
-    "$D16E2"
+    "$D16F4"
    ],
    "tails": []
   },
   {
-   "entry": "$D16A8",
+   "entry": "$D16BA",
    "name": "Popup_MegidCost",
    "insns": 11,
    "via": [
     "call"
    ],
    "calls": [
-    "$D16E2"
+    "$D16F4"
    ],
    "tails": []
   },
   {
-   "entry": "$D16CC",
+   "entry": "$D16DE",
    "name": "Popup_RecordEnemy",
    "insns": 7,
    "via": [
     "call"
    ],
    "calls": [
-    "$D187A"
+    "$D188C"
    ],
    "tails": []
   },
   {
-   "entry": "$D16E2",
+   "entry": "$D16F4",
    "name": "Popup_RecordParty",
    "insns": 17,
    "via": [
     "call"
    ],
    "calls": [
-    "$D187A"
+    "$D188C"
    ],
    "tails": []
   },
   {
-   "entry": "$D1710",
+   "entry": "$D1722",
    "name": "Popup_ApplyHeal",
    "insns": 14,
    "via": [
     "call"
    ],
    "calls": [
-    "$D16E2"
+    "$D16F4"
    ],
    "tails": []
   },
   {
-   "entry": "$D1740",
+   "entry": "$D1752",
    "name": "Popup_FullHealIfWell",
    "insns": 4,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1752"
+    "$D1764"
    ],
    "tails": []
   },
   {
-   "entry": "$D1748",
+   "entry": "$D175A",
    "name": "Popup_ReviveHP",
    "insns": 3,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1752"
+    "$D1764"
    ],
    "tails": []
   },
   {
-   "entry": "$D1752",
+   "entry": "$D1764",
    "name": "Popup_FullHeal",
    "insns": 10,
    "via": [
     "call"
    ],
    "calls": [
-    "$D16E2"
+    "$D16F4"
    ],
    "tails": []
   },
   {
-   "entry": "$D1776",
+   "entry": "$D1788",
    "name": "Popup_SacrificeCaster",
    "insns": 19,
    "via": [
@@ -9394,80 +9394,80 @@
    "tails": []
   },
   {
-   "entry": "$D17B2",
+   "entry": "$D17C4",
    "name": "Popup_DrainHealParty",
    "insns": 6,
    "via": [
     "call"
    ],
    "calls": [
-    "$D17D2"
+    "$D17E4"
    ],
    "tails": []
   },
   {
-   "entry": "$D17C2",
+   "entry": "$D17D4",
    "name": "Popup_DrainHealEnemy",
    "insns": 6,
    "via": [
     "call"
    ],
    "calls": [
-    "$D17D2"
+    "$D17E4"
    ],
    "tails": []
   },
   {
-   "entry": "$D17D2",
+   "entry": "$D17E4",
    "name": "Popup_DrainHeal",
    "insns": 16,
    "via": [
     "call"
    ],
    "calls": [
-    "$D16CC",
-    "$D16E2"
+    "$D16DE",
+    "$D16F4"
    ],
    "tails": []
   },
   {
-   "entry": "$D1806",
+   "entry": "$D1818",
    "name": "Popup_EnemyHeal20",
    "insns": 17,
    "via": [
     "call"
    ],
    "calls": [
-    "$D16CC"
+    "$D16DE"
    ],
    "tails": []
   },
   {
-   "entry": "$D1836",
+   "entry": "$D1848",
    "name": "Popup_EnemyFullHeal",
    "insns": 10,
    "via": [
     "call"
    ],
    "calls": [
-    "$D16CC"
+    "$D16DE"
    ],
    "tails": []
   },
   {
-   "entry": "$D185A",
+   "entry": "$D186C",
    "name": "Popup_EnemyInstantKill",
    "insns": 8,
    "via": [
     "call"
    ],
    "calls": [
-    "$D16E2"
+    "$D16F4"
    ],
    "tails": []
   },
   {
-   "entry": "$D187A",
+   "entry": "$D188C",
    "name": "Popup_Store",
    "insns": 35,
    "via": [
@@ -9477,7 +9477,7 @@
    "tails": []
   },
   {
-   "entry": "$D18F4",
+   "entry": "$D1906",
    "name": "Popup_Impact",
    "insns": 16,
    "via": [
@@ -9487,7 +9487,7 @@
    "tails": []
   },
   {
-   "entry": "$D193A",
+   "entry": "$D194C",
    "name": "Popup_CastEffect",
    "insns": 13,
    "via": [
@@ -9497,7 +9497,7 @@
    "tails": []
   },
   {
-   "entry": "$D196E",
+   "entry": "$D1980",
    "name": "Popup_ClosePlate",
    "insns": 11,
    "via": [
@@ -9507,33 +9507,33 @@
    "tails": []
   },
   {
-   "entry": "$D1998",
+   "entry": "$D19AA",
    "name": "Popup_ProcessPending",
    "insns": 56,
    "via": [
     "call"
    ],
    "calls": [
-    "$D15FC",
-    "$D196E",
-    "$D1A44"
+    "$D160E",
+    "$D1980",
+    "$D1A56"
    ],
    "tails": []
   },
   {
-   "entry": "$D1A44",
+   "entry": "$D1A56",
    "name": "Popup_QueueWindows",
    "insns": 9,
    "via": [
     "call"
    ],
    "calls": [
-    "$D08CA"
+    "$D08DC"
    ],
    "tails": []
   },
   {
-   "entry": "$D1A6C",
+   "entry": "$D1A7E",
    "name": "Popup_BuildSprites",
    "insns": 86,
    "via": [
@@ -9541,29 +9541,29 @@
    ],
    "calls": [
     "$4CA",
-    "$D15FC",
-    "$D1998",
-    "$D1B7A",
-    "$D1BE8",
-    "$D1C2A",
-    "$D1CA0"
+    "$D160E",
+    "$D19AA",
+    "$D1B8C",
+    "$D1BFA",
+    "$D1C3C",
+    "$D1CB2"
    ],
    "tails": []
   },
   {
-   "entry": "$D1B7A",
+   "entry": "$D1B8C",
    "name": "Popup_MoveToFront",
    "insns": 21,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1BAE"
+    "$D1BC0"
    ],
    "tails": []
   },
   {
-   "entry": "$D1BAE",
+   "entry": "$D1BC0",
    "name": "Popup_Reverse",
    "insns": 23,
    "via": [
@@ -9573,7 +9573,7 @@
    "tails": []
   },
   {
-   "entry": "$D1BE8",
+   "entry": "$D1BFA",
    "name": "Popup_AppendSprite",
    "insns": 11,
    "via": [
@@ -9583,7 +9583,7 @@
    "tails": []
   },
   {
-   "entry": "$D1C2A",
+   "entry": "$D1C3C",
    "name": "Popup_LoadBoxArt",
    "insns": 29,
    "via": [
@@ -9593,7 +9593,7 @@
    "tails": []
   },
   {
-   "entry": "$D1CA0",
+   "entry": "$D1CB2",
    "name": "Popup_Render",
    "insns": 61,
    "via": [
@@ -9603,33 +9603,33 @@
    "tails": []
   },
   {
-   "entry": "$D1DF6",
+   "entry": "$D1E08",
    "name": "FH_Store",
    "insns": 8,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1E1E"
+    "$D1E30"
    ],
    "tails": []
   },
   {
-   "entry": "$D1E0E",
+   "entry": "$D1E20",
    "name": "FH_StoreAndStats",
    "insns": 1,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1DF6"
+    "$D1E08"
    ],
    "tails": [
-    "$D1E12"
+    "$D1E24"
    ]
   },
   {
-   "entry": "$D1E12",
+   "entry": "$D1E24",
    "name": "FH_ShowStats",
    "insns": 3,
    "via": [
@@ -9639,7 +9639,7 @@
    "tails": []
   },
   {
-   "entry": "$D1E1E",
+   "entry": "$D1E30",
    "name": "FH_QueueAtCurrentHP",
    "insns": 25,
    "via": [
@@ -9649,71 +9649,71 @@
    "tails": []
   },
   {
-   "entry": "$D1E6E",
+   "entry": "$D1E80",
    "name": "FH_StarMistLoop",
    "insns": 13,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1DF6",
-    "$D1E12"
+    "$D1E08",
+    "$D1E24"
    ],
    "tails": []
   },
   {
-   "entry": "$D1E90",
+   "entry": "$D1EA2",
    "name": "FH_SarLoop",
    "insns": 25,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1DF6",
-    "$D221A"
+    "$D1E08",
+    "$D222C"
    ],
    "tails": []
   },
   {
-   "entry": "$D1ED6",
+   "entry": "$D1EE8",
    "name": "FH_NasakLoop",
    "insns": 13,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1DF6",
-    "$D221A"
+    "$D1E08",
+    "$D222C"
    ],
    "tails": []
   },
   {
-   "entry": "$D1EFA",
+   "entry": "$D1F0C",
    "name": "FH_MoonDewStore",
    "insns": 9,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1DF6"
+    "$D1E08"
    ],
    "tails": []
   },
   {
-   "entry": "$D1F12",
+   "entry": "$D1F24",
    "name": "FH_SakFinish",
    "insns": 8,
    "via": [
     "call"
    ],
    "calls": [
-    "$D1DF6",
-    "$D221A"
+    "$D1E08",
+    "$D222C"
    ],
    "tails": []
   },
   {
-   "entry": "$D1F28",
+   "entry": "$D1F3A",
    "name": "FH_InitAndBuild",
    "insns": 12,
    "via": [
@@ -9725,7 +9725,7 @@
    "tails": []
   },
   {
-   "entry": "$D1F5E",
+   "entry": "$D1F70",
    "name": "FH_RunObjectsAndBuild",
    "insns": 4,
    "via": [
@@ -9734,12 +9734,12 @@
    "calls": [
     "$304",
     "$CFAF6",
-    "$D1F70"
+    "$D1F82"
    ],
    "tails": []
   },
   {
-   "entry": "$D1F70",
+   "entry": "$D1F82",
    "name": "FH_BuildSprites",
    "insns": 84,
    "via": [
@@ -9748,15 +9748,15 @@
    "calls": [
     "$4CA",
     "$CF520",
-    "$D1B7A",
-    "$D1BE8",
-    "$D207C",
-    "$D20F2"
+    "$D1B8C",
+    "$D1BFA",
+    "$D208E",
+    "$D2104"
    ],
    "tails": []
   },
   {
-   "entry": "$D207C",
+   "entry": "$D208E",
    "name": "FH_LoadBoxArt",
    "insns": 29,
    "via": [
@@ -9766,7 +9766,7 @@
    "tails": []
   },
   {
-   "entry": "$D20F2",
+   "entry": "$D2104",
    "name": "FH_Render",
    "insns": 57,
    "via": [
@@ -9776,7 +9776,7 @@
    "tails": []
   },
   {
-   "entry": "$D21AE",
+   "entry": "$D21C0",
    "name": "Fix_LevelSpriteSlots",
    "insns": 8,
    "via": [
@@ -9786,7 +9786,7 @@
    "tails": []
   },
   {
-   "entry": "$D21C6",
+   "entry": "$D21D8",
    "name": "Fix_BattleCursorInit",
    "insns": 3,
    "via": [
@@ -9796,7 +9796,7 @@
    "tails": []
   },
   {
-   "entry": "$D21D4",
+   "entry": "$D21E6",
    "name": "Fix_ShinbEscape",
    "insns": 6,
    "via": [
@@ -9808,7 +9808,7 @@
    ]
   },
   {
-   "entry": "$D21EA",
+   "entry": "$D21FC",
    "name": "Fix_TechSuccessRate",
    "insns": 3,
    "via": [
@@ -9818,7 +9818,7 @@
    "tails": []
   },
   {
-   "entry": "$D21F4",
+   "entry": "$D2206",
    "name": "Fix_ClearEventFlags",
    "insns": 7,
    "via": [
@@ -9828,7 +9828,7 @@
    "tails": []
   },
   {
-   "entry": "$D220E",
+   "entry": "$D2220",
    "name": "Fix_LevelScreenInit",
    "insns": 3,
    "via": [
@@ -9840,7 +9840,7 @@
    "tails": []
   },
   {
-   "entry": "$D221A",
+   "entry": "$D222C",
    "name": "Fix_FieldHealSound",
    "insns": 4,
    "via": [
@@ -9850,7 +9850,7 @@
    "tails": []
   },
   {
-   "entry": "$D222C",
+   "entry": "$D223E",
    "name": "Fix_FieldAntiSound",
    "insns": 4,
    "via": [
@@ -9860,7 +9860,7 @@
    "tails": []
   },
   {
-   "entry": "$D226C",
+   "entry": "$D227E",
    "name": "Fix_InventorGreeting",
    "insns": 7,
    "via": [
@@ -9870,7 +9870,7 @@
    "tails": []
   },
   {
-   "entry": "$D2284",
+   "entry": "$D2296",
    "name": "Fix_InventorGum",
    "insns": 4,
    "via": [
@@ -9882,7 +9882,7 @@
    "tails": []
   },
   {
-   "entry": "$D2296",
+   "entry": "$D22A8",
    "name": "Fix_ScooterDisembark",
    "insns": 6,
    "via": [
@@ -9892,7 +9892,7 @@
    "tails": []
   },
   {
-   "entry": "$D22B4",
+   "entry": "$D22C6",
    "name": "Fix_TryRunRandom",
    "insns": 5,
    "via": [
@@ -9904,7 +9904,7 @@
    "tails": []
   },
   {
-   "entry": "$D2374",
+   "entry": "$D2386",
    "name": "Fix_StealOnMotavia",
    "insns": 7,
    "via": [
@@ -9914,7 +9914,7 @@
    "tails": []
   },
   {
-   "entry": "$D2388",
+   "entry": "$D239A",
    "name": "SearchEncounter_MarkMoved",
    "insns": 3,
    "via": [
@@ -9924,7 +9924,7 @@
    "tails": []
   },
   {
-   "entry": "$D2406",
+   "entry": "$D2418",
    "name": "BattleBox_Record",
    "insns": 50,
    "via": [
@@ -9932,17 +9932,17 @@
    ],
    "calls": [
     "$CF2A8",
-    "$D012E",
-    "$D01DA",
-    "$D0272",
-    "$D0FEC",
-    "$D2E28",
-    "$D384E"
+    "$D0140",
+    "$D01EC",
+    "$D0284",
+    "$D0FFE",
+    "$D2E48",
+    "$D386E"
    ],
    "tails": []
   },
   {
-   "entry": "$D24C6",
+   "entry": "$D24D8",
    "name": "BN_QueueNames",
    "insns": 6,
    "via": [
@@ -9952,19 +9952,19 @@
    "tails": []
   },
   {
-   "entry": "$D24DE",
+   "entry": "$D24F0",
    "name": "BattleBox_Floor",
    "insns": 33,
    "via": [
     "call"
    ],
    "calls": [
-    "$D2558"
+    "$D256A"
    ],
    "tails": []
   },
   {
-   "entry": "$D2558",
+   "entry": "$D256A",
    "name": "BattleBox_TallUp",
    "insns": 18,
    "via": [
@@ -9974,7 +9974,7 @@
    "tails": []
   },
   {
-   "entry": "$D25F8",
+   "entry": "$D260A",
    "name": "Status_Deband",
    "insns": 3,
    "via": [
@@ -9984,7 +9984,7 @@
    "tails": []
   },
   {
-   "entry": "$D2604",
+   "entry": "$D2616",
    "name": "Status_TPDrain",
    "insns": 3,
    "via": [
@@ -9994,7 +9994,7 @@
    "tails": []
   },
   {
-   "entry": "$D2612",
+   "entry": "$D2624",
    "name": "BM_BattleStart",
    "insns": 7,
    "via": [
@@ -10004,7 +10004,7 @@
    "tails": []
   },
   {
-   "entry": "$D2634",
+   "entry": "$D2646",
    "name": "MAC_FrameBase",
    "insns": 13,
    "via": [
@@ -10014,7 +10014,7 @@
    "tails": []
   },
   {
-   "entry": "$D268C",
+   "entry": "$D269E",
    "name": "BM_None",
    "insns": 1,
    "via": [
@@ -10024,7 +10024,7 @@
    "tails": []
   },
   {
-   "entry": "$D269E",
+   "entry": "$D26B0",
    "name": "BM_RoutinesEnd",
    "insns": 4,
    "via": [
@@ -10034,19 +10034,19 @@
    "tails": []
   },
   {
-   "entry": "$D26B2",
+   "entry": "$D26C4",
    "name": "BM_Chosen",
    "insns": 19,
    "via": [
     "data"
    ],
    "calls": [
-    "$D2BFC"
+    "$D2C1C"
    ],
    "tails": []
   },
   {
-   "entry": "$D2702",
+   "entry": "$D2714",
    "name": "BM_Fight",
    "insns": 4,
    "via": [
@@ -10056,7 +10056,7 @@
    "tails": []
   },
   {
-   "entry": "$D2716",
+   "entry": "$D2728",
    "name": "BM_Command",
    "insns": 12,
    "via": [
@@ -10066,20 +10066,20 @@
    "tails": []
   },
   {
-   "entry": "$D2748",
+   "entry": "$D275A",
    "name": "BM_MacroChosen",
    "insns": 14,
    "via": [
     "data"
    ],
    "calls": [
-    "$D2D5A",
-    "$D3438"
+    "$D2D7A",
+    "$D3458"
    ],
    "tails": []
   },
   {
-   "entry": "$D2786",
+   "entry": "$D2798",
    "name": "BM_Retreat",
    "insns": 3,
    "via": [
@@ -10089,42 +10089,42 @@
    "tails": []
   },
   {
-   "entry": "$D2794",
+   "entry": "$D27A6",
    "name": "MAC_MenuEntry",
-   "insns": 77,
+   "insns": 86,
    "via": [
     "call"
    ],
    "calls": [
     "$CF6C0",
-    "$D3484"
+    "$D34A4"
    ],
    "tails": [
     "$110C6",
-    "$D27EE",
-    "$D2806",
-    "$D282C",
-    "$D287C",
-    "$D288A",
-    "$D293E",
-    "$D2984",
-    "$D2A3A",
-    "$D2A48",
-    "$D2A72",
-    "$D2AA2",
-    "$D3570",
-    "$D3584",
-    "$D3596",
-    "$D35F0",
-    "$D35FE",
-    "$D361A",
-    "$D3646",
-    "$D365A",
-    "$D36CC"
+    "$D280E",
+    "$D2826",
+    "$D284C",
+    "$D289C",
+    "$D28AA",
+    "$D295E",
+    "$D29A4",
+    "$D2A5A",
+    "$D2A68",
+    "$D2A92",
+    "$D2AC2",
+    "$D3590",
+    "$D35A4",
+    "$D35B6",
+    "$D3610",
+    "$D361E",
+    "$D363A",
+    "$D3666",
+    "$D367A",
+    "$D36EC"
    ]
   },
   {
-   "entry": "$D27EE",
+   "entry": "$D280E",
    "name": "MACF_None",
    "insns": 1,
    "via": [
@@ -10134,32 +10134,32 @@
    "tails": []
   },
   {
-   "entry": "$D2806",
+   "entry": "$D2826",
    "name": "MACF_RoutinesEnd",
    "insns": 8,
    "via": [
     "data"
    ],
    "calls": [
-    "$D2BFC"
+    "$D2C1C"
    ],
    "tails": []
   },
   {
-   "entry": "$D282C",
+   "entry": "$D284C",
    "name": "MACF_Slot",
    "insns": 41,
    "via": [
     "data"
    ],
    "calls": [
-    "$D2BCE",
-    "$D3438"
+    "$D2BEE",
+    "$D3458"
    ],
    "tails": []
   },
   {
-   "entry": "$D287C",
+   "entry": "$D289C",
    "name": "MACF_Ask",
    "insns": 3,
    "via": [
@@ -10169,19 +10169,19 @@
    "tails": []
   },
   {
-   "entry": "$D288A",
+   "entry": "$D28AA",
    "name": "MACF_Answer",
    "insns": 47,
    "via": [
     "data"
    ],
    "calls": [
-    "$D2BCE"
+    "$D2BEE"
    ],
    "tails": []
   },
   {
-   "entry": "$D293E",
+   "entry": "$D295E",
    "name": "MACF_Member",
    "insns": 16,
    "via": [
@@ -10191,19 +10191,19 @@
    "tails": []
   },
   {
-   "entry": "$D2984",
+   "entry": "$D29A4",
    "name": "MACF_Command",
    "insns": 81,
    "via": [
     "data"
    ],
    "calls": [
-    "$D2B80"
+    "$D2BA0"
    ],
    "tails": []
   },
   {
-   "entry": "$D2A3A",
+   "entry": "$D2A5A",
    "name": "MACF_Notice",
    "insns": 6,
    "via": [
@@ -10213,31 +10213,31 @@
    "tails": []
   },
   {
-   "entry": "$D2A48",
+   "entry": "$D2A68",
    "name": "MACF_Tech",
    "insns": 61,
    "via": [
     "data"
    ],
    "calls": [
-    "$D2B8E"
+    "$D2BAE"
    ],
    "tails": []
   },
   {
-   "entry": "$D2A72",
+   "entry": "$D2A92",
    "name": "MACF_Item",
    "insns": 60,
    "via": [
     "data"
    ],
    "calls": [
-    "$D2BB0"
+    "$D2BD0"
    ],
    "tails": []
   },
   {
-   "entry": "$D2AA2",
+   "entry": "$D2AC2",
    "name": "MACF_Target",
    "insns": 59,
    "via": [
@@ -10247,7 +10247,7 @@
    "tails": []
   },
   {
-   "entry": "$D2B80",
+   "entry": "$D2BA0",
    "name": "MAC_WhoRecord",
    "insns": 5,
    "via": [
@@ -10257,7 +10257,7 @@
    "tails": []
   },
   {
-   "entry": "$D2B8E",
+   "entry": "$D2BAE",
    "name": "MAC_TechForMember",
    "insns": 12,
    "via": [
@@ -10267,7 +10267,7 @@
    "tails": []
   },
   {
-   "entry": "$D2BB0",
+   "entry": "$D2BD0",
    "name": "MAC_ItemForMember",
    "insns": 10,
    "via": [
@@ -10277,7 +10277,7 @@
    "tails": []
   },
   {
-   "entry": "$D2BCE",
+   "entry": "$D2BEE",
    "name": "MAC_SlotAddr",
    "insns": 6,
    "via": [
@@ -10287,7 +10287,7 @@
    "tails": []
   },
   {
-   "entry": "$D2BE0",
+   "entry": "$D2C00",
    "name": "MAC_NewGame",
    "insns": 13,
    "via": [
@@ -10297,7 +10297,7 @@
    "tails": []
   },
   {
-   "entry": "$D2BFC",
+   "entry": "$D2C1C",
    "name": "MAC_Ensure",
    "insns": 8,
    "via": [
@@ -10307,7 +10307,7 @@
    "tails": []
   },
   {
-   "entry": "$D2C18",
+   "entry": "$D2C38",
    "name": "MAC_InParty",
    "insns": 15,
    "via": [
@@ -10317,21 +10317,21 @@
    "tails": []
   },
   {
-   "entry": "$D2C4A",
+   "entry": "$D2C6A",
    "name": "MAC_EntryOK",
    "insns": 56,
    "via": [
     "call"
    ],
    "calls": [
-    "$D2B8E",
-    "$D2BB0",
-    "$D2C18"
+    "$D2BAE",
+    "$D2BD0",
+    "$D2C38"
    ],
    "tails": []
   },
   {
-   "entry": "$D2CEA",
+   "entry": "$D2D0A",
    "name": "MAC_Has",
    "insns": 16,
    "via": [
@@ -10341,35 +10341,35 @@
    "tails": []
   },
   {
-   "entry": "$D2D18",
+   "entry": "$D2D38",
    "name": "MAC_SlotInk",
    "insns": 24,
    "via": [
     "call"
    ],
    "calls": [
-    "$D2C4A",
-    "$D2CEA"
+    "$D2C6A",
+    "$D2D0A"
    ],
    "tails": []
   },
   {
-   "entry": "$D2D5A",
+   "entry": "$D2D7A",
    "name": "MAC_Apply",
    "insns": 28,
    "via": [
     "call"
    ],
    "calls": [
-    "$D2C4A",
-    "$D2DAE",
-    "$D2DDC",
-    "$D2DF8"
+    "$D2C6A",
+    "$D2DCE",
+    "$D2DFC",
+    "$D2E18"
    ],
    "tails": []
   },
   {
-   "entry": "$D2DAE",
+   "entry": "$D2DCE",
    "name": "MAC_Find",
    "insns": 18,
    "via": [
@@ -10379,7 +10379,7 @@
    "tails": []
   },
   {
-   "entry": "$D2DDC",
+   "entry": "$D2DFC",
    "name": "MAC_Fields",
    "insns": 12,
    "via": [
@@ -10389,57 +10389,57 @@
    "tails": []
   },
   {
-   "entry": "$D2DF8",
+   "entry": "$D2E18",
    "name": "MAC_TargetOf",
    "insns": 17,
    "via": [
     "call"
    ],
    "calls": [
-    "$D2B8E",
-    "$D2BB0",
-    "$D2DDC"
+    "$D2BAE",
+    "$D2BD0",
+    "$D2DFC"
    ],
    "tails": []
   },
   {
-   "entry": "$D2E28",
+   "entry": "$D2E48",
    "name": "MAC_Record",
    "insns": 20,
    "via": [
     "call"
    ],
    "calls": [
-    "$D2F8C"
+    "$D2FAC"
    ],
    "tails": []
   },
   {
-   "entry": "$D2EDE",
+   "entry": "$D2EFE",
    "name": "MAC_CursorPlace",
    "insns": 12,
    "via": [
     "call"
    ],
    "calls": [
-    "$D2F8C"
+    "$D2FAC"
    ],
    "tails": []
   },
   {
-   "entry": "$D2F2A",
+   "entry": "$D2F4A",
    "name": "MAC_EditWindow",
    "insns": 27,
    "via": [
     "call"
    ],
    "calls": [
-    "$D2F8C"
+    "$D2FAC"
    ],
    "tails": []
   },
   {
-   "entry": "$D2F8C",
+   "entry": "$D2FAC",
    "name": "MAC_Editing",
    "insns": 17,
    "via": [
@@ -10449,7 +10449,7 @@
    "tails": []
   },
   {
-   "entry": "$D2FEE",
+   "entry": "$D300E",
    "name": "MAC_CursorEntry",
    "insns": 11,
    "via": [
@@ -10459,7 +10459,7 @@
    "tails": []
   },
   {
-   "entry": "$D300C",
+   "entry": "$D302C",
    "name": "BM_Window",
    "insns": 19,
    "via": [
@@ -10467,26 +10467,26 @@
    ],
    "calls": [
     "$1132A",
-    "$D2FEE"
+    "$D300E"
    ],
    "tails": []
   },
   {
-   "entry": "$D304A",
+   "entry": "$D306A",
    "name": "MAC_CmdsWindow",
    "insns": 20,
    "via": [
     "data"
    ],
    "calls": [
-    "$D2FEE"
+    "$D300E"
    ],
    "tails": [
     "$1132A"
    ]
   },
   {
-   "entry": "$D3064",
+   "entry": "$D3084",
    "name": "MAC_MembersWindow",
    "insns": 63,
    "via": [
@@ -10494,14 +10494,14 @@
    ],
    "calls": [
     "$CF6C0",
-    "$D2FEE"
+    "$D300E"
    ],
    "tails": [
     "$1132A"
    ]
   },
   {
-   "entry": "$D3076",
+   "entry": "$D3096",
    "name": "MAC_TargetWindow",
    "insns": 64,
    "via": [
@@ -10509,14 +10509,14 @@
    ],
    "calls": [
     "$CF6C0",
-    "$D2FEE"
+    "$D300E"
    ],
    "tails": [
     "$1132A"
    ]
   },
   {
-   "entry": "$D3116",
+   "entry": "$D3136",
    "name": "MAC_SlotsWindow",
    "insns": 82,
    "via": [
@@ -10526,15 +10526,15 @@
     "$1132A",
     "$CD01A",
     "$CF6C0",
-    "$D2BCE",
-    "$D2D18",
-    "$D2FEE",
-    "$D334A"
+    "$D2BEE",
+    "$D2D38",
+    "$D300E",
+    "$D336A"
    ],
    "tails": []
   },
   {
-   "entry": "$D3206",
+   "entry": "$D3226",
    "name": "MAC_ViewWindow",
    "insns": 55,
    "via": [
@@ -10543,38 +10543,38 @@
    "calls": [
     "$CD01A",
     "$CF6C0",
-    "$D32AC"
-   ],
-   "tails": []
-  },
-  {
-   "entry": "$D32AC",
-   "name": "MAC_ViewLines",
-   "insns": 11,
-   "via": [
-    "call"
-   ],
-   "calls": [
-    "$D2BCE",
     "$D32CC"
    ],
    "tails": []
   },
   {
    "entry": "$D32CC",
+   "name": "MAC_ViewLines",
+   "insns": 11,
+   "via": [
+    "call"
+   ],
+   "calls": [
+    "$D2BEE",
+    "$D32EC"
+   ],
+   "tails": []
+  },
+  {
+   "entry": "$D32EC",
    "name": "MAC_LinesOf",
    "insns": 20,
    "via": [
     "call"
    ],
    "calls": [
-    "$D2C4A",
-    "$D32FA"
+    "$D2C6A",
+    "$D331A"
    ],
    "tails": []
   },
   {
-   "entry": "$D32FA",
+   "entry": "$D331A",
    "name": "MAC_CommandText",
    "insns": 27,
    "via": [
@@ -10584,7 +10584,7 @@
    "tails": []
   },
   {
-   "entry": "$D334A",
+   "entry": "$D336A",
    "name": "MAC_Reserve",
    "insns": 52,
    "via": [
@@ -10592,13 +10592,13 @@
    ],
    "calls": [
     "$CD64E",
-    "$D32AC",
-    "$D33EE"
+    "$D32CC",
+    "$D340E"
    ],
    "tails": []
   },
   {
-   "entry": "$D33EE",
+   "entry": "$D340E",
    "name": "MAC_LinesTiles",
    "insns": 27,
    "via": [
@@ -10608,7 +10608,7 @@
    "tails": []
   },
   {
-   "entry": "$D3438",
+   "entry": "$D3458",
    "name": "MAC_Release",
    "insns": 18,
    "via": [
@@ -10616,12 +10616,12 @@
    ],
    "calls": [
     "$CF6C0",
-    "$D3484"
+    "$D34A4"
    ],
    "tails": []
   },
   {
-   "entry": "$D3484",
+   "entry": "$D34A4",
    "name": "MAC_Restore",
    "insns": 6,
    "via": [
@@ -10631,7 +10631,7 @@
    "tails": []
   },
   {
-   "entry": "$D3570",
+   "entry": "$D3590",
    "name": "FS_RoutinesEnd",
    "insns": 4,
    "via": [
@@ -10641,7 +10641,7 @@
    "tails": []
   },
   {
-   "entry": "$D3584",
+   "entry": "$D35A4",
    "name": "FS_Slots",
    "insns": 4,
    "via": [
@@ -10651,7 +10651,7 @@
    "tails": []
   },
   {
-   "entry": "$D3596",
+   "entry": "$D35B6",
    "name": "FS_Picked",
    "insns": 21,
    "via": [
@@ -10661,7 +10661,7 @@
    "tails": []
   },
   {
-   "entry": "$D35F0",
+   "entry": "$D3610",
    "name": "FS_Ask",
    "insns": 3,
    "via": [
@@ -10671,7 +10671,7 @@
    "tails": []
   },
   {
-   "entry": "$D35FE",
+   "entry": "$D361E",
    "name": "FS_Answer",
    "insns": 7,
    "via": [
@@ -10681,19 +10681,19 @@
    "tails": []
   },
   {
-   "entry": "$D361A",
+   "entry": "$D363A",
    "name": "FS_Name",
    "insns": 10,
    "via": [
     "data"
    ],
    "calls": [
-    "$D36D2"
+    "$D36F2"
    ],
    "tails": []
   },
   {
-   "entry": "$D3646",
+   "entry": "$D3666",
    "name": "FS_Naming",
    "insns": 4,
    "via": [
@@ -10703,7 +10703,7 @@
    "tails": []
   },
   {
-   "entry": "$D365A",
+   "entry": "$D367A",
    "name": "FS_Write",
    "insns": 26,
    "via": [
@@ -10711,12 +10711,12 @@
    ],
    "calls": [
     "$D610",
-    "$D36D2"
+    "$D36F2"
    ],
    "tails": []
   },
   {
-   "entry": "$D36CC",
+   "entry": "$D36EC",
    "name": "FS_Done",
    "insns": 1,
    "via": [
@@ -10728,7 +10728,7 @@
    ]
   },
   {
-   "entry": "$D36D2",
+   "entry": "$D36F2",
    "name": "FS_Blank",
    "insns": 8,
    "via": [
@@ -10738,7 +10738,7 @@
    "tails": []
   },
   {
-   "entry": "$D36E6",
+   "entry": "$D3706",
    "name": "FS_NameLetter",
    "insns": 42,
    "via": [
@@ -10748,7 +10748,7 @@
    "tails": []
   },
   {
-   "entry": "$D376E",
+   "entry": "$D378E",
    "name": "BS_Met",
    "insns": 3,
    "via": [
@@ -10758,7 +10758,7 @@
    "tails": []
   },
   {
-   "entry": "$D377C",
+   "entry": "$D379C",
    "name": "BS_Killed",
    "insns": 4,
    "via": [
@@ -10768,7 +10768,7 @@
    "tails": []
   },
   {
-   "entry": "$D378C",
+   "entry": "$D37AC",
    "name": "BS_Save",
    "insns": 5,
    "via": [
@@ -10778,7 +10778,7 @@
    "tails": []
   },
   {
-   "entry": "$D37A0",
+   "entry": "$D37C0",
    "name": "BS_Load",
    "insns": 3,
    "via": [
@@ -10788,7 +10788,7 @@
    "tails": []
   },
   {
-   "entry": "$D384E",
+   "entry": "$D386E",
    "name": "BS_Record",
    "insns": 4,
    "via": [
@@ -10798,19 +10798,19 @@
    "tails": []
   },
   {
-   "entry": "$D39C0",
+   "entry": "$D39E0",
    "name": "BS_PicFollow",
    "insns": 6,
    "via": [
     "call"
    ],
    "calls": [
-    "$D3A20"
+    "$D3A40"
    ],
    "tails": []
   },
   {
-   "entry": "$D39E8",
+   "entry": "$D3A08",
    "name": "BS_CursorObj",
    "insns": 9,
    "via": [
@@ -10820,7 +10820,7 @@
    "tails": []
   },
   {
-   "entry": "$D3A00",
+   "entry": "$D3A20",
    "name": "BS_PageLast",
    "insns": 11,
    "via": [
@@ -10830,7 +10830,7 @@
    "tails": []
   },
   {
-   "entry": "$D3A20",
+   "entry": "$D3A40",
    "name": "BS_RowID",
    "insns": 8,
    "via": [
@@ -10840,7 +10840,7 @@
    "tails": []
   },
   {
-   "entry": "$D3A3C",
+   "entry": "$D3A5C",
    "name": "BS_Blank",
    "insns": 13,
    "via": [
@@ -10852,7 +10852,7 @@
    "tails": []
   },
   {
-   "entry": "$D3A6A",
+   "entry": "$D3A8A",
    "name": "BS_Name",
    "insns": 6,
    "via": [
@@ -10864,7 +10864,7 @@
    ]
   },
   {
-   "entry": "$D3A80",
+   "entry": "$D3AA0",
    "name": "BS_Label",
    "insns": 2,
    "via": [
@@ -10876,7 +10876,7 @@
    ]
   },
   {
-   "entry": "$D3C08",
+   "entry": "$D3C28",
    "name": "BS_Number",
    "insns": 6,
    "via": [
@@ -10888,7 +10888,7 @@
    "tails": []
   },
   {
-   "entry": "$D3CC6",
+   "entry": "$D3CE6",
    "name": "STH_Won",
    "insns": 3,
    "via": [
@@ -10898,7 +10898,7 @@
    "tails": []
   },
   {
-   "entry": "$D3CD6",
+   "entry": "$D3CF6",
    "name": "STH_Lost",
    "insns": 3,
    "via": [
@@ -10908,7 +10908,7 @@
    "tails": []
   },
   {
-   "entry": "$D3CE6",
+   "entry": "$D3D06",
    "name": "STH_Retreated",
    "insns": 3,
    "via": [
@@ -10918,7 +10918,7 @@
    "tails": []
   },
   {
-   "entry": "$D3CF6",
+   "entry": "$D3D16",
    "name": "STH_Reward",
    "insns": 3,
    "via": [
@@ -10928,7 +10928,7 @@
    "tails": []
   },
   {
-   "entry": "$D3D1A",
+   "entry": "$D3D50",
    "name": "LH_StrikeMaps",
    "insns": 44,
    "via": [
@@ -10938,7 +10938,7 @@
    "tails": []
   },
   {
-   "entry": "$D3DA8",
+   "entry": "$D3DDE",
    "name": "LH_EndAction",
    "insns": 10,
    "via": [
@@ -10948,34 +10948,34 @@
    "tails": []
   },
   {
-   "entry": "$D495E",
+   "entry": "$D4994",
    "name": "PO_DrawSetting",
    "insns": 189,
    "via": [
     "call"
    ],
    "calls": [
-    "$D045A",
-    "$D04D6",
-    "$D49E0",
-    "$D4ABC"
+    "$D046C",
+    "$D04E8",
+    "$D4A16",
+    "$D4AF2"
    ],
    "tails": []
   },
   {
-   "entry": "$D49E0",
+   "entry": "$D4A16",
    "name": "PO_GetMult",
    "insns": 9,
    "via": [
     "call"
    ],
    "calls": [
-    "$D49F8"
+    "$D4A2E"
    ],
    "tails": []
   },
   {
-   "entry": "$D49F8",
+   "entry": "$D4A2E",
    "name": "PO_RewardByte",
    "insns": 11,
    "via": [
@@ -10985,7 +10985,7 @@
    "tails": []
   },
   {
-   "entry": "$D4ABC",
+   "entry": "$D4AF2",
    "name": "PO_GetRate",
    "insns": 7,
    "via": [
@@ -10995,7 +10995,7 @@
    "tails": []
   },
   {
-   "entry": "$D4D92",
+   "entry": "$D4DC8",
    "name": "PO_SpeedUp",
    "insns": 6,
    "via": [
@@ -11005,7 +11005,7 @@
    "tails": []
   },
   {
-   "entry": "$D4DAA",
+   "entry": "$D4DE0",
    "name": "PO_SpeedDown",
    "insns": 6,
    "via": [
@@ -11015,7 +11015,7 @@
    "tails": []
   },
   {
-   "entry": "$D4DC2",
+   "entry": "$D4DF8",
    "name": "PO_SpeedLeft",
    "insns": 6,
    "via": [
@@ -11025,7 +11025,7 @@
    "tails": []
   },
   {
-   "entry": "$D4DDA",
+   "entry": "$D4E10",
    "name": "PO_SpeedRight",
    "insns": 6,
    "via": [
@@ -11035,7 +11035,7 @@
    "tails": []
   },
   {
-   "entry": "$D4DF2",
+   "entry": "$D4E28",
    "name": "PO_StepFrames",
    "insns": 6,
    "via": [
@@ -11045,7 +11045,7 @@
    "tails": []
   },
   {
-   "entry": "$D4E0A",
+   "entry": "$D4E40",
    "name": "PO_ScrollUp",
    "insns": 6,
    "via": [
@@ -11055,7 +11055,7 @@
    "tails": []
   },
   {
-   "entry": "$D4E22",
+   "entry": "$D4E58",
    "name": "PO_ScrollDown",
    "insns": 6,
    "via": [
@@ -11065,7 +11065,7 @@
    "tails": []
   },
   {
-   "entry": "$D4E3A",
+   "entry": "$D4E70",
    "name": "PO_ScrollLeft",
    "insns": 6,
    "via": [
@@ -11075,7 +11075,7 @@
    "tails": []
   },
   {
-   "entry": "$D4E52",
+   "entry": "$D4E88",
    "name": "PO_ScrollRight",
    "insns": 6,
    "via": [
@@ -11085,7 +11085,7 @@
    "tails": []
   },
   {
-   "entry": "$D4E6A",
+   "entry": "$D4EA0",
    "name": "PO_AlarmTimer",
    "insns": 6,
    "via": [
@@ -11095,7 +11095,7 @@
    "tails": []
   },
   {
-   "entry": "$D4E82",
+   "entry": "$D4EB8",
    "name": "PO_CamTop",
    "insns": 6,
    "via": [
@@ -11105,7 +11105,7 @@
    "tails": []
   },
   {
-   "entry": "$D4E9A",
+   "entry": "$D4ED0",
    "name": "PO_CamBottom",
    "insns": 6,
    "via": [
@@ -11115,7 +11115,7 @@
    "tails": []
   },
   {
-   "entry": "$D4EB2",
+   "entry": "$D4EE8",
    "name": "PO_CamLeft",
    "insns": 6,
    "via": [
@@ -11125,7 +11125,7 @@
    "tails": []
   },
   {
-   "entry": "$D4ECA",
+   "entry": "$D4F00",
    "name": "PO_CamRight",
    "insns": 6,
    "via": [
@@ -11135,7 +11135,7 @@
    "tails": []
   },
   {
-   "entry": "$D4EE2",
+   "entry": "$D4F18",
    "name": "PO_HurtTimer",
    "insns": 6,
    "via": [
@@ -11145,43 +11145,43 @@
    "tails": []
   },
   {
-   "entry": "$D4EFA",
+   "entry": "$D4F30",
    "name": "PO_Times",
    "insns": 8,
    "via": [
     "call"
    ],
    "calls": [
-    "$D49E0"
+    "$D4A16"
    ],
    "tails": []
   },
   {
-   "entry": "$D4F0E",
+   "entry": "$D4F44",
    "name": "PO_DivExp",
    "insns": 16,
    "via": [
     "call"
    ],
    "calls": [
-    "$D4EFA"
+    "$D4F30"
    ],
    "tails": []
   },
   {
-   "entry": "$D4F32",
+   "entry": "$D4F68",
    "name": "PO_Meseta",
    "insns": 10,
    "via": [
     "call"
    ],
    "calls": [
-    "$D4EFA"
+    "$D4F30"
    ],
    "tails": []
   },
   {
-   "entry": "$D4F5A",
+   "entry": "$D4F90",
    "name": "PO_Digits",
    "insns": 7,
    "via": [
@@ -11191,21 +11191,21 @@
    "tails": []
   },
   {
-   "entry": "$D4F70",
+   "entry": "$D4FA6",
    "name": "PO_FadeWait",
    "insns": 8,
    "via": [
     "call"
    ],
    "calls": [
-    "$D018E"
+    "$D01A0"
    ],
    "tails": [
     "$6B8C"
    ]
   },
   {
-   "entry": "$D4F8C",
+   "entry": "$D4FC2",
    "name": "PO_NewGame",
    "insns": 5,
    "via": [
@@ -11215,7 +11215,7 @@
    "tails": []
   },
   {
-   "entry": "$D4FAE",
+   "entry": "$D4FE4",
    "name": "PO_MakeGlyphs",
    "insns": 19,
    "via": [

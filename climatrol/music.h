@@ -8,6 +8,9 @@
  * The file is read on another thread. CLIM_MUSIC_LOG=1 prints each song's id
  * and name as the game requests it (Sound_queue, read at SoundDriverInput). */
 void clim_music_set_folder(const char *dir);
+/* Is this the folder in use (NULL or "": are packs off). A pack set part way through a song starts its file
+ * the same time into it. */
+int clim_music_is_folder(const char *dir);
 void clim_music_reset(void);
 void clim_music_shutdown(void);
 

@@ -1,4 +1,5 @@
 #include "map.h"
+#include "musicscreen.h"
 #include "statscreen.h"
 
 #include "bus.h"
@@ -68,7 +69,7 @@ static void close_map(void) {
 }
 
 void clim_map_toggle(void) {
-    if (clim_statscreen_holding()) return;
+    if (clim_statscreen_holding() || clim_musicscreen_holding()) return;
     if (map.state == OPEN) close_map();
     else clim_map_open();
 }
