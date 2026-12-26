@@ -3,7 +3,7 @@
 
 The pictures are the port's own, drawn here from code: nothing is taken from the game's art. Each is 576 x 224,
 the widest frame the port draws, with the game's 320 in the middle. The horizon sits about where the stock floor
-grid begins. Interiors keep to the Mega Drive's colours (three bits a channel) with ordered dithering; open-air
+grid begins. Interiors (but the Biosystems lab) keep to the Mega Drive's colours (three bits a channel) with ordered dithering; open-air
 scenes use in-between colours instead, and very little dithering.
 
     python tools/make_backdrops.py [--preview DIR] [name ...]    # --preview also writes DIR/<name>.ppm
@@ -226,27 +226,6 @@ def _valves(c, k, n, x0, x1):
             c.rect(gx, level, gx + 6, level + 1, (4, 6, 7))
 
 
-def _tanks(c, k, n, x0, x1):
-    for j in range(2):                          # specimen tanks, something asleep in each
-        tx = x0 + 10 + j * 30
-        c.rect(tx - 2, 38, tx + 24, 42, k["pipe"][4])
-        c.rect(tx - 2, 92, tx + 24, 97, k["pipe"][3])
-        for y in range(42, 92):
-            for x in range(tx, tx + 22):
-                edge = min(x - tx, tx + 21 - x)
-                c.ramp(x, y, [(0, 1, 2), (0, 2, 3), (1, 3, 4), (2, 4, 5)],
-                       0.25 + edge / 30 + (noise(x / 5, y / 9, 72 + n + j) - 0.5) * 0.5)
-        bend = 1 if (n + j) % 2 else -1
-        for y in range(52, 84):
-            half = int(2 + 5 * math.sin((y - 52) / 32 * math.pi) * (0.6 + 0.4 * noise(y / 4, n * 3 + j, 73)))
-            mid = tx + 11 + int(math.sin((y - 52) / 9) * 2) * bend
-            c.rect(mid - half, y, mid + half, y + 1, (0, 1, 1))
-        c.rect(tx + 3, 44, tx + 4, 88, (4, 6, 7))
-        for _ in range(5):
-            bx, by = tx + 4 + int(_hash(n, j + _, 74) * 15), 46 + int(_hash(j + _, n, 75) * 40)
-            c.put(bx, by, (5, 7, 7))
-
-
 def _water(c, k, n, x0, x1):
     if n % 2:
         _machines(c, k, 1, x0, x1)
@@ -281,7 +260,7 @@ def _dials(c, k, n, x0, x1):
             c.rect(x0 + 12 + j * 5, 58, x0 + 14 + j * 5, 60, (6, 1, 0) if j % 3 == 0 else (5, 5, 1))
 
 
-FIXTURES = {"machines": _machines, "valves": _valves, "tanks": _tanks, "water": _water, "dials": _dials}
+FIXTURES = {"machines": _machines, "valves": _valves, "water": _water, "dials": _dials}
 
 
 SHURE = dict(
@@ -1000,6 +979,193 @@ def guaron():
                   None, [(0, 1, 3), (1, 2, 5), (2, 4, 6), (4, 6, 7), (7, 7, 7)], 191, "ice")
 
 
+# --- the Biosystems lab: its own picture, in colour ---------------------------------------------------------
+
+def biolab():
+    """Specimen tanks in four colours round a sealed door, their light lying on a polished floor."""
+    c = Canvas(smooth=True)
+    base = 104
+
+    def add(x, y, glow, k):                         # light laid over what is there, in flat steps
+        if 0 <= x < W and 0 <= y < H:
+            k = round(min(max(k, 0.0), 1.0) * 10) / 10
+            c.put(x, y, _mix(c.p[y][x], glow, k))
+
+    def bar(y0, width, stops, x0=0, x1=W):          # a pipe lying across, round in section
+        for j in range(width):
+            col = _gradient(stops, math.sin((j + 0.7) / (width + 0.4) * math.pi) * (1.0 - 0.45 * j / width))
+            c.rect(x0, y0 + j, x1, y0 + j + 1, col)
+
+    def post(x0, width, y0, y1, stops):             # and one standing up
+        for i in range(width):
+            col = _gradient(stops, math.sin((i + 0.7) / (width + 0.4) * math.pi) * (1.0 - 0.45 * i / width))
+            c.rect(x0 + i, y0, x0 + i + 1, y1, col)
+
+    copper = [(1.0, 0.3, 0.4), (3.4, 1.4, 0.7), (5.4, 2.8, 1.2), (7, 5.4, 3.0)]
+    violet = [(0.6, 0.2, 1.4), (2.2, 1.2, 3.8), (4.0, 2.6, 5.6), (6.0, 5.0, 7)]
+    brass = [(1.0, 0.7, 0.2), (3.2, 2.3, 0.6), (5.6, 4.4, 1.2), (7, 6.6, 3.6)]
+    steel = [(0.5, 0.6, 1.3), (1.6, 2.0, 3.2), (3.0, 3.6, 4.8), (5.2, 5.8, 6.6)]
+
+    for y in range(base):                           # the wall: deep blue plates, warmer at the foot
+        row = _gradient([(0.3, 0.2, 1.1), (0.8, 0.8, 2.4), (1.4, 1.2, 2.9), (2.0, 1.2, 2.8)], y / base)
+        for x in range(W):
+            u = (x - CX) % 32
+            col = row
+            if u == 0 or (y - 34) % 24 == 0:
+                col = _mix(row, (0, 0, 0.4), 0.55)
+            elif u == 1 or (y - 34) % 24 == 1:
+                col = _mix(row, (3.0, 3.0, 5.2), 0.4)
+            c.put(x, y, col)
+
+    bar(0, 9, violet)
+    bar(11, 14, copper)
+    bar(27, 5, brass)
+    for x in range(CX % 64 - 64, W, 64):            # collars round the big pipe
+        post(x, 7, 9, 27, steel)
+        c.rect(x + 2, 17, x + 5, 19, (2.0, 7, 4.0))
+
+    fluids = (                                      # dark, middle, bright
+        ((0.0, 1.4, 0.9), (0.4, 4.4, 1.8), (4.4, 7, 3.6)),       # green
+        ((0.8, 0.2, 1.8), (4.0, 0.9, 4.6), (7, 4.4, 6.4)),       # magenta
+        ((1.6, 0.6, 0.0), (6.0, 3.2, 0.2), (7, 6.4, 2.4)),       # amber
+    )
+
+    def specimen(mx, kind, dark, seed):
+        def blob(x0, y0, rx, ry):
+            for y in range(y0 - ry, y0 + ry + 1):
+                for x in range(x0 - rx, x0 + rx + 1):
+                    if ((x - x0) / rx) ** 2 + ((y - y0) / ry) ** 2 <= 1:
+                        c.put(x, y, dark)
+
+        if kind == 0:                               # curled up
+            blob(mx - 1, 60, 8, 9)
+            blob(mx + 2, 72, 6, 8)
+            for k in range(16):
+                blob(mx + 2 - int(math.sin(k / 15 * 2.6) * 10), 78 + int(math.sin(k / 15 * 3.4) * 5), 2, 2)
+            eyes = ((mx - 4, 58),)
+        elif kind == 1:                             # a bell trailing arms
+            blob(mx, 57, 10, 9)
+            for j, dx in enumerate((-7, -2, 3, 8)):
+                for k in range(24 - j % 2 * 5):
+                    blob(mx + dx + int(math.sin(k / 4 + j + seed) * 2), 63 + k, 1, 1)
+            eyes = ((mx - 4, 55), (mx + 3, 55))
+        else:                                       # hunched, with claws
+            blob(mx, 56, 6, 6)
+            blob(mx, 69, 9, 10)
+            for side in (-1, 1):
+                for k in range(12):
+                    blob(mx + side * (8 + k // 4), 64 + k, 2, 2)
+                    blob(mx + side * (3 + k // 6), 76 + k, 2, 2)
+            eyes = ((mx - 3, 55), (mx + 2, 55))
+        for ex, ey in eyes:
+            c.rect(ex, ey, ex + 2, ey + 2, (7, 7, 4.0))
+
+    def tank(mx, fluid, kind, seed):
+        deep, mid, lit = fluid
+        for y in range(28, base):                   # its light on the wall behind
+            for x in range(mx - 44, mx + 45):
+                d = math.hypot((x - mx) / 1.25, (y - 66) / 1.5)
+                add(x, y, mid, (1 - d / 34) * 0.55)
+        for y in range(40, 92):
+            for x in range(mx - 19, mx + 20):
+                side = abs(x - mx) / 19
+                t = 1.0 - side ** 2 * 0.75 - abs(y - 74) / 70
+                t += (noise(x / 7, y / 11, seed) - 0.5) * 0.35
+                c.put(x, y, _gradient([deep, mid, lit], round(t * 9) / 9))
+        specimen(mx, kind, _mix(deep, (0, 0, 0.3), 0.45), seed)
+        for y in range(42, 90):                     # the glass
+            add(mx - 15, y, (7, 7, 7), 0.6)
+            add(mx - 14, y, (7, 7, 7), 0.3)
+            add(mx + 15, y, (7, 7, 7), 0.25)
+        rng = random.Random(seed)
+        for _ in range(11):                         # bubbles
+            bx, by = mx + rng.randint(-12, 12), rng.randint(44, 87)
+            c.put(bx, by, (7, 7, 7))
+            add(bx + 1, by, lit, 0.8)
+            add(bx, by + 1, lit, 0.8)
+        for y0, h in ((34, 7), (91, 9)):            # cap and foot
+            for i in range(44):
+                col = _gradient(steel, math.sin((i + 0.7) / 44.4 * math.pi) * (1.0 - 0.4 * i / 44))
+                c.rect(mx - 22 + i, y0, mx - 21 + i, y0 + h, col)
+            c.rect(mx - 22, y0, mx + 22, y0 + 1, (5.6, 6.2, 7))
+            c.rect(mx - 22, y0 + h - 1, mx + 22, y0 + h, (0.3, 0.3, 1.0))
+        c.rect(mx - 19, 40, mx + 20, 41, lit)
+        for i, lamp in enumerate(((7, 1.0, 1.0), (7, 6.0, 1.0), (1.0, 7, 3.0))):
+            c.rect(mx - 9 + i * 7, 95, mx - 5 + i * 7, 97, lamp)
+
+    tanks = [(CX + dx, fluids[f], k, n) for n, (dx, f, k) in enumerate((
+        (-240, 0, 1), (-168, 1, 2), (-96, 0, 0), (96, 2, 2), (168, 1, 1), (240, 2, 0)))]
+    for mx in (CX - 204, CX - 132, CX + 132, CX + 204):
+        post(mx - 4, 8, 32, base, copper if abs(mx - CX) > 160 else violet)
+        for y in (52, 80):
+            post(mx - 6, 12, y, y + 5, steel)
+    for i, t in enumerate(tanks):
+        tank(t[0], t[1], t[2], 201 + i)
+
+    for side in (-1, 1):                            # a console each side of the door
+        x0 = CX + side * 54 - 13
+        c.rect(x0, 46, x0 + 26, 100, (0.6, 0.6, 1.6))
+        c.rect(x0, 46, x0 + 26, 48, (3.0, 3.6, 4.8))
+        c.rect(x0 + 3, 51, x0 + 23, 68, (0.0, 0.8, 1.4))
+        y = 60
+        for x in range(x0 + 4, x0 + 22):
+            y = min(max(y + int(_hash(x, side, 207) * 7) - 3, 53), 66)
+            c.rect(x, y, x + 1, y + 2, (1.0, 7, 4.4))
+        for j in range(3):
+            for i in range(5):
+                lamp = ((7, 1.4, 1.0), (7, 5.6, 0.6), (1.4, 6.4, 7), (2.0, 7, 2.0))[int(_hash(i, j + side, 208) * 4)]
+                c.rect(x0 + 3 + i * 4, 73 + j * 6, x0 + 6 + i * 4, 76 + j * 6, lamp)
+
+    for y in range(36, base):                       # the sealed door, kept dark for what stands before it
+        for x in range(CX - 36, CX + 37):
+            cut = max(0, 12 - (y - 36))
+            if abs(x - CX) > 36 - cut:
+                continue
+            edge = min(36 - cut - abs(x - CX), y - 36)
+            if edge < 3:
+                col = (5.6, 4.4, 1.2) if (x + y) // 5 % 2 else (0.6, 0.4, 0.8)
+            elif abs(x - CX) < 2:
+                col = (0, 0, 0.4)
+            else:
+                col = _gradient([(0.5, 0.5, 1.5), (1.5, 1.6, 3.0)], (y - 36) / 68)
+                if (y - 36) % 17 < 2:
+                    col = _mix(col, (3.2, 3.4, 5.0), 0.5)
+            c.put(x, y, col)
+    c.rect(CX - 9, 40, CX + 10, 45, (1.0, 0.2, 0.4))
+    c.rect(CX - 6, 41, CX + 7, 44, (7, 1.2, 1.0))
+
+    for y in range(base, H):                        # the floor: polished slate blue
+        z = 200.0 / (y - base + 22)
+        for x in range(W):
+            wx = (x - CX) * z / 200
+            u, v = wx * 1.7, z * 1.5
+            col = _gradient([(1.0, 0.9, 2.2), (1.7, 1.8, 3.4), (2.1, 2.5, 4.0), (2.0, 2.4, 3.8)], (y - base) / 90)
+            col = _mix(col, (3.2, 2.0, 3.8), (_hash(math.floor(u), math.floor(v), 209) - 0.5) * 0.5 + 0.1)
+            if v - math.floor(v) < 0.07 or u - math.floor(u) < 0.012 * max(z, 1.2):
+                col = _mix(col, (0.2, 0.1, 0.9), 0.65)
+            elif v - math.floor(v) < 0.14:
+                col = _mix(col, (4.0, 4.6, 6.4), 0.3)
+            c.put(x, y, col)
+    for i, (mx, fluid, _, _) in enumerate(tanks):   # each tank's colour, lying down the floor toward us
+        _, mid, lit = fluid
+        for y in range(base, 200):
+            far = (y - base) / 96
+            centre = mx + (mx - CX) * far * 0.75
+            half = 20 + far * 18
+            for x in range(int(centre - half), int(centre + half) + 1):
+                side = 1 - abs(x - centre) / half
+                ripple = 0.75 + noise(x / 9, y / 2.2, 210 + i) * 0.5
+                add(x, y, mid, side * (1 - far) * 0.95 * ripple)
+                add(x, y, lit, max(0.0, side - 0.7) * (1 - far * 1.4) * 1.1)
+
+    c.rect(0, base - 4, W, base - 3, (6.6, 6.0, 2.4))          # hazard stripes along the wall's foot
+    for y in range(base - 3, base + 1):
+        for x in range(W):
+            c.put(x, y, (6.0, 4.6, 0.6) if (x + y) // 6 % 2 else (0.5, 0.3, 0.9))
+    c.rect(0, base + 1, W, base + 3, (0.3, 0.2, 0.9))
+    return c
+
+
 def _towers():
     """The other towers, coloured after their maps."""
     def t(face, top, left, shade, pipe, floor, window, lamp, lamp2, dash, feature, **more):
@@ -1034,10 +1200,6 @@ def _towers():
         ("dam_green", t((0, 2, 0), (2, 4, 2), (1, 3, 1), (0, 1, 0), lilac_pipe,
                         [(0, 0, 0), (1, 1, 0), (2, 2, 0), (3, 3, 1), (3, 3, 1), (4, 4, 2)],
                         (6, 6, 7), (6, 2, 0), (5, 6, 2), (5, 5, 0), "valves")),
-        ("biolab", t((1, 2, 2), (3, 4, 4), (2, 3, 3), (0, 1, 1), teal_pipe,
-                     [(0, 0, 0), (1, 1, 1), (2, 2, 2), (2, 2, 2), (3, 3, 3), (4, 4, 4)],
-                     (5, 7, 7), (7, 1, 1), (3, 6, 7), (6, 1, 1), "tanks", wall=[(0, 0, 0), (0, 1, 1), (1, 1, 1),
-                                                                             (1, 2, 2), (2, 3, 3)])),
         ("climatrol", t((2, 1, 3), (4, 3, 5), (3, 2, 4), (1, 0, 2), olive_pipe,
                         [(1, 0, 1), (2, 1, 2), (2, 2, 3), (3, 2, 4), (4, 3, 4), (5, 4, 5)],
                         (3, 6, 7), (2, 5, 7), (6, 6, 2), (2, 5, 7), "water")),
@@ -1047,7 +1209,7 @@ def _towers():
     )
 
 
-SCENES = ((("motavia", motavia), ("tower", tower)) + _towers()
+SCENES = ((("motavia", motavia), ("tower", tower), ("biolab", biolab)) + _towers()
           + tuple((f.__name__, f) for f in (dezolis, crevice, uzo, underwater, tube, skure, gaira, naval, menobe,
                                             ikuto, guaron)))
 
