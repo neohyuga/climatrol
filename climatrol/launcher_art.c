@@ -9,6 +9,8 @@ typedef struct {
     float r, g, b;
 } Rgb;
 
+static Rgb hex(int v) { return (Rgb){(float)(v >> 16 & 255), (float)(v >> 8 & 255), (float)(v & 255)}; }
+
 static float clamp01(float v) { return v < 0.f ? 0.f : v > 1.f ? 1.f : v; }
 
 static float smooth(float a, float b, float v) {
@@ -20,7 +22,16 @@ static Rgb mix(Rgb a, Rgb b, float t) {
     return (Rgb){a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t};
 }
 
-static Rgb rgb(int r, int g, int b) { return (Rgb){(float)r, (float)g, (float)b}; }
+/* b's light laid over a */
+static Rgb add(Rgb a, Rgb b, float t) { return (Rgb){a.r + b.r * t, a.g + b.g * t, a.b + b.b * t}; }
+
+/* The colour at t (0..1) along n evenly spaced colours. */
+static Rgb ramp(const int *s, int n, float t) {
+    t = clamp01(t) * (float)(n - 1);
+    int i = (int)t;
+    if (i > n - 2) i = n - 2;
+    return mix(hex(s[i]), hex(s[i + 1]), t - (float)i);
+}
 
 static float hash2(int x, int y) {
     uint32_t n = (uint32_t)x * 374761393u + (uint32_t)y * 668265263u;
@@ -39,7 +50,7 @@ static float value_noise(float x, float y) {
 
 static float fbm(float x, float y) {
     float v = 0.f, amp = 0.5f;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
         v += value_noise(x, y) * amp;
         x *= 2.03f;
         y *= 2.03f;
@@ -48,36 +59,140 @@ static float fbm(float x, float y) {
     return v;
 }
 
-/* A lit sphere. x, y, r in units of the picture's height; the light comes from the lower left. */
-static Rgb planet(Rgb under, float x, float y, float cx, float cy, float r, float px, Rgb lit, Rgb dark,
-                  Rgb air, int seed) {
+/* A lit sphere with a glow round it. x, y, r in units of the picture's height; the light comes from the lower left. */
+static Rgb planet(Rgb under, float x, float y, float cx, float cy, float r, float px, const int *tones, int ntones,
+                  Rgb air, int seed, float bands) {
     float dx = (x - cx) / r, dy = (y - cy) / r;
     float d = sqrtf(dx * dx + dy * dy);
-    if (d > 1.6f) return under;
-    Rgb c = mix(under, air, 0.42f * (1.f - smooth(1.f, 1.6f, d)) * smooth(0.9f, 1.f, d));
+    if (d > 1.9f) return under;
+    Rgb c = add(under, air, 0.45f * powf(1.f - smooth(1.f, 1.9f, d), 2.f) * smooth(0.9f, 1.f, d));
     float edge = clamp01((1.f - d) * r / px + 0.5f);
     if (edge <= 0.f) return c;
     float nz = sqrtf(clamp01(1.f - d * d));
     float light = clamp01(-0.62f * dx + 0.48f * dy + 0.62f * nz);
-    float land = fbm(dx * 2.6f + (float)seed + dy * 0.6f, dy * 5.0f + (float)seed);
-    Rgb s = mix(dark, lit, smooth(0.05f, 0.95f, light));
-    s = mix(s, mix(s, rgb(255, 255, 255), 0.30f), smooth(0.45f, 0.68f, land) * light);
-    s = mix(s, air, 0.55f * powf(1.f - nz, 2.f));
+    float land = fbm(dx * 2.6f + (float)seed + dy * 0.6f, dy * bands + (float)seed);
+    Rgb s = ramp(tones, ntones, smooth(0.f, 1.f, light));
+    s = mix(s, mix(s, hex(0xfff6ee), 0.55f), smooth(0.47f, 0.66f, land) * light);
+    s = mix(s, mix(s, hex(0x14103c), 0.45f), smooth(0.48f, 0.34f, land));
+    s = mix(s, air, 0.7f * powf(1.f - nz, 2.2f) * (0.35f + light));
     return mix(c, s, edge);
 }
 
-static float ridge(float x, float base, float amp) {
-    return base - amp * (0.6f * sinf(x * 5.1f + 0.7f) + 0.4f * sinf(x * 11.7f + 1.2f)) - amp * fbm(x * 14.f, 0.f);
+static float ridge(float x, float base, float amp, float freq, float shift) {
+    return base - amp * (0.6f * sinf(x * 5.1f * freq + 0.7f + shift) + 0.4f * sinf(x * 11.7f * freq + 1.2f)) -
+           amp * fbm(x * 14.f * freq, shift);
 }
 
-/* The Mega Drive shows eight levels of red, green and blue. An ordered dither mixes neighbouring levels. */
+/* The evening sky, from the top of the picture to the horizon. */
+static Rgb sky(float y) {
+    static const int tone[] = {0x04041a, 0x0a0c34, 0x151a5c, 0x2b2478, 0x56308a, 0x93428c, 0xd86a78, 0xffa872};
+    static const float at[] = {0.f, 0.16f, 0.32f, 0.46f, 0.56f, 0.64f, 0.71f, 0.76f};
+    int i = 0;
+    while (i < 6 && y > at[i + 1]) i++;
+    return mix(hex(tone[i]), hex(tone[i + 1]), clamp01((y - at[i]) / (at[i + 1] - at[i])));
+}
+
+/* The scene without stars; *open is set where the sky shows. */
+static Rgb scene(float x, float y, float wide, float px, float tx, int *open) {
+    const float top = .34f, hz = .76f;
+    Rgb c = sky(y);
+    float neb = fbm(x * 2.2f + y * 1.3f, y * 4.5f - x * .8f);
+    float band = expf(-powf((y - .30f + (x - wide * .5f) * .14f) / .17f, 2));
+    c = mix(c, hex(0x2f7a9e), .38f * smooth(.46f, .78f, neb) * band);
+    c = mix(c, hex(0x8a4aa8), .30f * smooth(.50f, .80f, fbm(x * 3.1f + 9, y * 6.f)) * band);
+    *open = y < .66f;
+
+    static const int ice[] = {0x0c1248, 0x1c3684, 0x2e66bc, 0x55a0e0, 0x9cd4fa, 0xe8faff};
+    static const int grn[] = {0x08202a, 0x0e4a3c, 0x23844a, 0x62bc4e, 0xbce870, 0xf4ffc0};
+    /* narrow screens: the big planet moves aside, clear of the tower's beacon */
+    float m1x = wide - .22f + .095f * (1.f - smooth(1.35f, 1.65f, wide)), m2x = tx - .34f;
+    c = planet(c, x, y, m1x, .18f, .125f, px, ice, 6, hex(0x5aa8ff), 3, 5.f);
+    c = planet(c, x, y, m2x, .11f, .042f, px, grn, 6, hex(0x40d890), 11, 4.f);
+    if (hypotf(x - m1x, y - .18f) < .126f || hypotf(x - m2x, y - .11f) < .043f) *open = 0;
+
+    /* two ranges: the far one takes the colour of the haze, the near one is darker, both rim lit */
+    float r1 = ridge(x, .735f, .042f, 1.f, 0.f);
+    if (y > r1) {
+        c = mix(hex(0x8c4684), hex(0x4a2a72), clamp01((y - r1) / .05f));
+        if (y - r1 < px * 1.1f) c = hex(0xe88a90);
+        *open = 0;
+    }
+    float r2 = ridge(x, .762f, .022f, 1.7f, 2.4f);
+    if (y > r2) {
+        c = mix(hex(0x341a5c), hex(0x1c1048), clamp01((y - r2) / .03f));
+        if (y - r2 < px * 1.1f) c = hex(0x7a3c86);
+        *open = 0;
+    }
+
+    if (y > hz) {
+        float depth = y - hz, above = depth - px;
+        int line = above <= 0 || (int)(.55f / (depth + .03f)) != (int)(.55f / (above + .03f));
+        float k = 1.f / ((depth + .035f) * .55f);
+        float here = (x - wide * .5f) * k, left = (x - px - wide * .5f) * k;
+        if (floorf(here) != floorf(left)) line = 1;
+        static const int ground[] = {0x3a1c6e, 0x1a1258, 0x0c0a38, 0x05051c};
+        static const int wire[] = {0xc060d8, 0x6a54e0, 0x2c58d0, 0x14309a};
+        float t = clamp01(depth / .24f);
+        c = ramp(ground, 4, t);
+        /* the tower and the horizon mirrored in the floor */
+        c = add(c, hex(0x20c8d8), .28f * expf(-fabsf(x - tx) * 22) * (1 - t));
+        c = add(c, hex(0xc05a60), .30f * expf(-depth * 30));
+        if (line) c = mix(ramp(wire, 4, t), hex(0x50f0ff), .7f * expf(-fabsf(x - tx) * 7) * (1 - t * .6f));
+        c = mix(c, hex(0x05051c), .55f * smooth(.84f, .93f, y));
+        if (depth < px * 1.5f) c = mix(hex(0xffc8a0), hex(0xfff0d8), expf(-fabsf(x - tx) * 4));
+        *open = 0;
+    }
+
+    float dx = x - tx, dy = y - top;
+    c = add(c, hex(0x38e8e8), .62f * expf(-hypotf(dx, dy) * 13));
+    c = add(c, hex(0x1850a0), .25f * expf(-hypotf(dx, dy) * 5));
+    if (y > top && y < .82f) {
+        float t = (y - top) / (.82f - top), half = .008f + .040f * t * t;
+        if ((t > .26f && t < .30f) || (t > .60f && t < .64f)) half += .016f;
+        if (t > .94f) half += .030f;
+        if (fabsf(dx) <= half) {
+            float u = dx / half; /* a round shaft: lit from the left, a warm bounce on the right */
+            static const int shaft[] = {0x8cf4f0, 0x2cb4c8, 0x146c98, 0x103e72, 0x10245a, 0x402868, 0x7a4478};
+            c = ramp(shaft, 7, (u + 1) * .5f);
+            c = mix(c, hex(0x0c1040), smooth(.55f, 1.f, t) * .35f);
+            if ((t > .26f && t < .30f) || (t > .60f && t < .64f)) c = mix(c, hex(0xd8ffff), y - (top + (t > .5f ? .60f : .26f) * .48f) < px * 1.2f ? .7f : 0.f);
+            float wx = fabsf(dx) - half * .45f;
+            int row = (int)(y / .034f);
+            if (fabsf(wx) < px * .7f && fmodf(y, .034f) < px * 2 && t > .10f && t < .92f && hash2(row, dx < 0) > .45f)
+                c = hash2(row, 7) > .5f ? hex(0xffe870) : hex(0xffae48);
+            *open = 0;
+        }
+    }
+    if (y > top - .085f && y <= top && fabsf(dx) < px * .6f) c = hex(0xc8ffff);
+    float bd = hypotf(dx, y - (top - .092f));
+    c = add(c, hex(0xffc860), .8f * expf(-bd * 60));
+    if (bd < .012f) c = mix(hex(0xffffff), hex(0xffd060), bd / .012f);
+    for (int i = 0; i < 3; i++) {
+        float rx = .085f + .075f * i, ry = rx * .24f;
+        float ex = dx / rx, ey = (y - (top + .012f * i)) / ry, d = hypotf(ex, ey);
+        if (d < .5f || d > 1.5f) continue;
+        float grad = sqrtf(ex * ex / (rx * rx) + ey * ey / (ry * ry)) / d;
+        if (ey < 0 && fabsf(dx) < .012f && y > top) continue;
+        float off = fabsf(d - 1) / grad / px;
+        Rgb ring = ey > 0 ? mix(hex(0xc8fff8), hex(0x40b0f0), fabsf(ex)) : mix(hex(0x3890c0), hex(0x5850b0), fabsf(ex));
+        if (off < .55f) c = ring;
+        else if (off < 1.9f) c = mix(c, ring, .22f);
+    }
+    return c;
+}
+
+/* Full colour; a dither of one step keeps the long gradients from banding when the pixels are enlarged. */
 static unsigned char level(float v, int x, int y) {
-    static const unsigned char levels[8] = {0, 36, 72, 109, 145, 182, 218, 255};
     static const unsigned char bayer[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
-    float at = clamp01(v / 255.f) * 7.f;
-    int i = (int)at;
-    if (i < 7 && at - (float)i > ((float)bayer[y & 3][x & 3] + 0.5f) / 16.f) i++;
-    return levels[i];
+    float q = floorf((v < 0.f ? 0.f : v > 255.f ? 255.f : v) + ((float)bayer[y & 3][x & 3] + 0.5f) / 16.f);
+    return (unsigned char)(q > 255.f ? 255.f : q);
+}
+
+static void put(unsigned char *p, Rgb c, int x, int y) {
+    p[0] = level(c.r, x, y);
+    p[1] = level(c.g, x, y);
+    p[2] = level(c.b, x, y);
+    p[3] = 255;
 }
 
 void clim_art_background(unsigned char *out, int w, int h) {
@@ -85,83 +200,35 @@ void clim_art_background(unsigned char *out, int w, int h) {
     const float px = 1.f / (float)h;
     const float wide = (float)w / (float)h;
     const float tx = wide > 1.2f ? wide * 0.80f : wide * 0.72f;    /* the tower */
-    const float top = 0.34f;
-    const float horizon = 0.76f;
     for (int iy = 0; iy < h; iy++) {
         float y = ((float)iy + 0.5f) * px;
         for (int ix = 0; ix < w; ix++) {
             float x = ((float)ix + 0.5f) * px;
-
-            Rgb c = mix(rgb(0, 0, 18), rgb(0, 0, 52), smooth(0.10f, 0.45f, y));
-            c = mix(c, rgb(0, 0, 130), smooth(0.45f, horizon, y));
-
-            c = planet(c, x, y, wide - 0.22f, 0.18f, 0.125f, px,
-                       rgb(182, 218, 255), rgb(0, 36, 109), rgb(72, 145, 218), 3);
-            c = planet(c, x, y, tx - 0.34f, 0.11f, 0.042f, px,
-                       rgb(109, 218, 72), rgb(0, 54, 36), rgb(36, 145, 72), 11);
-
-            /* the far range */
-            if (y > ridge(x, 0.75f, 0.040f)) c = rgb(36, 0, 72);
-
-            /* the floor of the battle screen: lines that close up towards the horizon, and rays */
-            if (y > horizon) {
-                float depth = y - horizon, above = depth - px;
-                int line = above <= 0.f || (int)(0.55f / (depth + 0.03f)) != (int)(0.55f / (above + 0.03f));
-                float k = 1.f / ((depth + 0.035f) * 0.55f);
-                float here = (x - wide * 0.5f) * k, left = (x - px - wide * 0.5f) * k;
-                if (floorf(here) != floorf(left)) line = 1;
-                c = line ? rgb(0, 36, 182) : rgb(0, 0, 36);
-                if (depth < px * 1.5f) c = rgb(72, 145, 255);
+            int open;
+            Rgb c = scene(x, y, wide, px, tx, &open);
+            /* stars only where the sky shows */
+            float pick = hash2(ix, iy);
+            if (open && y < 0.60f && pick > 0.9955f) {
+                static const int tint[] = {0xffffff, 0xbcd8ff, 0xffe4b8, 0xd8c0ff};
+                c = mix(c, hex(tint[(int)(hash2(iy, ix) * 3.99f)]), pick > 0.999f ? 1.f : 0.5f);
             }
+            put(out + ((size_t)iy * (size_t)w + (size_t)ix) * 4, c, ix, iy);
+        }
+    }
+}
 
-            /* the tower: the light around its head, then the body, then the rings */
-            {
-                float dx = x - tx, dy = y - top;
-                c = mix(c, rgb(72, 255, 255), clamp01(expf(-sqrtf(dx * dx + dy * dy) * 15.f) * 0.8f));
-                if (y > top && y < 0.82f) {
-                    float t = (y - top) / (0.82f - top);
-                    float half = 0.008f + 0.040f * t * t;
-                    if ((t > 0.26f && t < 0.30f) || (t > 0.60f && t < 0.64f)) half += 0.016f;
-                    if (t > 0.94f) half += 0.030f;
-                    if (fabsf(dx) <= half) {
-                        c = dx < 0.f ? rgb(0, 109, 145) : rgb(0, 54, 82);
-                        float wx = fabsf(dx) - half * 0.45f;
-                        int row = (int)(y / 0.034f);
-                        if (fabsf(wx) < px * 0.7f && fmodf(y, 0.034f) < px * 2.f && t > 0.10f && t < 0.92f &&
-                            hash2(row, dx < 0.f) > 0.45f)
-                            c = rgb(255, 255, 72);
-                        if (half - fabsf(dx) < px && dx < 0.f) c = rgb(72, 182, 218);
-                    }
-                }
-                if (y > top - 0.085f && y <= top && fabsf(dx) < px * 0.6f) c = rgb(182, 255, 255);
-                {
-                    float by = y - (top - 0.092f);
-                    float d = sqrtf(dx * dx + by * by);
-                    if (d < 0.012f) c = rgb(255, 255, 182);
-                }
-                for (int i = 0; i < 3; i++) {
-                    float rx = 0.085f + 0.075f * (float)i, ry = rx * 0.24f;
-                    float ex = dx / rx, ey = (y - (top + 0.012f * (float)i)) / ry;
-                    float d = sqrtf(ex * ex + ey * ey);
-                    if (d < 0.5f || d > 1.5f) continue;
-                    float grad = sqrtf(ex * ex / (rx * rx) + ey * ey / (ry * ry)) / d;
-                    /* the far side of a ring passes behind the tower */
-                    if (ey < 0.f && fabsf(dx) < 0.012f && y > top) continue;
-                    if (fabsf(d - 1.f) / grad < px * 0.55f) c = ey > 0.f ? rgb(109, 255, 255) : rgb(36, 145, 182);
-                }
-            }
-
-            unsigned char *p = out + ((size_t)iy * (size_t)w + (size_t)ix) * 4;
-            p[0] = level(c.r, ix, iy);
-            p[1] = level(c.g, ix, iy);
-            p[2] = level(c.b, ix, iy);
-            p[3] = 255;
-
-            /* stars last, so that the dither leaves them whole */
-            if (y < 0.66f && p[0] == 0 && p[1] == 0 && p[2] <= 72) {
-                float pick = hash2(ix, iy);
-                if (pick > 0.9965f) p[0] = p[1] = p[2] = pick > 0.999f ? 255 : 145;
-            }
+void clim_art_icon(unsigned char *out, int size) {
+    if (!out || size < 1) return;
+    /* a square cut of a 16:9 picture, round the tower */
+    const float side = 0.80f, px = side / (float)size, wide = 16.f / 9.f, tx = wide * 0.80f;
+    for (int iy = 0; iy < size; iy++) {
+        float y = 0.03f + ((float)iy + 0.5f) * px;
+        for (int ix = 0; ix < size; ix++) {
+            float x = tx - side * 0.5f + ((float)ix + 0.5f) * px;
+            int open;
+            Rgb c = scene(x, y, wide, px, tx, &open);
+            if (open && y < 0.6f && hash2(ix, iy) > 0.994f) c = hex(0xdce8ff);
+            put(out + ((size_t)iy * (size_t)size + (size_t)ix) * 4, c, ix, iy);
         }
     }
 }
@@ -265,18 +332,96 @@ static const unsigned char k_glyphs[95][9] = {
     { 0,  0,  0,  9, 22,  0,  0,  0,  0},  /* ~ */
 };
 
+static int glyph_index(unsigned char c) { return (c < 32 || c > 126) ? '?' - 32 : c - 32; }
+
+/* How far the pen moves after a glyph, the gap included. */
+static unsigned char glyph_advance(int g) {
+    int width = 0;
+    for (int y = 0; y < 9; y++) {
+        for (int x = 0; x < 5; x++) {
+            if ((k_glyphs[g][y] & (16 >> x)) && x + 1 > width) width = x + 1;
+        }
+    }
+    return (unsigned char)(width ? width + 1 : 4);
+}
+
 void clim_art_font(unsigned char px[CLIM_FONT_W * CLIM_FONT_H * 4], unsigned char advance[95]) {
     memset(px, 0, (size_t)CLIM_FONT_W * CLIM_FONT_H * 4);
     for (int c = 0; c < 95; c++) {
         int ox = c % 16 * CLIM_FONT_CELL_W, oy = c / 16 * CLIM_FONT_CELL_H;
-        int width = 0;
         for (int y = 0; y < 9; y++) {
             for (int x = 0; x < 5; x++) {
                 if (!(k_glyphs[c][y] & (16 >> x))) continue;
-                if (x + 1 > width) width = x + 1;
                 memset(px + (size_t)((oy + y) * CLIM_FONT_W + ox + x) * 4, 255, 4);
             }
         }
-        advance[c] = (unsigned char)(width ? width + 1 : 4);
+        advance[c] = glyph_advance(c);
+    }
+}
+
+/* Is pixel (x, y) of the string set, in font pixels? */
+static int ink(const char *s, int x, int y) {
+    unsigned char advance;
+    if (x < 0 || y < 0 || y >= 9) return 0;
+    for (; *s; s++) {
+        int g = glyph_index((unsigned char)*s);
+        advance = glyph_advance(g);
+        if (x < advance) return x < 5 && (k_glyphs[g][y] & (16 >> x)) != 0;
+        x -= advance;
+    }
+    return 0;
+}
+
+/* The string at three times the size, the stair steps of its diagonals smoothed (the Scale3x rule). */
+static int big_ink(const char *s, int bx, int by) {
+    if (bx < 0 || by < 0) return 0;
+    int x = bx / 3, y = by / 3;
+    int a = ink(s, x - 1, y - 1), b = ink(s, x, y - 1), c = ink(s, x + 1, y - 1);
+    int d = ink(s, x - 1, y), e = ink(s, x, y), f = ink(s, x + 1, y);
+    int g = ink(s, x - 1, y + 1), h = ink(s, x, y + 1), i = ink(s, x + 1, y + 1);
+    if (b == h || d == f) return e;
+    switch (by % 3 * 3 + bx % 3) {
+    case 0: return d == b ? d : e;
+    case 1: return (d == b && e != c) || (b == f && e != a) ? b : e;
+    case 2: return b == f ? f : e;
+    case 3: return (d == b && e != g) || (d == h && e != a) ? d : e;
+    case 5: return (b == f && e != i) || (h == f && e != c) ? f : e;
+    case 6: return d == h ? d : e;
+    case 7: return (d == h && e != i) || (h == f && e != g) ? h : e;
+    case 8: return h == f ? f : e;
+    default: return e;
+    }
+}
+
+void clim_art_title_size(const char *s, int *w, int *h) {
+    int text = 0;
+    for (; *s; s++) text += glyph_advance(glyph_index((unsigned char)*s));
+    *w = text * 3 + CLIM_TITLE_PAD + 5;
+    *h = 27 + CLIM_TITLE_PAD + 5;
+}
+
+void clim_art_title(const char *s, unsigned char *out) {
+    static const int face[] = {0xffffff, 0xd8fffc, 0x8cecf4, 0x46b8ee, 0x6a78e8, 0xc070d8, 0xffb0a0};
+    int w, h;
+    clim_art_title_size(s, &w, &h);
+    memset(out, 0, (size_t)w * (size_t)h * 4);
+    for (int iy = 0; iy < h; iy++) {
+        for (int ix = 0; ix < w; ix++) {
+            int x = ix - CLIM_TITLE_PAD, y = iy - CLIM_TITLE_PAD;
+            int edge = 0, shadow = 0;
+            for (int b = -1; b <= 1; b++) {
+                for (int a = -1; a <= 1; a++) {
+                    edge |= big_ink(s, x + a, y + b);
+                    shadow |= big_ink(s, x - 3 + a, y - 3 + b);
+                }
+            }
+            unsigned char *p = out + ((size_t)iy * (size_t)w + (size_t)ix) * 4;
+            if (big_ink(s, x, y))
+                put(p, big_ink(s, x, y - 1) ? ramp(face, 7, (float)y / 20.f) : hex(0xffffff), ix, iy);
+            else if (edge)
+                put(p, hex(0x1c1250), 0, 0);
+            else if (shadow)
+                put(p, hex(0x02020e), 0, 0);
+        }
     }
 }

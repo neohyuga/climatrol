@@ -105,6 +105,29 @@ static void draw_background(SDL_Renderer *ren, int ow, int oh, int unit) {
     }
 }
 
+/* The main page's heading, made again only when its words change. size is the output pixels in one of its pixels. */
+static SDL_Texture *title_tex;
+static char title_of[64];
+static int title_w, title_h;
+
+static void draw_title(SDL_Renderer *ren, float x, float y, int size, const char *s) {
+    if (!title_tex || strncmp(title_of, s, sizeof title_of - 1) != 0) {
+        SDL_snprintf(title_of, sizeof title_of, "%s", s);
+        clim_art_title_size(title_of, &title_w, &title_h);
+        unsigned char *px = malloc((size_t)title_w * (size_t)title_h * 4);
+        if (!px) return;
+        clim_art_title(title_of, px);
+        if (title_tex) SDL_DestroyTexture(title_tex);
+        title_tex = make_texture(ren, px, title_w, title_h);
+        free(px);
+    }
+    if (title_tex) {
+        float pad = (float)(CLIM_TITLE_PAD * size);
+        SDL_FRect at = {x - pad, y - pad, (float)(title_w * size), (float)(title_h * size)};
+        SDL_RenderTexture(ren, title_tex, NULL, &at);
+    }
+}
+
 /* The game's colours. */
 static const SDL_Color C_WINDOW = {0, 0, 145, 255};
 static const SDL_Color C_LIGHT = {182, 182, 182, 255};
@@ -515,8 +538,7 @@ static void paint(Draw *d) {
     /* title */
     float x0 = (float)a.x, y0 = (float)a.y;
     if (main_page) {
-        draw_text(ren, x0 + 3 * fu, y0 + 3 * fu, 3 * u, d->menu->title, C_SHADOW);
-        draw_text(ren, x0, y0, 3 * u, d->menu->title, C_WHITE);
+        draw_title(ren, x0, y0, u, d->menu->title);
         draw_text(ren, x0 + fu, y0 + 29 * fu, u, "PHANTASY STAR II", C_SHADOW);
         draw_text(ren, x0, y0 + 28 * fu, u, "PHANTASY STAR II", C_YELLOW);
     } else {

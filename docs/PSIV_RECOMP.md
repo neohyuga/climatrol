@@ -1,6 +1,6 @@
 # PSIV Recomp
 
-<img src="../packaging/climatrol.png" alt="The Climatrol icon: a ringed planet with bands of weather" width="96" align="right">
+<img src="../packaging/climatrol.png" alt="The Climatrol icon: the Climatrol tower and its weather rings under an icy world" width="96" align="right">
 
 The text below is upstream's README, kept so the Phantasy Star IV pipeline it
 describes stays visible. Paths such as `ps4.lst` and `rom/psiv.bin` are not
@@ -1035,7 +1035,7 @@ Windows (`asl` on Linux) and fails unless the result is byte-identical.
 | `tools/translate/` | For translators: an editor that opens in a browser (`index.html`) and its command-line twin, and a Windows app around it (`app/`), which read the game's text out of your ROM and write a pack of your translation alone to share; a pack in a mod's folder shows in the game (Text: Modern); see its `README.md` |
 | `runtime/` | CPU (`m68k.*`), bus, VDP + renderer (`vdp.*`), frame loop, SDL3 and headless front ends; touch controls, rumble, zip reader, glibc compatibility |
 | `third_party/` | SDL3 for Windows builds, ymfm, z80.h, stb, the LZMA SDK's 7z decoder (fetched, never committed) |
-| `packaging/` | Build scripts and the app's icon, an original ringed planet (`climatrol.png`, `.jpg`; the APK build writes Android's sizes from the PNG) |
+| `packaging/` | Build scripts and the app's icon, the Climatrol tower from the launcher's art (`climatrol.png`, `.jpg`; the APK build writes Android's sizes from the PNG) |
 | `res/` | `fonts/`: Noto Sans and Noto Sans Bold (OFL); no game art |
 | `android/` | Android manifest, resources and activity (`tools/build_android.sh`) |
 | `analysis/` | Generated analysis: `functions.json` (every function entry and why), `indirect_targets.{json,md}` (addresses and labels only) |
