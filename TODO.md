@@ -11,6 +11,9 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 - What the chests contain, in the map view (added 2026-12-26; `docs/handoff/handoff-stage17.md`).
 - A bundled tool that converts a music pack: point it at a folder with the 23 files and it renames them and converts them (MP3 or another format) to WAV. On any error, unsupported format or file it cannot match to one of the 23 songs, it stops and says what was wrong.
 
+Built 2026-12-26: chest contents on the map (the owner saw it and approved it; device not recorded). Next: the music
+pack converter (`docs/handoff/handoff-stage18.md`).
+
 Built, waiting for the owner's test: location in save details, hours played, stats screen. Tested by the owner: dungeon map,
 change music pack in game, Load in the menu (2026-12-26). Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, chest contents on the map, music pack converter.
 
@@ -38,6 +41,14 @@ change music pack in game, Load in the menu (2026-12-26). Order asked for, first
 - Dams and the Control Tower have dozens of staircases, lettered up to BQ; crowded until zoomed in.
 - Story marks stay after the event is over. The legend says "Story" and "Examine", not what each one is.
 - The menu row is the `field_map` option in the submodule `disasm/ps2-retranslation`.
+
+## Chest contents on the map
+- Owner's choices (2026-12-26): a numbered list in the panel; unopened chests hidden until switched on; opened ones tell what was in them; small numbers on the map, the size of the stair tags.
+- Numbers run top to bottom, then left to right, and restart on each floor. They are not the game's chest numbers.
+- All 80 treasures on the dungeon maps were compared, headless, with what the game's own chest code hands out.
+- Not tried on a gamepad, touch screen, Switch or Android. The gamepad names in the hint line come from reading the input code.
+- `<save>.map` keeps the show/hide choice.
+- `docs/images/10-dungeon-map.png` shows the older, narrower panel.
 
 ## Music packs
 - The muting missed the channels a track drives in the sound driver's chord mode, stopped during a song's load and

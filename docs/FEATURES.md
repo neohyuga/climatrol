@@ -21,7 +21,9 @@ the insides of buildings keep the original width.
 **Map** in the field menu, or one button (the top face button on a pad, X on the Switch, M on a keyboard,
 MAP on a touch screen), shows the floor you are on with a marker where you stand. Every floor of the dungeon
 can be looked at. Stairs carry the same letter at both ends, and chests, doors, pits, harmful floor and the
-story's finds are marked. Confirm zooms in, the directions move the zoomed map, the shoulder buttons
+story's finds are marked. The chests on a floor are numbered, and the panel beside the map lists what each
+holds: opened chests always tell, unopened ones show "?" until you switch them on (the game's A button: Z on
+a keyboard), which is remembered beside the save. Confirm zooms in, the directions move the zoomed map, the shoulder buttons
 (Page Up and Page Down) change floor, and Cancel closes it. The music keeps playing while the map is up.
 
 ![The map of a dungeon floor, with the party, stairs, door and way out](images/10-dungeon-map.png)

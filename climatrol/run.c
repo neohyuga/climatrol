@@ -130,6 +130,7 @@ int clim_load(const char *rom_path, const char *sram_path) {
     clim_slots_bind(sram_path, bus_sram);
     clim_bestiary_bind(sram_path);
     clim_stats_bind(sram_path);
+    clim_map_bind(sram_path);
     return 1;
 }
 

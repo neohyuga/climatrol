@@ -20,7 +20,8 @@ Named for the Climatrol, the weather-control machine of the Algo star system.
 - **Widescreen**, 16:9 or 21:9, in towns, on the world maps and in dungeons, with nothing stretched.
 - **Save and load anywhere on the map**, using the game's own save slots.
 - **Options** for EXP and Meseta multipliers, encounter rate, walk speed and more.
-- A **map** of every dungeon, floor by floor, with your position, the stairs and the chests.
+- A **map** of every dungeon, floor by floor, with your position, the stairs and the chests, and what is in
+  them: opened chests always tell, unopened ones once you switch that on.
 - **Hours played** in each save's details, and a **Stats** screen: battles, steps and meseta won.
 - A **Bestiary** of every enemy you have met, with its stats and animated pictures.
 - **ExcalZ's English retranslation** with FlamePurge's *Improvement*, including its rebalance.

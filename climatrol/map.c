@@ -7,6 +7,7 @@
 #include "m68k.h"
 #include "mapdata.h"
 #include "places.h"
+#include "userdir.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -19,7 +20,7 @@ enum {
     LEVEL_INDEX = 0xC640,
     LEADER_X = 0xE40A, LEADER_Y = 0xE40E,      /* the leading character's object */
     TEXT_END = 0xC4,
-    TOP = 24, BOTTOM = 24, LEGEND = 96,        /* the frame around the map, px */
+    TOP = 24, BOTTOM = 24, LEGEND = 128,       /* the frame around the map, px */
 };
 
 enum { CLOSED, OPEN, CLOSING };
@@ -33,7 +34,29 @@ static struct {
     float cx, cy;                               /* the cell at the middle of a zoomed view */
     unsigned ticks;
     ClimDungeon dungeon;                        /* no floors: not in a dungeon */
+    int reveal;                                 /* tell what unopened chests hold */
 } map;
+
+static char reveal_path[4096];
+
+void clim_map_bind(const char *sram_path) {
+    map.reveal = 0;
+    reveal_path[0] = 0;
+    if (!sram_path || !sram_path[0]) return;
+    if ((size_t)snprintf(reveal_path, sizeof reveal_path, "%s.map", sram_path) >= sizeof reveal_path) {
+        reveal_path[0] = 0;
+        return;
+    }
+    FILE *f = fopen(reveal_path, "rb");
+    if (!f) return;
+    map.reveal = fgetc(f) == '1';
+    fclose(f);
+}
+
+static void reveal_toggle(void) {
+    map.reveal = !map.reveal;
+    if (reveal_path[0]) clim_write_atomic(reveal_path, map.reveal ? "1" : "0", 1);
+}
 
 int clim_map_available(void) {
     return m68k_rom && m68k_ram[GAME_SCREEN] == SCREEN_LEVEL && !RAM16(DEMO_FLAG);
@@ -130,6 +153,7 @@ void clim_map_step(uint8_t pad) {
         if (pressed & (PAD_A | PAD_C | PAD_START)) close_map();
         return;
     }
+    if (pressed & PAD_A) reveal_toggle();
     if (pressed & PAD_C) {
         map.zoomed = !map.zoomed;
         if (map.zoomed) centre();
@@ -209,6 +233,23 @@ static void diamond(const Canvas *c, int x, int y, int r, uint32_t colour) {
     }
 }
 
+/* A chest: an upright tag, orange until opened and then grey, with its number in the list (0: none). Its
+ * digits are k pixels a dot. */
+static void chest(const Canvas *c, int opened, int x, int y, int num, int k) {
+    static const uint16_t digit[10] = {075557, 026227, 071747, 071717, 055711, 074717, 074757, 071111,
+                                       075757, 075717};
+    int w = 3 * k + 2, h = 5 * k + 2;
+    x -= w / 2;
+    y -= h / 2;
+    fill(c, x - 1, y - 1, w + 2, h + 2, INK);
+    fill(c, x, y, w, h, opened ? OPENED : CHEST);
+    if (!num) return;
+    for (int row = 0; row < 5; row++)
+        for (int col = 0; col < 3; col++)
+            if (digit[num % 10] >> ((4 - row) * 3 + (2 - col)) & 1)
+                fill(c, x + 1 + col * k, y + 1 + row * k, k, k, INK);
+}
+
 /* A mark's picture, centred on x, y; r is its half size (3 and up). */
 static void icon(const Canvas *c, int kind, int opened, int x, int y, int r) {
     int d = r * 2 + 1;
@@ -227,15 +268,7 @@ static void icon(const Canvas *c, int kind, int opened, int x, int y, int r) {
         fill(c, x - 1, y - 1, 3, 3, INK);
         break;
     case CLIM_MARK_CHEST:
-        fill(c, x - r - 1, y - r, d + 2, d, INK);
-        if (opened) {
-            fill(c, x - r, y - r + 1, d, d - 2, OPENED);
-            fill(c, x - r + 1, y - r + 2, d - 2, d - 4, INK);
-        } else {
-            fill(c, x - r, y - r + 1, d, d - 2, CHEST);
-            fill(c, x - r, y - 1, d, 1, INK);
-            fill(c, x, y - 1, 1, 3, WHITE);
-        }
+        chest(c, opened, x, y, 0, 1);
         break;
     case CLIM_MARK_DOOR:                        /* a barred door */
         fill(c, x - r - 1, y - r - 1, d + 2, d + 2, INK);
@@ -291,6 +324,43 @@ static int opened(const ClimMark *m) {
     return 1;
 }
 
+/* A floor's chests in the order they are numbered: top to bottom, then left to right. */
+static int chests_of(const ClimFloor *f, const ClimMark *out[CLIM_MAP_MARKS]) {
+    int n = 0;
+    for (int i = 0; i < f->marks; i++) {
+        const ClimMark *m = &f->mark[i];
+        if (m->kind != CLIM_MARK_CHEST) continue;
+        int at = n++;
+        for (; at > 0 && (out[at - 1]->y0 > m->y0 || (out[at - 1]->y0 == m->y0 && out[at - 1]->x0 > m->x0)); at--)
+            out[at] = out[at - 1];
+        out[at] = m;
+    }
+    return n;
+}
+
+/* The rows a chest takes in the list. */
+static int chest_rows(const ClimMark *m) { return m->treasures ? m->treasures : 1; }
+
+static int taken(const ClimMark *m, int i) { return m->flag[i] && m68k_ram[m->flag[i]] & 0x7F; }
+
+/* What the i-th treasure of a chest is, drawn at x, y. */
+static void contents(const Canvas *c, const ClimMark *m, int i, int x, int y) {
+    if (!map.reveal && !taken(m, i)) {
+        text(c, x, y, "?");
+        return;
+    }
+    unsigned v = m->treasures ? m->holds[i] : 0;
+    if (!m->treasures) text(c, x, y, "No treasure");
+    else if (v & CLIM_CHEST_ITEM) {
+        const char *name = clim_map_item_name(m68k_rom, m68k_rom_size, v & 0xFF);
+        if (name) clim_desc_text(c->px, c->stride, x, y, name);
+    } else if (v) {
+        char line[24];
+        snprintf(line, sizeof line, "%u meseta", v);
+        text(c, x, y, line);
+    } else text(c, x, y, "Garbage");
+}
+
 static void draw_floor(const Canvas *view, const ClimFloor *f) {
     int x0, y0, x1, y1;
     bounds(f, &x0, &y0, &x1, &y1);
@@ -321,7 +391,7 @@ static void draw_floor(const Canvas *view, const ClimFloor *f) {
     for (int pass = 0; pass < 2; pass++)
         for (int i = 0; i < f->marks; i++) {
             const ClimMark *m = &f->mark[i];
-            if ((m->kind == CLIM_MARK_STAIRS) != pass) continue;
+            if ((m->kind == CLIM_MARK_STAIRS) != pass || m->kind == CLIM_MARK_CHEST) continue;
             if (m->kind == CLIM_MARK_DOOR && opened(m)) continue;
             int x = (int)(left + (float)(m->x0 + m->x1 + 1) * 0.5f * scale);
             int y = (int)(top + (float)(m->y0 + m->y1 + 1) * 0.5f * scale);
@@ -330,15 +400,22 @@ static void draw_floor(const Canvas *view, const ClimFloor *f) {
                 if (m->pair) clim_map_label(m->pair, label);
                 tag(view, x, y, label, map.zoomed ? 2 : 1);
             } else {
-                icon(view, m->kind, m->kind == CLIM_MARK_CHEST && opened(m), x, y, r);
+                icon(view, m->kind, 0, x, y, r);
             }
         }
+    const ClimMark *chests[CLIM_MAP_MARKS];
+    int count = chests_of(f, chests);
+    for (int i = 0; i < count; i++) {
+        const ClimMark *m = chests[i];
+        chest(view, opened(m), (int)(left + (float)(m->x0 + m->x1 + 1) * 0.5f * scale),
+              (int)(top + (float)(m->y0 + m->y1 + 1) * 0.5f * scale), i + 1, map.zoomed ? 2 : 1);
+    }
     if (map.floor == map.here)
         you(view, (int)(left + ((float)map.px + 0.5f) * scale), (int)(top + ((float)map.py + 0.5f) * scale),
             map.zoomed ? 4 : 2);
 }
 
-static void legend(const Canvas *c, const ClimFloor *f, int x, int y) {
+static void legend(const Canvas *c, const ClimFloor *f, int x, int y, int room) {
     static const char *const names[CLIM_MARK_KINDS] = {
         [CLIM_MARK_STAIRS] = "Stairs", [CLIM_MARK_EXIT] = "Way out", [CLIM_MARK_PIT] = "Pit",
         [CLIM_MARK_CHEST] = "Chest", [CLIM_MARK_DOOR] = "Door", [CLIM_MARK_STORY] = "Story",
@@ -354,7 +431,17 @@ static void legend(const Canvas *c, const ClimFloor *f, int x, int y) {
     }
     for (int i = 0; i < f->w * f->h; i++) harm |= f->cell[i] == CLIM_CELL_HARM;
 
-    const int step = 16, at = x + 8, label = x + 20;
+    /* the rows close up where the key and the chest list would not both fit */
+    const ClimMark *chests[CLIM_MAP_MARKS];
+    int count = chests_of(f, chests), listed = 0;
+    for (int i = 0; i < count; i++) listed += chest_rows(chests[i]);
+    int keys = (map.floor == map.here) + opened_chest + harm;
+    for (size_t k = 0; k < sizeof order; k++) keys += have[order[k]];
+    int step = 16, row = 13;
+    if (keys * step + (listed ? 4 + listed * row : 0) > room) step = 13, row = 12;
+    if (keys * step + (listed ? 4 + listed * row : 0) > room) step = 11, row = 11;
+
+    const int at = x + 8, label = x + 20;
     if (map.floor == map.here) {
         you(c, at, y + 4, 1);
         text(c, label, y, "You");
@@ -377,16 +464,24 @@ static void legend(const Canvas *c, const ClimFloor *f, int x, int y) {
         for (int j = 0; j < 7; j++)
             for (int i = 0; i < 7; i++) fill(c, at - 3 + i, y + 1 + j, 1, 1, (i + j) / 2 & 1 ? HARM : FLOOR);
         text(c, label, y, "Harmful");
+        y += step;
+    }
+    y += 4;
+    for (int i = 0; i < count; i++) {
+        const ClimMark *m = chests[i];
+        chest(c, opened(m), at, y + 4, i + 1, 2);
+        for (int t = 0; t < chest_rows(m); t++, y += row) contents(c, m, t, label, y);
     }
 }
 
 void clim_map_draw(uint32_t *px, int stride, int w, int h) {
-    static const char *const hints[] = {
-        [CLIM_MAP_KEYS] = "C zoom   X close   PgUp PgDn floor",
-        [CLIM_MAP_PAD] = "B zoom   A close   LB RB floor",
-        [CLIM_MAP_PAD_SWAPPED] = "A zoom   B close   L R floor",
-        [CLIM_MAP_SWITCH] = "A zoom   B close   L R floor",
-        [CLIM_MAP_TOUCH] = "C zoom   B close   FLOOR - +",
+    /* the second is the button that shows and hides what unopened chests hold */
+    static const char *const hints[][3] = {
+        [CLIM_MAP_KEYS] = {"C zoom   X close", "Z", "PgUp PgDn floor"},
+        [CLIM_MAP_PAD] = {"B zoom   A close", "X", "LB RB floor"},
+        [CLIM_MAP_PAD_SWAPPED] = {"A zoom   B close", "Y", "L R floor"},
+        [CLIM_MAP_SWITCH] = {"A zoom   B close", "Y", "L R floor"},
+        [CLIM_MAP_TOUCH] = {"C zoom   B close", "A", "FLOOR - +"},
     };
     if (map.state != OPEN) return;
     Canvas all = {px, stride, 0, 0, w, h};
@@ -415,9 +510,15 @@ void clim_map_draw(uint32_t *px, int stride, int w, int h) {
 
     int lx = left + cols * 8 - LEGEND;
     clim_desc_box(px, stride, lx, TOP, LEGEND / 8, (h - TOP - BOTTOM) / 8);
-    legend(&all, f, lx + 6, TOP + 12);
+    legend(&all, f, lx + 6, TOP + 10, h - TOP - BOTTOM - 18);
 
     clim_desc_box(px, stride, left, h - BOTTOM, cols, 3);
-    const char *hint = hints[map.device];
+    const char *const *keys = hints[map.device];
+    int hidden = 0;
+    for (int i = 0; i < f->marks; i++)
+        hidden |= f->mark[i].kind == CLIM_MARK_CHEST && !opened(&f->mark[i]);
+    char hint[64];
+    if (hidden) snprintf(hint, sizeof hint, "%s   %s %s   %s", keys[0], keys[1], map.reveal ? "hide" : "show", keys[2]);
+    else snprintf(hint, sizeof hint, "%s   %s", keys[0], keys[2]);
     text(&all, (w - text_width(hint)) / 2, h - BOTTOM + 8, hint);
 }

@@ -55,6 +55,15 @@ static size_t unpack(const Rom *r, uint32_t at, uint8_t *out, size_t cap) {
     return n;
 }
 
+const char *clim_map_item_name(const uint8_t *rom, size_t size, unsigned id) {
+    const Rom r = {rom, size};
+    if (!rom || id > 127) return NULL;
+    uint32_t a = r24(&r, clim_map_names_at + 4 * id);
+    for (unsigned n = 0; n < 32 && a + n < size; n++)
+        if (rom[a + n] == 0xC4) return n ? (const char *)rom + a : NULL;
+    return NULL;
+}
+
 int clim_map_is_dungeon(unsigned level) {
     return level >= FIRST_DUNGEON && level < LEVELS && clim_place_name(level);
 }
@@ -181,11 +190,24 @@ static void special(const Rom *r, ClimFloor *f, Ways *out, unsigned style, uint3
     leads(f, out, x, y, (int)r8(r, def), (int)r8(r, def + 2), (int)r8(r, def + 1));
 }
 
-static void chest(ClimFloor *f, int x, int y, unsigned flag, unsigned flag2) {
-    ClimMark *m = add_mark(f, CLIM_MARK_CHEST, x, y);
+/* One object record's chest. `kind` is the record's low two bits: 2 is a treasure chest, `param` its number;
+ * 0 is an event that looks like one. A second treasure on the same spot is given after the first. */
+static void chest(const Rom *r, ClimFloor *f, int x, int y, unsigned kind, unsigned param) {
+    ClimMark *m = NULL;
+    for (int i = 0; i < f->marks; i++)
+        if (f->mark[i].kind == CLIM_MARK_CHEST && f->mark[i].x0 == x && f->mark[i].y0 == y) m = &f->mark[i];
+    if (!m) m = add_mark(f, CLIM_MARK_CHEST, x, y);
     if (!m) return;
-    m->flag[0] = (uint16_t)flag;
-    m->flag[1] = (uint16_t)flag2;
+    uint16_t flag = (uint16_t)((kind ? CHEST_FLAGS : EVENT_FLAGS) + param);
+    if (kind != 2 || !param || param > clim_map_chest_count) {
+        m->flag[0] = flag;
+        return;
+    }
+    if (m->treasures == 2) return;
+    int i = m->treasures++;
+    m->flag[i] = flag;
+    m->number[i] = (uint8_t)param;
+    m->holds[i] = (uint16_t)r16(r, clim_map_chests_at + 2 * (param - 1));
 }
 
 static void objects(const Rom *r, ClimFloor *f) {
@@ -196,7 +218,7 @@ static void objects(const Rom *r, ClimFloor *f) {
         ClimMark *m;
         switch (id) {
         case 0x39: case 0x3A:           /* treasure chests */
-            chest(f, x, y, (table ? CHEST_FLAGS : EVENT_FLAGS) + param, 0);
+            chest(r, f, x, y, table, param);
             break;
         case 0x3B: case 0x3C:           /* doors: keys and cards, dynamite */
             m = add_mark(f, CLIM_MARK_DOOR, x, y);
@@ -212,9 +234,13 @@ static void objects(const Rom *r, ClimFloor *f) {
             break;
         }
     }
-    /* LoadSpritesInLevel adds these itself. */
-    if (f->level == 0x11) chest(f, 0xD8 >> 4, 0xF8 >> 4, CHEST_FLAGS + 0x0E, CHEST_FLAGS + 0x0F);
-    if (f->level == 0x63) chest(f, 0x210 >> 4, 0xD8 >> 4, CHEST_FLAGS + 0x35, 0);
+    /* LoadSpritesInLevel adds these itself. On $11 both go into one object slot, so chest 15 is there until it
+     * has been opened and chest 14 on the next visit. */
+    if (f->level == 0x11) {
+        chest(r, f, 0xD8 >> 4, 0xF8 >> 4, 2, 0x0F);
+        chest(r, f, 0xD8 >> 4, 0xF8 >> 4, 2, 0x0E);
+    }
+    if (f->level == 0x63) chest(r, f, 0x210 >> 4, 0xD8 >> 4, 0, 0x35);
 }
 
 /* Floor the party can get to, spreading from everything marked on the floor. The rest is drawn as wall. */
