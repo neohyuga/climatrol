@@ -18,7 +18,7 @@ Named for the Climatrol, the weather-control machine of the Algo star system.
 ## Features
 
 - **Widescreen**, 16:9 or 21:9, in towns, on the world maps and in dungeons, with nothing stretched.
-- **Save anywhere on the map**, using the game's own save slots.
+- **Save and load anywhere on the map**, using the game's own save slots.
 - **Options** for EXP and Meseta multipliers, encounter rate, walk speed and more.
 - A **map** of every dungeon, floor by floor, with your position, the stairs and the chests.
 - **Hours played** in each save's details, and a **Stats** screen: battles, steps and meseta won.

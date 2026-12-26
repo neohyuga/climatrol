@@ -8,10 +8,16 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 - Show the hours and minutes played in each save's details and on a new stats screen.
 - A stats screen with: hours and minutes played; battles entered, won, retreated from and lost (game over); steps (a move of one tile in any direction counts as 1); MST gathered.
 - A dungeon map. It opens on the whole screen, zoomed out so the full map fits; a button zooms in, and the directions then move the map; other buttons go to the other floors of the same dungeon. Stairs, chests and places of interest (story things, such as the body with the key and the letter in the first dungeon) are highlighted to be easy to see, a legend says what each mark is, and stairs are labelled so the same staircase can be told on another floor.
+- What the chests contain, in the map view (added 2026-12-26; `docs/handoff/handoff-stage17.md`).
 - A bundled tool that converts a music pack: point it at a folder with the 23 files and it renames them and converts them (MP3 or another format) to WAV. On any error, unsupported format or file it cannot match to one of the 23 songs, it stops and says what was wrong.
 
 Built, waiting for the owner's test: location in save details, hours played, stats screen. Tested by the owner: dungeon map,
-change music pack in game. Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
+change music pack in game, Load in the menu (2026-12-26). Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, chest contents on the map, music pack converter.
+
+## Load in the field menu
+- Owner's choices (2026-12-26): its own row above Save, with the meseta window moved under the party panel to make room; "are you sure" after the slot; arrive as Continue does; field only.
+- Checked headless, from copies of a save: empty slot, No, B, loading into a dungeon, a town and the overworld, then walking and saving again; stats reload with the slot. The Jet Scooter only with its flag forced (same picture as Continue); riding after a load is untried.
+- The owner tested it (2026-12-26; device not recorded).
 
 ## Statistics
 - Owner's choices: a Stats row in the field menu; MST counts battle rewards only; time is real time (fast forward
