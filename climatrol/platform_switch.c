@@ -18,6 +18,7 @@
 #include "sound.h"
 #include "speed.h"
 #include "map.h"
+#include "stats.h"
 #include "touch.h"
 #include "userdir.h"
 #include "wide.h"
@@ -192,6 +193,7 @@ static int ask(const char *question, const char *line1, const char *line2, const
     quit_held_ms = 0;
     int yes = clim_confirm(ren, NULL, 0, behind_question, NULL, question, line1, line2, stay, go);
     asking = 0;
+    clim_stats_break();                  /* the time it was up was not played */
     pad_armed = 0;
     quit_held_ms = 0;
     next_tick = 0;

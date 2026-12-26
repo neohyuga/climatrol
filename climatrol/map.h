@@ -1,4 +1,5 @@
-/* The dungeon map, drawn over the whole screen while the game stands still. It opens on the field menu's Map
+/* The dungeon map, drawn over the whole screen while the game goes on behind
+ * it without the buttons. It opens on the field menu's Map
  * entry (ext/fieldmap.asm) or a button of the front end's. */
 #ifndef CLIM_MAP_H
 #define CLIM_MAP_H

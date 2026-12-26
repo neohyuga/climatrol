@@ -10,9 +10,21 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 - A dungeon map. It opens on the whole screen, zoomed out so the full map fits; a button zooms in, and the directions then move the map; other buttons go to the other floors of the same dungeon. Stairs, chests and places of interest (story things, such as the body with the key and the letter in the first dungeon) are highlighted to be easy to see, a legend says what each mark is, and stairs are labelled so the same staircase can be told on another floor.
 - A bundled tool that converts a music pack: point it at a folder with the 23 files and it renames them and converts them (MP3 or another format) to WAV. On any error, unsupported format or file it cannot match to one of the 23 songs, it stops and says what was wrong.
 
-Built, waiting for the owner's test: location in save details. Tested by the owner: dungeon map. Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
+Built, waiting for the owner's test: location in save details, hours played, stats screen. Tested by the owner: dungeon map. Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, music pack converter.
+
+## Statistics
+- Owner's choices: a Stats row in the field menu; MST counts battle rewards only; time is real time (fast forward
+  counts once; map and menus count, the quit question and a backgrounded app do not); Jet Scooter tiles are steps;
+  after a game over only the loss is kept.
+- So a loss is not among that slot's battles entered: entered can be less than won + retreated + lost.
+- Nei's fall to Neifirst is a battle entered, not lost. Not played through; nor were the other scripted fights,
+  a SHINB escape or steps on the Jet Scooter.
+- On the desktop, time stops while the window is minimised or does not have the keyboard focus.
+- Checked headless: the slot window, the menu row, the screen, a win, a retreat, walking, saving and a game over.
 
 ## Dungeon map
+- Since 2026-12-25 the game goes on behind the map with the buttons blocked, so the music plays. A battle that starts under it closes it. Checked headless in Nido (menu row, sound, close, a forced battle). The owner tested the AppImage (2026-12-25): Save one press up, music with the map open, no presses passing through to the game.
+- Field menu order since 2026-12-25: Map, Bestiary, Stats, Save after Macro (the owner asked for Save last).
 - Owner's choices: top face button (Y; X on the Switch), M, MAP on touch and a Map row in the field menu; confirm zooms, shoulders (PgUp/PgDn) change floor, cancel closes; everything shows from the start.
 - Checked headless: Nido (menu row, button, zoom, floors, walking through stairs B), a few other dungeons by setting the level, Paseo's "no map" note, 4:3 to 21:9. `clim_map_test` reads every dungeon and pairs every staircase.
 - The owner tested the map, changing floors, zoom, and opened and unopened chests (2026-12-25; device not recorded).

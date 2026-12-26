@@ -12,6 +12,7 @@
 #include "wide.h"
 #include "speed.h"
 #include "map.h"
+#include "stats.h"
 #include "launcher.h"
 #ifdef __ANDROID__
 #include "platform_android.h"
@@ -536,6 +537,7 @@ static void behind_question(void *ud) {
 static int confirm_leaving(const char *question, const char *go) {
     int yes = clim_confirm(ren, &pad, wcfg.swap_buttons, behind_question, NULL, question,
                            "Anything since your last save", "will be lost.", "Keep playing", go);
+    clim_stats_break();                 /* the time it was up was not played */
     /* the question took the releases of whatever was held */
     memset(touch_slots, 0, sizeof touch_slots);
     touch_n = 0;
@@ -556,6 +558,7 @@ static void ask_launcher(void) {
 void platform_frame(const uint32_t *px, int w, int h) {
     SDL_Event e;
 #ifdef __ANDROID__
+    if (app_paused) clim_stats_break();
     while (app_paused) {
         if (!SDL_WaitEventTimeout(&e, 200)) continue;
         if (e.type == SDL_EVENT_QUIT) quit();
@@ -677,6 +680,9 @@ void platform_frame(const uint32_t *px, int w, int h) {
             touch_is_active = 0;
         }
     }
+    /* a window that is minimised or behind another is not being played */
+    SDL_WindowFlags flags = SDL_GetWindowFlags(win);
+    if ((flags & SDL_WINDOW_MINIMIZED) || !(flags & SDL_WINDOW_INPUT_FOCUS)) clim_stats_break();
     clim_map_hints(touch_controls_visible() ? CLIM_MAP_TOUCH
                    : !last_input_pad        ? CLIM_MAP_KEYS
                    : wcfg.swap_buttons      ? CLIM_MAP_PAD_SWAPPED

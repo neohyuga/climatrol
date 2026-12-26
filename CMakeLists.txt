@@ -57,7 +57,7 @@ find_package(Threads REQUIRED)
 find_package(ZLIB REQUIRED)
 
 add_library(clim_hw STATIC climatrol/bus.c climatrol/vdp.c climatrol/sound.c climatrol/psg.c climatrol/frame.c climatrol/run.c climatrol/userdir.c climatrol/wide.c climatrol/widemap.c climatrol/speed.c climatrol/z80_impl.c
-  climatrol/music.c climatrol/patch.c ${CLIM_DELTA} climatrol/desc.c climatrol/picture.c climatrol/backdrop.c ${CLIM_BACKDROP_ART} climatrol/slotinfo.c climatrol/places.c climatrol/mapdata.c climatrol/map.c ${CLIM_MAP_AT} ${CLIM_DESC} climatrol/slots.c climatrol/bestiary.c climatrol/mods.c
+  climatrol/music.c climatrol/patch.c ${CLIM_DELTA} climatrol/desc.c climatrol/picture.c climatrol/backdrop.c ${CLIM_BACKDROP_ART} climatrol/slotinfo.c climatrol/places.c climatrol/mapdata.c climatrol/map.c ${CLIM_MAP_AT} ${CLIM_DESC} climatrol/slots.c climatrol/bestiary.c climatrol/stats.c climatrol/statscreen.c climatrol/mods.c
   climatrol/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
 target_include_directories(clim_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
 target_include_directories(clim_hw PUBLIC climatrol)
@@ -132,6 +132,11 @@ target_include_directories(clim_bestiary_test PRIVATE climatrol)
 target_compile_options(clim_bestiary_test PRIVATE ${WARN})
 
 # Ten start-and-return trips, no window. clim_cycle_test rom.bin save.sram
+# Play statistics and their file. clim_stats_test
+add_executable(clim_stats_test climatrol/stats_test.c climatrol/stats.c climatrol/userdir.c)
+target_include_directories(clim_stats_test PRIVATE climatrol)
+target_compile_options(clim_stats_test PRIVATE ${WARN})
+
 add_executable(clim_cycle_test climatrol/cycle_test.c)
 target_link_libraries(clim_cycle_test PRIVATE clim_hw clim_code clim_hw)
 target_compile_options(clim_cycle_test PRIVATE ${WARN})

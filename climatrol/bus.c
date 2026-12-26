@@ -9,12 +9,15 @@
  *   $A11100          Z80 bus request  $A11200          Z80 reset
  *   $A15000-$A15015  bestiary counts (bestiary.h; words only, the port's own)
  *   $A15020          a word opens the dungeon map (map.h; the port's own)
+ *   $A15022-$A1502B  play statistics (stats.h; words only, the port's own)
  *   $C00000-$C00003  VDP data         $C00004-$C00007  VDP control/status
  *   $C00008-$C0000F  HV counter       $C00011          PSG
  */
 #include "bus.h"
 #include "bestiary.h"
 #include "map.h"
+#include "stats.h"
+#include "statscreen.h"
 #include "m68k.h"
 #include "sound.h"
 #include "vdp.h"
@@ -138,7 +141,19 @@ void bus_wr16(uint32_t a, uint16_t v) {
         else if ((a & 0x0C) == 0x04) vdp_write_control(v);
         return;
     }
-    if (a >= CLIM_BESTIARY_BASE && a < CLIM_BESTIARY_END) { clim_bestiary_write(a, v); return; }
+    if (a >= CLIM_BESTIARY_BASE && a < CLIM_BESTIARY_END) {
+        clim_bestiary_write(a, v);
+        /* the statistics follow the same slots */
+        switch (a - CLIM_BESTIARY_BASE) {
+        case 0x4: clim_stats_save(v); break;
+        case 0x6: clim_stats_load(v); break;
+        case 0x8: clim_stats_erase(v); break;
+        case 0xA: clim_stats_new(); break;
+        }
+        return;
+    }
+    if (a == CLIM_STATS_SCREEN) { clim_statscreen_open(); return; }
+    if (a >= CLIM_STATS_BASE && a < CLIM_STATS_END) { clim_stats_write(a, v); return; }
     if (a == CLIM_MAP_PORT) { clim_map_open(); return; }
     if (a == 0xA11100) { sound_busreq_write(v); return; }
     if (a == 0xA11200) { sound_reset_write(v); return; }

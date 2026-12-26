@@ -10,6 +10,8 @@
 #include "m68k.h"
 #include "places.h"
 #include "slots.h"
+#include "stats.h"
+#include "statscreen.h"
 
 #include <stdio.h>
 #include <time.h>
@@ -26,7 +28,7 @@ enum {
     PARTY = 768,                             /* where $C600 is kept */
     P_COUNT = 0x00, P_IDS = 0x08, P_NAMES = 0x60, P_FILE_NAME = 0x80, P_NAME_EXT = 0x86,
     P_LEVEL = 0x40,                          /* level_index, $C640 */
-    BOX_COL = 2, BOX_ROW = 11, BOX_W = 26, BOX_H = 10,   /* cells: left of the slot window, above its message */
+    BOX_COL = 2, BOX_ROW = 9, BOX_W = 26, BOX_H = 12,   /* cells: left of the slot window, above its message */
     TEXT_END = 0xC4,
 };
 
@@ -115,4 +117,8 @@ void clim_slotinfo_draw(uint32_t *px, int stride, int w, int h) {
         snprintf(line, sizeof line, "LV %d", level[0] << 8 | level[1]);
         text(px, stride, x + 48, y, line);
     }
+    char played[24];
+    clim_statscreen_time(clim_stats_slot(slot)->ms, played, sizeof played);
+    snprintf(line, sizeof line, "Played %s", played);
+    text(px, stride, left, top + 78, line);
 }

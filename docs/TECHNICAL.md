@@ -49,7 +49,7 @@ build/cmake/climatrol rom/climatrol.bin [save.sram]              # play: arrows,
 build/cmake/climatrol_headless rom/climatrol.bin --frames 1500 --shot build/shots --every 100
 ```
 
-The port runs one game: ExcalZ's retranslation with a Save row in the field menu. The player supplies only
+The port runs one game: ExcalZ's retranslation with Map, Bestiary, Stats and Save rows in the field menu. The player supplies only
 the Rev A ROM; the difference from it is compiled into the port and applied in memory.
 
 The battery save is `$XDG_DATA_HOME/climatrol/climatrol.sram`, or
@@ -58,11 +58,11 @@ on the command line is used instead. The file is the game's 8 KB (8 slots of
 1,024 bytes), the same as an emulator's `.sram`, written via a temporary file
 in that directory and then renamed. A 16 KB every-byte image is also read.
 
-**Saving in the field.** The field menu has Save below Macro. It opens the game's own save-slot window, asks
+**Saving in the field.** Save is the last row of the field menu. It opens the game's own save-slot window, asks
 before writing over a used slot, and writes the game's own save format; Continue puts the party where it
 stood. The menu only opens on the map screen, so there is no Save inside buildings, battles or scenes.
 
-**Bestiary.** Below Save. It lists the enemies the party has met in this save slot, with their stats and how
+**Bestiary.** Below Map in the field menu. It lists the enemies the party has met in this save slot, with their stats and how
 many have been defeated (left and right turn the page). C shows the highlighted enemy's picture, drawn by
 the port from your ROM; C or B puts it away. While it is up, left and right choose Idle, Attack or Technique. The counts are not in the 8 KB save, which is full:
 they are in `<save>.kills` beside it. Copy both files, or the bestiary starts over. They reach the file

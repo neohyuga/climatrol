@@ -79,7 +79,7 @@ def check(rom, want_hex, what):
 
 
 def assemble(wine, gcc, port_options):
-    """The retranslation with the port's options (player_options, field_save, bestiary, field_map) on or off: (ROM, listing)."""
+    """The retranslation with the port's options (player_options, field_save, bestiary, field_map, field_stats) on or off: (ROM, listing)."""
     work = ROOT / "build" / "disasm-rt" / "src"
     shutil.rmtree(work, ignore_errors=True)
     shutil.copytree(game.rel("retranslation"), work, ignore=shutil.ignore_patterns(
@@ -88,7 +88,7 @@ def assemble(wine, gcc, port_options):
     shutil.copyfile(STOCK, dis / "ps2original.bin")       # the diff base some build steps read
     opts = dis / "ps2.options.asm"
     text = opts.read_text(encoding="latin-1")
-    for name in ("player_options", "field_save", "bestiary", "field_map"):
+    for name in ("player_options", "field_save", "bestiary", "field_map", "field_stats"):
         text, n = re.subn(rf"(?m)^({name}\s*=\s*)\d", rf"\g<1>{port_options}", text)
         if n != 1:
             raise SystemExit(f"ps2.options.asm has no {name} line")

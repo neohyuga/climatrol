@@ -22,13 +22,25 @@ the insides of buildings keep the original width.
 MAP on a touch screen), shows the floor you are on with a marker where you stand. Every floor of the dungeon
 can be looked at. Stairs carry the same letter at both ends, and chests, doors, pits, harmful floor and the
 story's finds are marked. Confirm zooms in, the directions move the zoomed map, the shoulder buttons
-(Page Up and Page Down) change floor, and Cancel closes it.
+(Page Up and Page Down) change floor, and Cancel closes it. The music keeps playing while the map is up.
+
+![The map of a dungeon floor, with the party, stairs, door and way out](images/10-dungeon-map.png)
+
+## Hours played and statistics
+
+**Stats** in the field menu shows the time played, battles entered, won, retreated from and lost (game over),
+steps and the meseta won in battle, for the game being played. Each save slot's details show its hours and
+minutes. Counting starts with this version: older saves start from zero. The counts are kept beside the save
+(`<save>.stats`), so a copied or imported save does not bring them. (The counts in this picture are sample data.)
+
+![The Stats screen](images/11-stats.png)
 
 ## Save anywhere on the map
 
-The field menu has three new entries, **Save**, **Map** and **Bestiary**.
+The field menu has four new entries: **Map**, **Bestiary**, **Stats** and, at the bottom, **Save**. The cursor wraps,
+so Save is one press up from the top.
 
-![The field menu with Save and Bestiary](images/03-field-menu.png)
+![The field menu with Map, Bestiary, Stats and Save](images/03-field-menu.png)
 
 Save in a town, out in the field or deep in a dungeon, using the game's own save slots, and Continue puts the
 party where it stood. (Not inside buildings, battles or scenes.)
@@ -70,6 +82,8 @@ grid: both planets' open country, Uzo's shore, the sea passage, the ice crevice,
 towers, the dams, the labs, the satellite and the old places of Dezolis. It follows the game's flashes and fades.
 The last battle keeps the game's own picture.
 
+![A battle on the plains of Motavia](images/09-battle.png)
+
 ## Save slots that say more
 
 With the cursor on a slot, a window shows when it was saved, where (the town or dungeon, and the floor) and
@@ -85,8 +99,6 @@ The game Climatrol runs is ExcalZ's English retranslation: a new script from the
 full-length names, menus, shops and battle macros in the style of Phantasy Star IV, and damage pop-ups. It
 includes FlamePurge's *Improvement*: bug fixes, faster walking and battles, and a **rebalance** of equipment,
 shops and techniques. The rebalance is on, so the game does not play exactly like the 1989 release.
-
-![A battle](images/09-battle.png)
 
 ## And also
 

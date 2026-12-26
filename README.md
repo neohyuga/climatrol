@@ -21,12 +21,14 @@ Named for the Climatrol, the weather-control machine of the Algo star system.
 - **Save anywhere on the map**, using the game's own save slots.
 - **Options** for EXP and Meseta multipliers, encounter rate, walk speed and more.
 - A **map** of every dungeon, floor by floor, with your position, the stairs and the chests.
+- **Hours played** in each save's details, and a **Stats** screen: battles, steps and meseta won.
 - A **Bestiary** of every enemy you have met, with its stats and animated pictures.
 - **ExcalZ's English retranslation** with FlamePurge's *Improvement*, including its rebalance.
+- **Battle backgrounds** for each kind of place, in place of the empty grid.
 - Highlighted gear upgrades and short item and technique descriptions.
 - Fast forward, your own music, gamepads, keyboard and touch controls.
 
-![The field menu with Save and Bestiary](docs/images/03-field-menu.png)
+![The field menu with Map, Bestiary, Stats and Save](docs/images/03-field-menu.png)
 
 See [all the features, with screenshots](docs/FEATURES.md).
 

@@ -1,4 +1,5 @@
 #include "map.h"
+#include "statscreen.h"
 
 #include "bus.h"
 #include "desc.h"
@@ -67,6 +68,7 @@ static void close_map(void) {
 }
 
 void clim_map_toggle(void) {
+    if (clim_statscreen_holding()) return;
     if (map.state == OPEN) close_map();
     else clim_map_open();
 }
@@ -112,6 +114,13 @@ void clim_map_step(uint8_t pad) {
         if (!pad) clim_map_reset();
         return;
     }
+    /* a step under way when the map opened goes on, and can end in a battle */
+    if (!clim_map_available()) {
+        close_map();
+        return;
+    }
+    map.px = (int)(RAM16(LEADER_X) >> 4);
+    map.py = (int)(RAM16(LEADER_Y) >> 4);
     if (pressed & PAD_B) {
         close_map();
         return;

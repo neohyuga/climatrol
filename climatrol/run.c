@@ -8,6 +8,8 @@
 #include "music.h"
 #include "patch.h"
 #include "slots.h"
+#include "stats.h"
+#include "statscreen.h"
 #include "userdir.h"
 
 #include <stdio.h>
@@ -113,6 +115,7 @@ int clim_load(const char *rom_path, const char *sram_path) {
     bus_pad[0] = bus_pad[1] = 0;
     clim_music_reset();
     clim_map_reset();
+    clim_statscreen_reset();
     bus_init(rom, CLIM_EDITION_BYTES);
     if (sram_path) {
         size_t m;
@@ -124,6 +127,7 @@ int clim_load(const char *rom_path, const char *sram_path) {
     }
     clim_slots_bind(sram_path, bus_sram);
     clim_bestiary_bind(sram_path);
+    clim_stats_bind(sram_path);
     return 1;
 }
 

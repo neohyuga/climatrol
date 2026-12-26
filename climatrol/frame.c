@@ -6,6 +6,7 @@
  * line interrupts are delivered.
  */
 #include <stddef.h>
+#include <time.h>
 
 #include "backdrop.h"
 
@@ -22,6 +23,8 @@
 #include "slotinfo.h"
 #include "picture.h"
 #include "map.h"
+#include "stats.h"
+#include "statscreen.h"
 
 #define VBLANK_ROUTINE 0xF62Au         /* vblank_routine = $FFFFF62A */
 #define SPIN_PC 0x6B90u                /* WaitForVBlank's `tst.b`: where the interrupted code resumes */
@@ -29,22 +32,14 @@
 uint32_t frame_pixels[VDP_MAX_W * VDP_MAX_H];
 uint64_t frame_count;
 
-/* The dungeon map: it takes the screen and the buttons, and the game does not advance until it closes. */
-static void hold_for_map(void) {
-    while (clim_map_holding()) {
-        clim_map_step(bus_pad[0]);
-        if (!clim_map_holding()) break;
-        int out_w = clim_wide_output_width(), h = vdp_height();
-        int w = out_w ? out_w : vdp_width();
-        clim_map_draw(frame_pixels, VDP_MAX_W, w, h);
-        platform_frame(frame_pixels, w, h);
-        frame_count++;
-    }
+static void count_time(void) {
+    struct timespec t;
+    if (!clock_gettime(CLOCK_MONOTONIC, &t)) clim_stats_tick((uint64_t)t.tv_sec * 1000 + (uint64_t)t.tv_nsec / 1000000);
 }
 
 void frame_run(void) {
     static VdpLine line;
-    hold_for_map();
+    count_time();
     int h = vdp_height(), w = vdp_width();
     int out_w = clim_wide_output_width();
     int hidden = clim_speed_frame_begin();      /* fast forward: the game runs, the picture and the sound do not */
@@ -66,6 +61,8 @@ void frame_run(void) {
         clim_desc_draw(frame_pixels, VDP_MAX_W, w, h);
         clim_slotinfo_draw(frame_pixels, VDP_MAX_W, w, h);
         clim_picture_draw(frame_pixels, VDP_MAX_W, w, h);
+        if (clim_statscreen_holding()) clim_statscreen_draw(frame_pixels, VDP_MAX_W, w, h);
+        clim_map_draw(frame_pixels, VDP_MAX_W, w, h);
         platform_frame(frame_pixels, w, h);
     } else {
         int planes = clim_wide_use_planes();
@@ -104,8 +101,15 @@ void frame_run(void) {
         clim_desc_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
         clim_slotinfo_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
         clim_picture_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
+        if (clim_statscreen_holding()) clim_statscreen_draw(frame_pixels, VDP_MAX_W, out_w, h);
+        clim_map_draw(frame_pixels, VDP_MAX_W, out_w, h);
         platform_frame(frame_pixels, out_w, h);
     }
+    /* The statistics screen and the dungeon map take the buttons, and the game goes on behind them: its music
+     * is the 68000's work, so a game that stands still is silent. */
+    if (!hidden && clim_statscreen_holding()) clim_statscreen_step(bus_pad[0]);
+    if (!hidden && clim_map_holding()) clim_map_step(bus_pad[0]);
+    if (clim_statscreen_holding() || clim_map_holding()) bus_pad[0] = 0;
     if (!hidden) {
         clim_wide_note(frame_count);
         frame_count++;
