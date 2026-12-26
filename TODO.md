@@ -14,6 +14,8 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 ## Asked for by the owner (2026-12-26)
 - Redo the launcher's art with more colours and less dithering (`docs/handoff/handoff-stage19.md`).
 
+Built 2026-12-26, tested by the owner: the launcher's art, title and icon.
+
 Built 2026-12-26: chest contents on the map (the owner saw it and approved it; device not recorded).
 
 Built 2026-12-26: the music pack converter (`climatrol/convert.c`). The owner converted the Curated and Concept
