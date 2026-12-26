@@ -85,6 +85,8 @@ int main(void) {
     clim_menu_move(&m, +1);
     expect("add music", clim_menu_activate(&m, &cfg, &f), CLIM_ACT_PICK_MUSIC);
     clim_menu_move(&m, +1);
+    expect("convert music", clim_menu_activate(&m, &cfg, &f), CLIM_ACT_CONVERT_MUSIC);
+    clim_menu_move(&m, +1);
     expect("integer row", row_id(&m), CLIM_ROW_INTEGER);
     clim_menu_activate(&m, &cfg, &f);
     expect("integer on", cfg.win.integer_scale, 1);

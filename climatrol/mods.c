@@ -28,7 +28,7 @@ static int mods_root(char *out, size_t n) {
     return w > 0 && (size_t)w < n;
 }
 
-static int music_dir(char *out, size_t n) {
+int clim_mods_music_root(char *out, size_t n) {
     char root[4096];
     if (!mods_root(root, sizeof root)) return 0;
     int w = snprintf(out, n, "%s/music", root);
@@ -55,7 +55,7 @@ static int ends_with(const char *s, const char *suf) {
 int clim_mods_list(char names[][CLIM_MOD_NAME], int max) {
     if (!names || max <= 0) return 0;
     char dir[4096];
-    if (!music_dir(dir, sizeof dir)) return 0;
+    if (!clim_mods_music_root(dir, sizeof dir)) return 0;
     DIR *d = opendir(dir);
     if (!d) return 0;
     int n = 0;
@@ -87,7 +87,7 @@ int clim_mods_list(char names[][CLIM_MOD_NAME], int max) {
 int clim_mods_music_path(const char *id, char *out, size_t n) {
     if (!name_ok(id)) return 0;
     char dir[4096];
-    if (!music_dir(dir, sizeof dir)) return 0;
+    if (!clim_mods_music_root(dir, sizeof dir)) return 0;
     int w = snprintf(out, n, "%s/%s", dir, id);
     if (w < 0 || (size_t)w >= n) return 0;
     struct stat st;
@@ -125,7 +125,7 @@ static const char *base_name(const char *name) {
     return b ? b + 1 : name;
 }
 
-static int rm_rf(const char *path) {
+int clim_mods_remove_tree(const char *path) {
     struct stat st;
     if (lstat(path, &st) != 0) return 0;
     if (S_ISDIR(st.st_mode)) {
@@ -136,7 +136,7 @@ static int rm_rf(const char *path) {
             if (!strcmp(ent->d_name, ".") || !strcmp(ent->d_name, "..")) continue;
             char child[4200];
             snprintf(child, sizeof child, "%s/%s", path, ent->d_name);
-            if (rm_rf(child) != 0) { closedir(d); return -1; }
+            if (clim_mods_remove_tree(child) != 0) { closedir(d); return -1; }
         }
         closedir(d);
         return rmdir(path) == 0 ? 0 : -1;
@@ -233,7 +233,7 @@ static uint8_t *read_all(const char *path, size_t *n) {
 int clim_mods_install_music(const char *src, char *id_out, size_t id_n, char *err, size_t err_n) {
     if (id_out && id_n) id_out[0] = 0;
     char dir[4096];
-    if (!music_dir(dir, sizeof dir) || clim_mkdir_p(dir) != 0) {
+    if (!clim_mods_music_root(dir, sizeof dir) || clim_mkdir_p(dir) != 0) {
         say(err, err_n, "The music folder could not be created.");
         return 0;
     }
@@ -252,7 +252,7 @@ int clim_mods_install_music(const char *src, char *id_out, size_t id_n, char *er
         say(err, err_n, "Choose a .zip of WAVs, or one .wav file.");
         return 0;
     }
-    rm_rf(dest);
+    clim_mods_remove_tree(dest);
     if (clim_mkdir_p(dest) != 0) { free(b); say(err, err_n, "The music folder could not be created."); return 0; }
     int ok = 0;
     if (zip) ok = unpack_zip(b, n, dest, err, err_n);
@@ -265,7 +265,7 @@ int clim_mods_install_music(const char *src, char *id_out, size_t id_n, char *er
         if (!ok) say(err, err_n, "That file could not be copied.");
     }
     free(b);
-    if (!ok) { rm_rf(dest); return 0; }
+    if (!ok) { clim_mods_remove_tree(dest); return 0; }
     if (id_out && id_n) snprintf(id_out, id_n, "%s", id);
     return 1;
 }

@@ -13,6 +13,10 @@
 #include "speed.h"
 #include "map.h"
 #include "musicscreen.h"
+#ifndef __ANDROID__
+#include "convert.h"
+#include <unistd.h>
+#endif
 #include "stats.h"
 #include "launcher.h"
 #ifdef __ANDROID__
@@ -748,6 +752,8 @@ CLIM_DESKTOP_ONLY static void usage(FILE *out) {
         "  --launcher       open the launcher even when a ROM is given\n"
         "  --play           skip the launcher when a valid ROM is configured\n"
         "  --help           show this text\n"
+        "  --convert-music DIR   make an installed music pack of the 23 songs in DIR (WAV, MP3,\n"
+        "                        FLAC or OGG), then exit; --replace overwrites a pack of that name\n"
         "\n"
         "With no ROM, climatrol opens the launcher. climatrol ROM [SAVE] starts the game.\n"
         "--launcher overrides --play. A save path overrides the chosen folder\n"
@@ -886,6 +892,34 @@ static int android_main(void) {
 }
 #endif
 
+#ifndef __ANDROID__
+static void convert_line(void *ud, int done, int total, const char *file) {
+    (void)ud;
+    printf("%2d/%d  %s\n", done + 1, total, file);
+    fflush(stdout);
+}
+
+/* --convert-music: the launcher's converter, with no window. */
+static int convert_command(const char *dir, int replace) {
+    ClimConvert r;
+    int rc = clim_convert_music(dir, replace, convert_line, NULL, &r);
+    if (rc == CLIM_CONVERT_EXISTS && isatty(STDIN_FILENO)) {
+        char answer[16] = "";
+        printf("A pack named \"%s\" is already installed. Replace it? [y/N] ", r.pack);
+        fflush(stdout);
+        if (fgets(answer, sizeof answer, stdin) && (answer[0] == 'y' || answer[0] == 'Y'))
+            rc = clim_convert_music(dir, 1, convert_line, NULL, &r);
+    }
+    if (rc != CLIM_CONVERT_OK) {
+        fprintf(stderr, "%s%s\n", r.msg, rc == CLIM_CONVERT_EXISTS ? " Add --replace to replace it." : "");
+        return 1;
+    }
+    printf("Installed \"%s\": %d with loop points, %d saved at 32 kHz. Choose it in Settings > Music.\n",
+           r.pack, r.loops, r.lowered);
+    return 0;
+}
+#endif
+
 #ifdef __ANDROID__
 __attribute__((visibility("default")))
 #endif
@@ -899,6 +933,8 @@ int main(int argc, char **argv) {
     const char *save_arg = NULL;
     int want_launcher = 0;
     int want_play = 0;
+    const char *convert_dir = NULL;
+    int replace = 0;
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
         if (!strcmp(a, "--help")) { usage(stdout); return 0; }
@@ -906,6 +942,12 @@ int main(int argc, char **argv) {
         if (!strcmp(a, "--windowed")) { opt_fullscreen = 0; continue; }
         if (!strcmp(a, "--launcher")) { want_launcher = 1; continue; }
         if (!strcmp(a, "--play")) { want_play = 1; continue; }
+        if (!strcmp(a, "--replace")) { replace = 1; continue; }
+        if (!strcmp(a, "--convert-music")) {
+            if (i + 1 >= argc) { fprintf(stderr, "--convert-music needs a folder\n"); usage(stderr); return 2; }
+            convert_dir = argv[++i];
+            continue;
+        }
         if (!strcmp(a, "--scale")) {
             if (i + 1 >= argc) { fprintf(stderr, "scale needs a number\n"); usage(stderr); return 2; }
             char *end = NULL;
@@ -927,6 +969,7 @@ int main(int argc, char **argv) {
         else if (!save_arg) save_arg = a;
         else { usage(stderr); return 2; }
     }
+    if (convert_dir) return convert_command(convert_dir, replace);
     int supplied = rom != NULL;
     load_cfg();
     clim_window_apply(&wcfg, opt_fullscreen, opt_scale);

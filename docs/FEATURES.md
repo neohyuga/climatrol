@@ -108,5 +108,9 @@ shops and techniques. The rebalance is on, so the game does not play exactly lik
 - **Your own music**: add a WAV file or a zip of WAVs from the launcher. **Music** in the field menu changes
   the pack, or turns packs off, without leaving the game: the song carries on from the same time into it. The
   choice is the launcher's setting too.
+- **A music converter** (desktop): **Convert music...** in the launcher, or `climatrol --convert-music FOLDER`, makes
+  a pack from a folder of the 23 songs in WAV, MP3, FLAC or Ogg Vorbis. A file is matched by its track number (1-23),
+  song id (81-97) or title; loop points come from a `music.ini`, a `.cue` or the file's own loop. If anything is
+  wrong or missing it says what and installs nothing.
 - **Gamepads**, keyboard, and on-screen touch controls on touchscreens (not on the Switch).
 - Integer scaling and fullscreen.

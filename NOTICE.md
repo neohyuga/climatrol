@@ -21,6 +21,8 @@ Climatrol is GPL-3.0 (`LICENSE`). It contains no ROM. A build also contains the 
 - ymfm, Aaron Giles (BSD-3-Clause)
 - chips `z80.h`, Andre Weissflog (zlib)
 - stb_truetype, Sean Barrett (MIT / public domain)
+- stb_vorbis, Sean Barrett (MIT / public domain), in the desktop build's music converter
+- dr_wav, dr_mp3 and dr_flac, David Reid (public domain / MIT-0), in the same
 - Noto Sans, the Noto Project Authors (SIL OFL 1.1, `res/fonts/OFL.txt`)
 
 The port started from PSIVRecomp by MotaviaWorks; see `README.md`.

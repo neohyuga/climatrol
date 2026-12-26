@@ -27,7 +27,8 @@ enum {
     CLIM_ROW_OPACITY,
     CLIM_ROW_BUTTONS,
     CLIM_ROW_YES,
-    CLIM_ROW_NO
+    CLIM_ROW_NO,
+    CLIM_ROW_MUSIC_CONVERT
 };
 
 enum {
@@ -41,7 +42,8 @@ enum {
     CLIM_ACT_EXPORT,
     CLIM_ACT_COPY_YES,
     CLIM_ACT_COPY_NO,
-    CLIM_ACT_PICK_MUSIC
+    CLIM_ACT_PICK_MUSIC,
+    CLIM_ACT_CONVERT_MUSIC
 };
 
 #define CLIM_MENU_PACKS 8
@@ -79,7 +81,7 @@ typedef struct {
     char save_shown[160];
     char version[32];
     char copy_note[384];
-    char status[192];
+    char status[384];
     char music_name[CLIM_MENU_PACKS][CLIM_MOD_NAME];
     int nmusic;
 } ClimMenuFacts;

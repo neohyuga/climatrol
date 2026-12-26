@@ -15,6 +15,7 @@ cd climatrol
 git clone --depth 1 https://github.com/aaronsgiles/ymfm third_party/ymfm
 git clone --depth 1 https://github.com/floooh/chips third_party/chips
 git clone --depth 1 https://github.com/nothings/stb third_party/stb
+git clone --depth 1 https://github.com/mackron/dr_libs third_party/dr_libs   # desktop: the music converter
 
 python3 tools/prepare_rom.py "path/to/your/dump.md"     # checks the dump, writes rom/climatrol.bin
 python3 tools/build_edition.py                          # assembles the game this port runs

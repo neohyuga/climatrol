@@ -3,6 +3,10 @@
 #include "launcher.h"
 
 #include "bus.h"
+#if !defined(__ANDROID__) && !defined(CLIM_SWITCH)
+#define CLIM_CONVERTER 1
+#include "convert.h"
+#endif
 #include "launcher_art.h"
 #include "padmap.h"
 #include "mods.h"
@@ -411,7 +415,8 @@ static void draw_row(Draw *d, const ClimMenuRow *r, SDL_FRect box, int on) {
     float room = right - (tx + text_width(r->label, u)) - 10.f * fu;
 
     int opens = !r->info && r->enabled && (r->id == CLIM_ROW_SETTINGS || r->id == CLIM_ROW_ROM ||
-                                           r->id == CLIM_ROW_SAVE || r->id == CLIM_ROW_MUSIC_ADD);
+                                           r->id == CLIM_ROW_SAVE || r->id == CLIM_ROW_MUSIC_ADD ||
+                                           r->id == CLIM_ROW_MUSIC_CONVERT);
     if (opens) {
         float aw = text_width(">", u);
         draw_text(ren, right - aw, ty, u, ">", on ? C_YELLOW : C_WHITE);
@@ -800,6 +805,68 @@ static void launcher_behind(void *ud) {
     d->no_present = 0;
 }
 
+#ifdef CLIM_CONVERTER
+typedef struct {
+    Draw *d;
+    ClimMenuFacts *facts;
+    ClimMenu *menu;
+    ClimLauncherCfg *cfg;
+} Converting;
+
+/* Show which song is being converted. The menu takes no input until the job is done. */
+static void convert_progress(void *ud, int done, int total, const char *file) {
+    Converting *c = ud;
+    snprintf(c->facts->status, sizeof c->facts->status, "Converting %d of %d: %.60s", done + 1, total, file);
+    clim_menu_open(c->menu, c->cfg, c->facts, CLIM_PAGE_SETTINGS, CLIM_ROW_MUSIC_CONVERT);
+    SDL_PumpEvents();
+    paint(c->d);
+}
+
+/* Pick a folder and make a pack of it. 0 when the window was closed. */
+static int convert_music(Converting *c, ClimLauncherHost *host) {
+    dialog_path[0] = 0;
+    SDL_SetAtomicInt(&dialog_state, 1);
+    SDL_ShowOpenFolderDialog(on_dialog, NULL, host->win, NULL, false);
+    int st = pump_dialog(host->ren, NULL, NULL);
+    if (st < 0) return 0;
+    char said[384] = "";
+    if (st == 2) {
+        char dir[4096];
+        copy_text(dir, sizeof dir, dialog_path);
+        ClimConvert r;
+        int rc = clim_convert_music(dir, 0, convert_progress, c, &r);
+        if (rc == CLIM_CONVERT_EXISTS) {
+            char line[96];
+            snprintf(line, sizeof line, "\"%s\" is already installed.", r.pack);
+            if (clim_confirm(host->ren, host->pad, c->cfg->win.swap_buttons, launcher_behind, c->d,
+                             "Replace the pack?", line, NULL, "Keep it", "Replace"))
+                rc = clim_convert_music(dir, 1, convert_progress, c, &r);
+        }
+        if (rc == CLIM_CONVERT_OK) {
+            copy_text(c->cfg->music_pack, sizeof c->cfg->music_pack, r.pack);
+            c->cfg->music_on = 1;
+            clim_launcher_cfg_save(c->cfg);
+            snprintf(said, sizeof said, "Converted and installed \"%s\": %d with loop points", r.pack, r.loops);
+            if (r.lowered) {
+                size_t at = strlen(said);
+                snprintf(said + at, sizeof said - at, ", %d long ones saved at 32 kHz", r.lowered);
+            }
+        } else if (rc == CLIM_CONVERT_FAILED) {
+            copy_text(said, sizeof said, r.msg);
+            fprintf(stderr, "convert: %s\n", r.msg);
+        }
+        /* presses made while it worked are not for the menu */
+        SDL_FlushEvents(SDL_EVENT_KEY_DOWN, SDL_EVENT_FINGER_CANCELED);
+    } else if (st == 4) {
+        copy_text(said, sizeof said, "The folder dialog failed.");
+    }
+    host->status[0] = 0;
+    refresh_facts(c->facts, c->cfg, host);
+    copy_text(c->facts->status, sizeof c->facts->status, said);
+    return 1;
+}
+#endif
+
 int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_out, size_t save_n) {
     if (!cfg || !host || !host->win || !host->ren || !save_out) return 0;
     font_init(host->ren);
@@ -1185,6 +1252,15 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
             if (locked[0]) apply_locked_save(&facts, locked);
             if (host->status[0]) copy_text(facts.status, sizeof facts.status, host->status);
             clim_menu_open(&menu, cfg, &facts, CLIM_PAGE_SETTINGS, CLIM_ROW_MUSIC_ADD);
+#endif
+#ifdef CLIM_CONVERTER
+        } else if (acted == CLIM_ACT_CONVERT_MUSIC) {
+            Converting c = {&d, &facts, &menu, cfg};
+            if (!convert_music(&c, host)) return 0;
+            if (locked[0]) apply_locked_save(&facts, locked);
+            clim_menu_open(&menu, cfg, &facts, CLIM_PAGE_SETTINGS, CLIM_ROW_MUSIC_CONVERT);
+            pad_prev = 0xFF;
+            finger = 0;
 #endif
         } else if (acted == CLIM_ACT_EXPORT) {
 #ifdef __ANDROID__

@@ -88,6 +88,9 @@ void clim_menu_open(ClimMenu *m, const ClimLauncherCfg *cfg, const ClimMenuFacts
         add_row(m, CLIM_ROW_MUSIC, "Music", cfg->music_on && cfg->music_pack[0] ? cfg->music_pack : "Off",
                 f->nmusic > 0, 0);
         if (!f->no_dialogs) add_row(m, CLIM_ROW_MUSIC_ADD, "Add music...", "", 1, 0);
+        /* needs a folder dialog, which Android and the Switch lack */
+        if (!f->no_dialogs && !f->android)
+            add_row(m, CLIM_ROW_MUSIC_CONVERT, "Convert music...", "", 1, 0);
         add_row(m, CLIM_ROW_INTEGER, "Integer scale", cfg->win.integer_scale ? "On" : "Off", 1, 0);
         if (f->show_fullscreen)
             add_row(m, CLIM_ROW_FULL, "Fullscreen", cfg->win.fullscreen ? "On" : "Off", 1, 0);
@@ -179,6 +182,7 @@ int clim_menu_activate(ClimMenu *m, ClimLauncherCfg *cfg, const ClimMenuFacts *f
         clim_menu_open(m, cfg, f, CLIM_PAGE_SETTINGS, -1);
         return CLIM_ACT_NONE;
     case CLIM_ROW_MUSIC_ADD: return CLIM_ACT_PICK_MUSIC;
+    case CLIM_ROW_MUSIC_CONVERT: return CLIM_ACT_CONVERT_MUSIC;
     case CLIM_ROW_ROM: return CLIM_ACT_PICK_ROM;
     case CLIM_ROW_SAVE: return CLIM_ACT_PICK_DIR;
     case CLIM_ROW_EXPORT: return CLIM_ACT_EXPORT;
