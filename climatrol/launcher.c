@@ -259,10 +259,12 @@ static const SDL_DialogFileFilter rom_filters[] = {
     {"All files", "*"},
 };
 
+#ifdef __ANDROID__
 static const SDL_DialogFileFilter music_filters[] = {
     {"Music pack", "zip;wav"},
     {"All files", "*"},
 };
+#endif
 
 static int pump_dialog(SDL_Renderer *ren, void (*redraw)(void *), void *redraw_ud) {
     while (SDL_GetAtomicInt(&dialog_state) == 1) {
@@ -811,54 +813,65 @@ typedef struct {
     ClimMenuFacts *facts;
     ClimMenu *menu;
     ClimLauncherCfg *cfg;
+    SDL_Gamepad **pad;
+    int row;                  /* CLIM_ROW_MUSIC_ADD (a file) or CLIM_ROW_MUSIC_CONVERT (a folder) */
 } Converting;
 
-/* Show which song is being converted. The menu takes no input until the job is done. */
+/* Show how far the job is. The menu takes no input until it is done. */
 static void convert_progress(void *ud, int done, int total, const char *file) {
     Converting *c = ud;
-    snprintf(c->facts->status, sizeof c->facts->status, "Converting %d of %d: %.60s", done + 1, total, file);
-    clim_menu_open(c->menu, c->cfg, c->facts, CLIM_PAGE_SETTINGS, CLIM_ROW_MUSIC_CONVERT);
+    if (total)
+        snprintf(c->facts->status, sizeof c->facts->status, "Converting %d of %d: %.60s", done + 1, total, file);
+    else snprintf(c->facts->status, sizeof c->facts->status, "Unpacking: %.60s", file);
+    clim_menu_open(c->menu, c->cfg, c->facts, CLIM_PAGE_SETTINGS, c->row);
     SDL_PumpEvents();
     paint(c->d);
 }
 
-/* Pick a folder and make a pack of it. 0 when the window was closed. */
-static int convert_music(Converting *c, ClimLauncherHost *host) {
+static int convert_replace(void *ud, const char *pack) {
+    Converting *c = ud;
+    char line[96];
+    snprintf(line, sizeof line, "\"%s\" is already installed.", pack);
+    return clim_confirm(c->d->ren, c->pad, c->cfg->win.swap_buttons, launcher_behind, c->d,
+                        "Replace the pack?", line, NULL, "Keep it", "Replace");
+}
+
+/* Pick a file or a folder and add the pack in it. 0 when the window was closed. */
+static int add_music(Converting *c, ClimLauncherHost *host) {
+    static const SDL_DialogFileFilter filters[] = {
+        {"Music pack", "zip;7z;rar;wav"},
+        {"All files", "*"},
+    };
     dialog_path[0] = 0;
     SDL_SetAtomicInt(&dialog_state, 1);
-    SDL_ShowOpenFolderDialog(on_dialog, NULL, host->win, NULL, false);
+    if (c->row == CLIM_ROW_MUSIC_ADD) SDL_ShowOpenFileDialog(on_dialog, NULL, host->win, filters, 2, NULL, false);
+    else SDL_ShowOpenFolderDialog(on_dialog, NULL, host->win, NULL, false);
     int st = pump_dialog(host->ren, NULL, NULL);
     if (st < 0) return 0;
     char said[384] = "";
     if (st == 2) {
-        char dir[4096];
-        copy_text(dir, sizeof dir, dialog_path);
+        char path[4096];
+        copy_text(path, sizeof path, dialog_path);
+        ClimConvertHost to = {convert_replace, convert_progress, c};
         ClimConvert r;
-        int rc = clim_convert_music(dir, 0, convert_progress, c, &r);
-        if (rc == CLIM_CONVERT_EXISTS) {
-            char line[96];
-            snprintf(line, sizeof line, "\"%s\" is already installed.", r.pack);
-            if (clim_confirm(host->ren, host->pad, c->cfg->win.swap_buttons, launcher_behind, c->d,
-                             "Replace the pack?", line, NULL, "Keep it", "Replace"))
-                rc = clim_convert_music(dir, 1, convert_progress, c, &r);
-        }
+        int rc = clim_add_music(path, 0, &to, &r);
         if (rc == CLIM_CONVERT_OK) {
             copy_text(c->cfg->music_pack, sizeof c->cfg->music_pack, r.pack);
             c->cfg->music_on = 1;
             clim_launcher_cfg_save(c->cfg);
-            snprintf(said, sizeof said, "Converted and installed \"%s\": %d with loop points", r.pack, r.loops);
-            if (r.lowered) {
-                size_t at = strlen(said);
-                snprintf(said + at, sizeof said - at, ", %d long ones saved at 32 kHz", r.lowered);
-            }
-        } else if (rc == CLIM_CONVERT_FAILED) {
+            snprintf(said, sizeof said, "Added \"%s\"", r.pack);
+            size_t at = strlen(said);
+            if (r.converted) snprintf(said + at, sizeof said - at, ": %d with loop points", r.loops);
+            at = strlen(said);
+            if (r.lowered) snprintf(said + at, sizeof said - at, ", %d long ones saved at 32 kHz", r.lowered);
+        } else {
             copy_text(said, sizeof said, r.msg);
-            fprintf(stderr, "convert: %s\n", r.msg);
+            if (rc == CLIM_CONVERT_FAILED) fprintf(stderr, "music: %s\n", r.msg);
         }
         /* presses made while it worked are not for the menu */
         SDL_FlushEvents(SDL_EVENT_KEY_DOWN, SDL_EVENT_FINGER_CANCELED);
     } else if (st == 4) {
-        copy_text(said, sizeof said, "The folder dialog failed.");
+        copy_text(said, sizeof said, "The file dialog failed.");
     }
     host->status[0] = 0;
     refresh_facts(c->facts, c->cfg, host);
@@ -1199,7 +1212,7 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
             if (locked[0]) apply_locked_save(&facts, locked);
             if (host->status[0]) copy_text(facts.status, sizeof facts.status, host->status);
             clim_menu_open(&menu, cfg, &facts, CLIM_PAGE_SETTINGS, CLIM_ROW_SAVE);
-#ifndef CLIM_SWITCH
+#ifdef __ANDROID__
         } else if (acted == CLIM_ACT_PICK_MUSIC) {
             dialog_path[0] = 0;
             SDL_SetAtomicInt(&dialog_state, 1);
@@ -1211,7 +1224,6 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
                 int drop = 0;
                 int copied = 0;
                 local[0] = 0;
-#ifdef __ANDROID__
                 char root[4096];
                 if (clim_data_dir(root, sizeof root) &&
                     snprintf(local, sizeof local, "%s/import.tmp", root) < (int)sizeof local &&
@@ -1222,11 +1234,6 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
                     if (local[0]) remove(local);
                     copy_text(host->status, sizeof host->status, "That file could not be copied.");
                 }
-#else
-                copied = snprintf(local, sizeof local, "%s", dialog_path) > 0 &&
-                         (size_t)strlen(dialog_path) < sizeof local;
-                if (!copied) copy_text(host->status, sizeof host->status, "That path is too long.");
-#endif
                 if (copied) {
                     char id[CLIM_MOD_NAME];
                     char err[192];
@@ -1254,11 +1261,12 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
             clim_menu_open(&menu, cfg, &facts, CLIM_PAGE_SETTINGS, CLIM_ROW_MUSIC_ADD);
 #endif
 #ifdef CLIM_CONVERTER
-        } else if (acted == CLIM_ACT_CONVERT_MUSIC) {
-            Converting c = {&d, &facts, &menu, cfg};
-            if (!convert_music(&c, host)) return 0;
+        } else if (acted == CLIM_ACT_PICK_MUSIC || acted == CLIM_ACT_CONVERT_MUSIC) {
+            Converting c = {&d, &facts, &menu, cfg, host->pad,
+                            acted == CLIM_ACT_PICK_MUSIC ? CLIM_ROW_MUSIC_ADD : CLIM_ROW_MUSIC_CONVERT};
+            if (!add_music(&c, host)) return 0;
             if (locked[0]) apply_locked_save(&facts, locked);
-            clim_menu_open(&menu, cfg, &facts, CLIM_PAGE_SETTINGS, CLIM_ROW_MUSIC_CONVERT);
+            clim_menu_open(&menu, cfg, &facts, CLIM_PAGE_SETTINGS, c.row);
             pad_prev = 0xFF;
             finger = 0;
 #endif

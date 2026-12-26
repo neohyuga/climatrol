@@ -115,7 +115,7 @@ the game. It scales in whole pixels with the window, and a page widens to show l
 them from the left only when the screen is too narrow.
 
 Main has Start game, Widescreen, Settings, and Quit. Settings has the ROM, the save folder, Music (Off or an
-installed pack), Add music, integer scale, fullscreen on the desktop, touch opacity when a touchscreen is
+installed pack), Add music from a file and from a folder (`climatrol/convert.c`), integer scale, fullscreen on the desktop, touch opacity when a touchscreen is
 present, and the version and credits. Arrows move. Enter or C confirms. Esc or X goes back. A pad uses the
 same faces as the game: south goes back, east confirms. A tap selects a row. Back from Settings goes to
 Main. Back from Main quits on the desktop. On Android it saves and moves the app to the background.
@@ -129,8 +129,9 @@ row says which file will be used. A save path on the command line locks that
 row for the run. On Android the save folder is the app's files directory and
 cannot be chosen. Copy save writes the save through the system save dialog.
 
-Add music takes one `.wav` or a `.zip` of WAVs (16, 24, or
-32-bit PCM, or 32-bit float, any rate, mono or stereo). The pack is stored
+On the desktop, music is added from a folder, a zip, 7z or rar archive, or one `.wav` (`docs/FEATURES.md`). On
+Android it is one `.wav` or a `.zip` of WAVs. The game reads WAVs of 16, 24, or
+32-bit PCM, or 32-bit float, any rate, mono or stereo. A pack is stored
 under the data directory as `mods/music/<name>/`. Song files are named by the
 hex id, such as `81.wav`. `music.ini` in that folder can set the file name,
 loop, start, and gain. A WAV `smpl` loop is used when the ini does not set

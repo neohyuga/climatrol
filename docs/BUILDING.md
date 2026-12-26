@@ -3,8 +3,8 @@
 If you use an AI coding assistant, point it at this section.
 
 **You need** your own dump of Phantasy Star II (USA, Europe), **Rev A** (786,432 bytes, SHA-1
-`0711080e968490a6b8c5fafbb9db3e62ba597231`), and Linux with git, Python 3.11+, gcc, CMake, Ninja, zlib, SDL3
-(with its headers) and Wine (the game's assembler is a Windows program). On Windows, WSL should work but has
+`0711080e968490a6b8c5fafbb9db3e62ba597231`), and Linux with git, Python 3.11+, gcc, CMake, Ninja, zlib, liblzma and
+SDL3 (with their headers) and Wine (the game's assembler is a Windows program). On Windows, WSL should work but has
 not been tried. Windows and macOS builds have not been made or tested.
 
 Clone with git; GitHub's "Source code" zip leaves out the submodule and will not build.
@@ -16,6 +16,7 @@ git clone --depth 1 https://github.com/aaronsgiles/ymfm third_party/ymfm
 git clone --depth 1 https://github.com/floooh/chips third_party/chips
 git clone --depth 1 https://github.com/nothings/stb third_party/stb
 git clone --depth 1 https://github.com/mackron/dr_libs third_party/dr_libs   # desktop: the music converter
+git clone --depth 1 --branch v3.8.12 https://github.com/libarchive/libarchive third_party/libarchive   # the same
 
 python3 tools/prepare_rom.py "path/to/your/dump.md"     # checks the dump, writes rom/climatrol.bin
 python3 tools/build_edition.py                          # assembles the game this port runs

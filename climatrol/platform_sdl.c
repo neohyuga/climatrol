@@ -752,8 +752,8 @@ CLIM_DESKTOP_ONLY static void usage(FILE *out) {
         "  --launcher       open the launcher even when a ROM is given\n"
         "  --play           skip the launcher when a valid ROM is configured\n"
         "  --help           show this text\n"
-        "  --convert-music DIR   make an installed music pack of the 23 songs in DIR (WAV, MP3,\n"
-        "                        FLAC or OGG), then exit; --replace overwrites a pack of that name\n"
+        "  --convert-music PATH  add a music pack from a folder or zip/7z/rar of the 23 songs (WAV,\n"
+        "                        MP3, FLAC or OGG), then exit; --replace overwrites a pack of that name\n"
         "\n"
         "With no ROM, climatrol opens the launcher. climatrol ROM [SAVE] starts the game.\n"
         "--launcher overrides --play. A save path overrides the chosen folder\n"
@@ -895,27 +895,33 @@ static int android_main(void) {
 #ifndef __ANDROID__
 static void convert_line(void *ud, int done, int total, const char *file) {
     (void)ud;
-    printf("%2d/%d  %s\n", done + 1, total, file);
+    if (total) printf("%2d/%d  %s\n", done + 1, total, file);
+    else printf("unpacking  %s\n", file);
     fflush(stdout);
 }
 
-/* --convert-music: the launcher's converter, with no window. */
-static int convert_command(const char *dir, int replace) {
+static int convert_ask(void *ud, const char *pack) {
+    (void)ud;
+    if (!isatty(STDIN_FILENO)) return 0;
+    char answer[16] = "";
+    printf("A pack named \"%s\" is already installed. Replace it? [y/N] ", pack);
+    fflush(stdout);
+    return fgets(answer, sizeof answer, stdin) && (answer[0] == 'y' || answer[0] == 'Y');
+}
+
+/* --convert-music: the launcher's "Add music", with no window. */
+static int convert_command(const char *path, int replace) {
+    ClimConvertHost host = {convert_ask, convert_line, NULL};
     ClimConvert r;
-    int rc = clim_convert_music(dir, replace, convert_line, NULL, &r);
-    if (rc == CLIM_CONVERT_EXISTS && isatty(STDIN_FILENO)) {
-        char answer[16] = "";
-        printf("A pack named \"%s\" is already installed. Replace it? [y/N] ", r.pack);
-        fflush(stdout);
-        if (fgets(answer, sizeof answer, stdin) && (answer[0] == 'y' || answer[0] == 'Y'))
-            rc = clim_convert_music(dir, 1, convert_line, NULL, &r);
-    }
+    int rc = clim_add_music(path, replace, &host, &r);
     if (rc != CLIM_CONVERT_OK) {
-        fprintf(stderr, "%s%s\n", r.msg, rc == CLIM_CONVERT_EXISTS ? " Add --replace to replace it." : "");
+        fprintf(stderr, "%s%s\n", r.msg,
+                rc == CLIM_CONVERT_KEPT && !isatty(STDIN_FILENO) ? " Add --replace to replace it." : "");
         return 1;
     }
-    printf("Installed \"%s\": %d with loop points, %d saved at 32 kHz. Choose it in Settings > Music.\n",
-           r.pack, r.loops, r.lowered);
+    printf("Added \"%s\"", r.pack);
+    if (r.converted) printf(": %d with loop points, %d saved at 32 kHz", r.loops, r.lowered);
+    printf(". Choose it in Settings > Music.\n");
     return 0;
 }
 #endif
@@ -944,7 +950,7 @@ int main(int argc, char **argv) {
         if (!strcmp(a, "--play")) { want_play = 1; continue; }
         if (!strcmp(a, "--replace")) { replace = 1; continue; }
         if (!strcmp(a, "--convert-music")) {
-            if (i + 1 >= argc) { fprintf(stderr, "--convert-music needs a folder\n"); usage(stderr); return 2; }
+            if (i + 1 >= argc) { fprintf(stderr, "--convert-music needs a folder or a file\n"); usage(stderr); return 2; }
             convert_dir = argv[++i];
             continue;
         }

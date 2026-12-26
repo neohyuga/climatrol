@@ -11,11 +11,19 @@ Things known and not done, newest first. The PSIV half of the project has its ow
 - What the chests contain, in the map view (added 2026-12-26; `docs/handoff/handoff-stage17.md`).
 - A bundled tool that converts a music pack: point it at a folder with the 23 files and it renames them and converts them (MP3 or another format) to WAV. On any error, unsupported format or file it cannot match to one of the 23 songs, it stops and says what was wrong.
 
+## Asked for by the owner (2026-12-26)
+- Redo the launcher's art with more colours and less dithering (`docs/handoff/handoff-stage19.md`).
+
 Built 2026-12-26: chest contents on the map (the owner saw it and approved it; device not recorded).
 
 Built 2026-12-26: the music pack converter (`climatrol/convert.c`). The owner converted the Curated and Concept
-Apotheotic folders from the launcher and both played in game (2026-12-26). Next, under discussion: archives (zip, 7z, rar).
-- Owner's choices: a launcher row and `--convert-music DIR`; AppImage only; built-in WAV, MP3, FLAC, Ogg Vorbis;
+Apotheotic folders from the launcher and both played in game (2026-12-26). 
+Built 2026-12-26, tested by the owner (they work): archives. **Add music from a file...** (zip, 7z, rar, wav) and
+**Add music from a folder...**, as the owner chose; libarchive, built in with zlib and liblzma only.
+- An archive of only WAVs named for their songs goes in as it is (partial allowed); anything else needs all 23.
+- Checked with tone zips and 7z files and the launcher offscreen. RAR only with libarchive's own test files: no
+  audio RAR was made. Android keeps its old import, still replacing a same-named pack without asking.
+- Owner's choices: a launcher row and `--convert-music PATH`; AppImage only; built-in WAV, MP3, FLAC, Ogg Vorbis;
   match by number, then title; all 23 required; installed under the folder's name, asking before replacing; carry
   loop points over; lower a long song to 32 kHz.
 - Checked with tones: the four formats, each failure, replace, a long song, the launcher row (offscreen, with the

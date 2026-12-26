@@ -1,5 +1,5 @@
 /* The music pack converter (convert.h). */
-#define _DEFAULT_SOURCE
+#define _GNU_SOURCE
 #include "convert.h"
 #include "mods.h"
 #include "userdir.h"
@@ -10,9 +10,13 @@
 #define STB_VORBIS_HEADER_ONLY
 #include "stb_vorbis.c"
 
+#include <archive.h>
+#include <archive_entry.h>
+
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
+#include <locale.h>
 #include <math.h>
 #include <stdarg.h>
 #include <stdint.h>
@@ -30,6 +34,8 @@
 #define LOW_RATE 32000
 #define MAX_SECONDS 900                  /* far past what can fit; refused before it is decoded */
 #define SHOWN 5                          /* names listed in a message before "and N more" */
+#define MAX_UNPACKED_FILE (512LL * 1024 * 1024)
+#define MAX_UNPACKED (4096LL * 1024 * 1024)
 
 static const char *const k_titles[SONGS] = {
     "Phantasy", "Restoration", "Silent Zone", "Pleasure", "Exciting Town", "Secret Ways",
@@ -567,7 +573,7 @@ static int scan(const char *dir, Source *src, char *ini, char cues[][256], int *
         else if (one_of(extension(name), "cue")) {
             if (*ncue < 8) snprintf(cues[(*ncue)++], 256, "%s", name);
         } else if (kind_of(name)) {
-            if (n == MAX_FILES) { fail(out, "That folder has far more than 23 music files."); n = -1; break; }
+            if (n == MAX_FILES) { fail(out, "There are far more than 23 music files."); n = -1; break; }
             snprintf(src[n].name, sizeof src[n].name, "%s", name);
             src[n++].kind = kind_of(name);
         } else if (!companion(name)) {
@@ -593,7 +599,7 @@ static int match(const Source *src, int n, const Song *songs, int *song_of, int 
         if (!songs[s].file[0]) continue;
         int i = find_source(src, n, songs[s].file);
         if (i < 0) {
-            fail(out, "music.ini names \"%.60s\" for %s, but it is not in the folder.", songs[s].file, k_titles[s]);
+            fail(out, "music.ini names \"%.60s\" for %s, but there is no such file.", songs[s].file, k_titles[s]);
             return 0;
         }
         if (song_of[i] >= 0) { fail(out, "music.ini gives \"%.60s\" to two songs.", src[i].name); return 0; }
@@ -640,11 +646,15 @@ static int match(const Source *src, int n, const Song *songs, int *song_of, int 
     return 1;
 }
 
-static void pack_name(const char *dir, char *out, size_t n) {
+/* The folder's name, or the file's without its extension, with anything a pack's name cannot have replaced. */
+static void pack_name(const char *dir, int is_file, char *out, size_t n) {
     size_t end = strlen(dir);
     while (end > 1 && dir[end - 1] == '/') end--;
     size_t start = end;
     while (start && dir[start - 1] != '/') start--;
+    if (is_file)
+        for (size_t i = end; i > start + 1; i--)
+            if (dir[i - 1] == '.') { end = i - 1; break; }
     size_t w = 0;
     for (size_t i = start; i < end && w + 1 < n; i++) {
         unsigned char c = (unsigned char)dir[i];
@@ -719,32 +729,50 @@ static int inside(const char *path, const char *root) {
     return in;
 }
 
-int clim_convert_music(const char *dir, int replace,
-                       void (*progress)(void *ud, int done, int total, const char *file), void *ud,
-                       ClimConvert *out) {
-    memset(out, 0, sizeof *out);
-    char root[4096];
-    if (!clim_mods_music_root(root, sizeof root) || clim_mkdir_p(root) != 0) {
-        fail(out, "The music folder could not be created.");
-        return CLIM_CONVERT_FAILED;
-    }
-    if (inside(dir, root)) {
-        fail(out, "That folder is already an installed pack. Choose your own copy of the files.");
-        return CLIM_CONVERT_FAILED;
-    }
+/* A job's folders. '~' is in no pack's name (mods.c), so none of them is ever listed. */
+typedef struct {
+    char root[4096];                     /* where the packs are */
+    char temp[4200], old[4200], unpack[4200], dest[4200];
+    int exists;                          /* a pack of this name is installed */
+} Job;
 
+/* May the pack out->pack be written? Asks when there is one already. */
+static int claim(Job *job, int replace, const ClimConvertHost *host, ClimConvert *out) {
+    snprintf(job->dest, sizeof job->dest, "%s/%s", job->root, out->pack);
+    struct stat st;
+    job->exists = lstat(job->dest, &st) == 0;
+    if (!job->exists || replace || (host && host->replace && host->replace(host->ud, out->pack))) return 1;
+    fail(out, "Kept the installed pack \"%s\".", out->pack);
+    return 0;
+}
+
+/* Move a finished folder into the pack's place. */
+static int install(Job *job, const char *built, ClimConvert *out) {
+    clim_mods_remove_tree(job->old);
+    if (job->exists && rename(job->dest, job->old) != 0) { fail(out, "The old pack could not be replaced."); return 0; }
+    if (rename(built, job->dest) != 0) {
+        if (job->exists && rename(job->old, job->dest) != 0)
+            fail(out, "The new pack could not be installed; the old one is in %s.", job->old);
+        else fail(out, "The new pack could not be installed.");
+        return 0;
+    }
+    clim_mods_remove_tree(job->old);
+    return 1;
+}
+
+static int convert_folder(Job *job, const char *dir, int replace, const ClimConvertHost *host, ClimConvert *out) {
     Source *src = calloc(MAX_FILES, sizeof *src);
     Song *songs = calloc(SONGS, sizeof *songs);
     char ini_name[256] = "", cues[8][256];
     int ncue = 0, song_of[MAX_FILES], file_of[SONGS];
     int rc = CLIM_CONVERT_FAILED;
-    char path[4400], temp[4200], old[4200], dest[4200];
+    char path[4400];
     if (!src || !songs) { fail(out, "Out of memory."); goto done; }
     for (int s = 0; s < SONGS; s++) songs[s].loop_a = songs[s].loop_b = songs[s].start = songs[s].cue = -1;
 
     int n = scan(dir, src, ini_name, cues, &ncue, out);
     if (n < 0) goto done;
-    if (!n) { fail(out, "That folder has no WAV, MP3, FLAC or OGG files."); goto done; }
+    if (!n) { fail(out, "No WAV, MP3, FLAC or OGG files were found."); goto done; }
     if (ini_name[0]) {
         snprintf(path, sizeof path, "%s/%s", dir, ini_name);
         read_ini(path, songs);
@@ -754,44 +782,246 @@ int clim_convert_music(const char *dir, int replace,
         snprintf(path, sizeof path, "%s/%s", dir, cues[i]);
         if (!read_cue(path, src, n, song_of, songs, out)) goto done;
     }
+    if (!claim(job, replace, host, out)) { rc = CLIM_CONVERT_KEPT; goto done; }
 
-    pack_name(dir, out->pack, sizeof out->pack);
-    snprintf(dest, sizeof dest, "%s/%s", root, out->pack);
-    struct stat st;
-    int exists = lstat(dest, &st) == 0;
-    if (exists && !replace) {
-        fail(out, "A pack named \"%s\" is already installed.", out->pack);
-        rc = CLIM_CONVERT_EXISTS;
-        goto done;
-    }
-
-    /* Built aside and moved into place, so that a failure leaves no half pack and keeps the old one.
-     * '~' is in no pack's name (mods.c), so these two are never listed. */
-    snprintf(temp, sizeof temp, "%s/~convert", root);
-    snprintf(old, sizeof old, "%s/~old", root);
-    clim_mods_remove_tree(temp);
-    clim_mods_remove_tree(old);
-    if (clim_mkdir_p(temp) != 0) { fail(out, "The music folder could not be written to."); goto done; }
-    snprintf(path, sizeof path, "%s/music.ini", temp);
+    /* Built aside and moved into place, so that a failure leaves no half pack and keeps the old one. */
+    clim_mods_remove_tree(job->temp);
+    if (clim_mkdir_p(job->temp) != 0) { fail(out, "The music folder could not be written to."); goto done; }
+    snprintf(path, sizeof path, "%s/music.ini", job->temp);
     FILE *ini = fopen(path, "w");
     int ok = ini != NULL;
     if (!ok) fail(out, "The music folder could not be written to.");
     else fprintf(ini, "# Made by the music converter. Loop points are in seconds.\n");
     for (int s = 0; ok && s < SONGS; s++) {
-        if (progress) progress(ud, s, SONGS, src[file_of[s]].name);
-        ok = convert_one(dir, &src[file_of[s]], &songs[s], s, temp, ini, out);
+        if (host && host->progress) host->progress(host->ud, s, SONGS, src[file_of[s]].name);
+        ok = convert_one(dir, &src[file_of[s]], &songs[s], s, job->temp, ini, out);
     }
     if (ini && fclose(ini) != 0 && ok) { fail(out, "The converted files could not be written."); ok = 0; }
-    if (ok && exists && rename(dest, old) != 0) { fail(out, "The old pack could not be replaced."); ok = 0; }
-    if (ok && rename(temp, dest) != 0) {
-        if (exists && rename(old, dest) != 0) fail(out, "The new pack could not be installed; the old one is in %s.", old);
-        else fail(out, "The new pack could not be installed.");
-        ok = 0;
-    } else if (ok) clim_mods_remove_tree(old);
-    if (!ok) clim_mods_remove_tree(temp);
-    else rc = CLIM_CONVERT_OK;
+    if (ok) ok = install(job, job->temp, out);
+    if (ok) { out->converted = 1; rc = CLIM_CONVERT_OK; }
+    else clim_mods_remove_tree(job->temp);
 done:
     free(src);
     free(songs);
     return rc;
+}
+
+/* ---- archives ----------------------------------------------------------- */
+
+/* Unpack the music files and their notes, all into one folder. Only plain files are written, under their
+ * own names without any folders, so nothing an archive says can put a file elsewhere. */
+static int unpack(const char *path, const char *into, const ClimConvertHost *host, ClimConvert *out) {
+    struct archive *a = archive_read_new();
+    if (!a) { fail(out, "Out of memory."); return 0; }
+    archive_read_support_format_zip(a);
+    archive_read_support_format_7zip(a);
+    archive_read_support_format_rar(a);
+    archive_read_support_format_rar5(a);
+    /* so that names outside ASCII come out whole */
+    locale_t utf8 = newlocale(LC_CTYPE_MASK, "C.UTF-8", (locale_t)0), before = (locale_t)0;
+    if (utf8) before = uselocale(utf8);
+
+    int ok = 0, files = 0;
+    long long total = 0;
+    static uint8_t block[65536];
+    if (archive_read_open_filename(a, path, sizeof block) != ARCHIVE_OK) {
+        fail(out, "That is not a zip, 7z or rar archive that can be read.");
+        goto done;
+    }
+    for (;;) {
+        struct archive_entry *e;
+        int r = archive_read_next_header(a, &e);
+        if (r == ARCHIVE_EOF) break;
+        if (r < ARCHIVE_WARN) goto damaged;
+        const char *full = archive_entry_pathname_utf8(e);
+        if (!full) full = archive_entry_pathname(e);
+        if (!full || archive_entry_filetype(e) != AE_IFREG || strstr(full, "__MACOSX")) continue;
+        const char *name = full;
+        for (const char *p = full; *p; p++)
+            if (*p == '/' || *p == '\\') name = p + 1;
+        if (!name[0] || name[0] == '.') continue;
+        if (one_of(extension(name), "m4a aac mp4 alac opus wma aiff aif ape wv mpc mka mp2 ra au dsf mid midi vgm vgz spc gym")) {
+            fail(out, "\"%.60s\" is not a format this converter reads (WAV, MP3, FLAC or OGG).", name);
+            goto done;
+        }
+        if (!kind_of(name) && !one_of(extension(name), "cue") && strcasecmp(name, "music.ini")) continue;
+        if (archive_entry_is_encrypted(e)) { fail(out, "That archive needs a password, which is not supported."); goto done; }
+        if (++files > MAX_FILES) { fail(out, "There are far more than 23 music files."); goto done; }
+        if (strlen(name) > 250) { fail(out, "\"%.60s...\" has too long a name.", name); goto done; }
+        if (host && host->progress) host->progress(host->ud, files - 1, 0, name);
+
+        char dest[4600];
+        snprintf(dest, sizeof dest, "%s/%s", into, strcasecmp(name, "music.ini") ? name : "music.ini");
+        FILE *f = fopen(dest, "wbx");
+        if (!f) {
+            if (errno == EEXIST) fail(out, "The archive has two files named \"%.60s\".", name);
+            else fail(out, "\"%.60s\" could not be unpacked: %s.", name, strerror(errno));
+            goto done;
+        }
+        long long size = 0;
+        la_ssize_t got;
+        int written = 1;
+        while (written && (got = archive_read_data(a, block, sizeof block)) > 0) {
+            size += got;
+            total += got;
+            if (size > MAX_UNPACKED_FILE || total > MAX_UNPACKED) {
+                fclose(f);
+                fail(out, "That archive unpacks to far more than a music pack.");
+                goto done;
+            }
+            written = fwrite(block, 1, (size_t)got, f) == (size_t)got;
+        }
+        if (fclose(f) != 0) written = 0;
+        if (!written) { fail(out, "The archive could not be unpacked: %s.", strerror(errno)); goto done; }
+        if (got < 0) goto damaged;
+    }
+    ok = 1;
+    goto done;
+damaged:
+    fail(out, "That archive is damaged, or uses something this cannot read (%.120s).",
+         archive_error_string(a) ? archive_error_string(a) : "no detail");
+done:
+    archive_read_free(a);
+    if (utf8) { uselocale(before); freelocale(utf8); }
+    return ok;
+}
+
+/* The song id a "8F.wav" is named for, or -1. */
+static int named_id(const char *name) {
+    if (strlen(name) != 6 || !isxdigit((unsigned char)name[0]) || !isxdigit((unsigned char)name[1])) return -1;
+    int id = (int)strtol(name, NULL, 16);
+    return id >= FIRST_ID && id < FIRST_ID + SONGS && kind_of(name) == KIND_WAV ? id : -1;
+}
+
+/* Is the unpacked folder a pack the game can play as it stands? Nothing but WAVs within the game's limit,
+ * each named by id or by music.ini, and no .cue whose loop points would be lost. */
+static int ready_made(const char *dir) {
+    Source *src = calloc(MAX_FILES, sizeof *src);
+    Song *songs = calloc(SONGS, sizeof *songs);
+    char ini_name[256] = "", cues[8][256], path[4400];
+    int ncue = 0, ready = 0;
+    ClimConvert unused;
+    memset(&unused, 0, sizeof unused);
+    int n = src && songs ? scan(dir, src, ini_name, cues, &ncue, &unused) : -1;
+    if (n > 0 && !ncue) {
+        if (ini_name[0]) {
+            snprintf(path, sizeof path, "%s/%s", dir, ini_name);
+            read_ini(path, songs);
+        }
+        ready = 1;
+        for (int s = 0; s < SONGS; s++)          /* every file music.ini names is there, under that name */
+            if (songs[s].file[0]) {
+                int i = find_source(src, n, songs[s].file);
+                if (i < 0 || strcmp(src[i].name, songs[s].file)) ready = 0;
+            }
+        for (int i = 0; ready && i < n; i++) {
+            int listed = 0;
+            for (int s = 0; s < SONGS; s++) listed |= !strcmp(src[i].name, songs[s].file);
+            struct stat st;
+            snprintf(path, sizeof path, "%s/%s", dir, src[i].name);
+            if (src[i].kind != KIND_WAV || (!listed && named_id(src[i].name) < 0) ||
+                stat(path, &st) != 0 || st.st_size > MAX_WAV)
+                ready = 0;
+        }
+    }
+    free(src);
+    free(songs);
+    return ready;
+}
+
+/* Check each WAV of a ready-made pack, and give the id-named ones the spelling the game looks for. */
+static int tidy(const char *dir, ClimConvert *out) {
+    char names[MAX_FILES][256];
+    int n = 0, ok = 1;
+    DIR *d = opendir(dir);
+    if (!d) { fail(out, "The unpacked files could not be read."); return 0; }
+    struct dirent *ent;
+    while ((ent = readdir(d)) && n < MAX_FILES)
+        if (kind_of(ent->d_name) == KIND_WAV) snprintf(names[n++], 256, "%s", ent->d_name);
+    closedir(d);
+    Song songs[SONGS];
+    memset(songs, 0, sizeof songs);
+    char path[4400];
+    snprintf(path, sizeof path, "%s/music.ini", dir);
+    read_ini(path, songs);
+    for (int i = 0; ok && i < n; i++) {
+        Audio a;
+        snprintf(path, sizeof path, "%s/%s", dir, names[i]);
+        const char *why = decode(path, KIND_WAV, &a);
+        if (why) { fail(out, "\"%.60s\" %s.", names[i], why); return 0; }
+        free(a.pcm);
+        int id = named_id(names[i]), listed = 0;
+        for (int s = 0; s < SONGS; s++) listed |= !strcmp(names[i], songs[s].file);
+        if (id < 0 || listed) continue;
+        char want[4400];
+        snprintf(want, sizeof want, "%s/%02x.wav", dir, id);
+        struct stat st;
+        if (!strcmp(path, want)) continue;
+        if (lstat(want, &st) == 0 || rename(path, want) != 0) {
+            fail(out, "There are two files for song %02x.", id);
+            ok = 0;
+        }
+    }
+    return ok;
+}
+
+static int add_archive(Job *job, const char *path, int replace, const ClimConvertHost *host, ClimConvert *out) {
+    const char *part = strcasestr(path, ".part");
+    if (part && isdigit((unsigned char)part[5]) && !strcasecmp(extension(path), "rar")) {
+        fail(out, "An archive split into parts is not supported. Unpack it and add the folder.");
+        return CLIM_CONVERT_FAILED;
+    }
+    clim_mods_remove_tree(job->unpack);
+    if (clim_mkdir_p(job->unpack) != 0) {
+        fail(out, "The music folder could not be written to.");
+        return CLIM_CONVERT_FAILED;
+    }
+    int rc = CLIM_CONVERT_FAILED;
+    if (unpack(path, job->unpack, host, out)) {
+        if (!ready_made(job->unpack)) rc = convert_folder(job, job->unpack, replace, host, out);
+        else if (tidy(job->unpack, out)) {
+            if (!claim(job, replace, host, out)) rc = CLIM_CONVERT_KEPT;
+            else if (install(job, job->unpack, out)) rc = CLIM_CONVERT_OK;
+        }
+    }
+    clim_mods_remove_tree(job->unpack);
+    return rc;
+}
+
+/* One WAV goes in as it is (mods.c). */
+static int add_wav(Job *job, const char *path, int replace, const ClimConvertHost *host, ClimConvert *out) {
+    if (!claim(job, replace, host, out)) return CLIM_CONVERT_KEPT;
+    char id[CLIM_MOD_NAME], err[192] = "";
+    if (!clim_mods_install_music(path, id, sizeof id, err, sizeof err)) {
+        fail(out, "%s", err[0] ? err : "That file could not be installed.");
+        return CLIM_CONVERT_FAILED;
+    }
+    return CLIM_CONVERT_OK;
+}
+
+int clim_add_music(const char *path, int replace, const ClimConvertHost *host, ClimConvert *out) {
+    memset(out, 0, sizeof *out);
+    Job job;
+    memset(&job, 0, sizeof job);
+    if (!clim_mods_music_root(job.root, sizeof job.root) || clim_mkdir_p(job.root) != 0) {
+        fail(out, "The music folder could not be created.");
+        return CLIM_CONVERT_FAILED;
+    }
+    snprintf(job.temp, sizeof job.temp, "%s/~convert", job.root);
+    snprintf(job.old, sizeof job.old, "%s/~old", job.root);
+    snprintf(job.unpack, sizeof job.unpack, "%s/~unpack", job.root);
+
+    struct stat st;
+    if (stat(path, &st) != 0) { fail(out, "That file or folder could not be opened."); return CLIM_CONVERT_FAILED; }
+    int folder = S_ISDIR(st.st_mode);
+    pack_name(path, !folder, out->pack, sizeof out->pack);
+    if (folder) {
+        if (inside(path, job.root)) {
+            fail(out, "That folder is already an installed pack. Choose your own copy of the files.");
+            return CLIM_CONVERT_FAILED;
+        }
+        return convert_folder(&job, path, replace, host, out);
+    }
+    if (!strcasecmp(extension(path), "wav")) return add_wav(&job, path, replace, host, out);
+    return add_archive(&job, path, replace, host, out);
 }

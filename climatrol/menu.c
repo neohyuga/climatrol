@@ -87,10 +87,10 @@ void clim_menu_open(ClimMenu *m, const ClimLauncherCfg *cfg, const ClimMenuFacts
                     f->save_exists, 0);
         add_row(m, CLIM_ROW_MUSIC, "Music", cfg->music_on && cfg->music_pack[0] ? cfg->music_pack : "Off",
                 f->nmusic > 0, 0);
-        if (!f->no_dialogs) add_row(m, CLIM_ROW_MUSIC_ADD, "Add music...", "", 1, 0);
+        if (!f->no_dialogs) add_row(m, CLIM_ROW_MUSIC_ADD, "Add music from a file...", "", 1, 0);
         /* needs a folder dialog, which Android and the Switch lack */
         if (!f->no_dialogs && !f->android)
-            add_row(m, CLIM_ROW_MUSIC_CONVERT, "Convert music...", "", 1, 0);
+            add_row(m, CLIM_ROW_MUSIC_CONVERT, "Add music from a folder...", "", 1, 0);
         add_row(m, CLIM_ROW_INTEGER, "Integer scale", cfg->win.integer_scale ? "On" : "Off", 1, 0);
         if (f->show_fullscreen)
             add_row(m, CLIM_ROW_FULL, "Fullscreen", cfg->win.fullscreen ? "On" : "Off", 1, 0);

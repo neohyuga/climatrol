@@ -88,7 +88,7 @@ Climatrol stands on years of work by people who did it for the love of this game
 
 **The libraries**: [SDL](https://libsdl.org), Aaron Giles's [ymfm](https://github.com/aaronsgiles/ymfm), Andre
 Weissflog's [chips](https://github.com/floooh/chips), Sean Barrett's [stb](https://github.com/nothings/stb), David Reid's
-[dr_libs](https://github.com/mackron/dr_libs), the Noto fonts, and libnx.
+[dr_libs](https://github.com/mackron/dr_libs), [libarchive](https://libarchive.org), the Noto fonts, and libnx.
 
 And **SEGA** and the team who made Phantasy Star II in 1989. If this sends even a few people back to Algo, or
 helps show that the series is still loved, it has done its job.
@@ -113,5 +113,5 @@ affiliated with or endorsed by SEGA, and players supply their own ROM.
 
 The libraries it builds with keep their own licences (copies ship in each
 package's `LICENSES` folder): SDL3 (zlib), ymfm (BSD-3-Clause), floooh's
-`z80.h` (zlib), stb_truetype and stb_vorbis (MIT / public domain), dr_libs (public domain / MIT-0) and Noto Sans
-(SIL OFL 1.1).
+`z80.h` (zlib), stb_truetype and stb_vorbis (MIT / public domain), dr_libs (public domain / MIT-0), libarchive
+(BSD) and Noto Sans (SIL OFL 1.1).
