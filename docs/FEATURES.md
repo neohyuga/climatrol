@@ -26,7 +26,7 @@ holds: opened chests always tell, unopened ones show "?" until you switch them o
 a keyboard), which is remembered beside the save. Confirm zooms in, the directions move the zoomed map, the shoulder buttons
 (Page Up and Page Down) change floor, and Cancel closes it. The music keeps playing while the map is up.
 
-![The map of a dungeon floor, with the party, stairs, door and way out](images/10-dungeon-map.png)
+![The map of a dungeon floor, with the party, stairs, numbered chests and what they held](images/10-dungeon-map.png)
 
 ## Hours played and statistics
 
@@ -39,10 +39,10 @@ minutes. Counting starts with this version: older saves start from zero. The cou
 
 ## Save anywhere on the map
 
-The field menu has five new entries: **Map**, **Bestiary**, **Stats**, **Music** and, at the bottom, **Save**. The cursor wraps,
+The field menu has six new entries: **Map**, **Bestiary**, **Stats**, **Music**, **Load** and, at the bottom, **Save**. The cursor wraps,
 so Save is one press up from the top.
 
-![The field menu with Map, Bestiary, Stats and Save](images/03-field-menu.png)
+![The field menu with Map, Bestiary, Stats, Music, Load and Save](images/03-field-menu.png)
 
 Save in a town, out in the field or deep in a dungeon, using the game's own save slots, and Continue puts the
 party where it stood. (Not inside buildings, battles or scenes.)

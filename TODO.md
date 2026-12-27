@@ -32,8 +32,17 @@ Built 2026-12-26, tested by the owner (they work): archives. **Add music from a 
   folder dialog faked).
 - Zipping a converted pack for **Add music...** can hit that importer's caps (16 MiB a file, 64 MiB in all).
 
-Built, waiting for the owner's test: location in save details, hours played, stats screen. Tested by the owner: dungeon map,
+Tested by the owner: location in save details, hours played, stats screen, dungeon map,
 change music pack in game, Load in the menu (2026-12-26). Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, chest contents on the map, music pack converter.
+
+## Android test (2026-12-26, owner; device not recorded)
+- Works: the Curated pack (copied in with adb), switching music from the field menu (keeps the place in the song), Load from the field and a town.
+- Looks good: the launcher at 16:9 and 21:9, battle backgrounds at 21:9, the Stats screen, the Bestiary.
+- The music choice persists after a restart, and saves show their details.
+- Still to test: the dungeon map and chest list, and touch.
+
+## Switch test (2026-12-26, owner)
+- Works: the launcher, music packs (copied to mods/music), switching in the field menu, the choice persisting, battles and their backgrounds, Stats, Bestiary, save, load, save details, the dungeon map (zoom, floors, chest numbers, show/hide).
 
 ## Load in the field menu
 - Owner's choices (2026-12-26): its own row above Save, with the meseta window moved under the party panel to make room; "are you sure" after the slot; arrive as Continue does; field only.
@@ -64,9 +73,8 @@ change music pack in game, Load in the menu (2026-12-26). Order asked for, first
 - Owner's choices (2026-12-26): a numbered list in the panel; unopened chests hidden until switched on; opened ones tell what was in them; small numbers on the map, the size of the stair tags.
 - Numbers run top to bottom, then left to right, and restart on each floor. They are not the game's chest numbers.
 - All 80 treasures on the dungeon maps were compared, headless, with what the game's own chest code hands out.
-- Not tried on a gamepad, touch screen, Switch or Android. The gamepad names in the hint line come from reading the input code.
+- The owner tested the chest list on the Switch (2026-12-26); Android and touch are untried. The gamepad names in the hint line come from reading the input code.
 - `<save>.map` keeps the show/hide choice.
-- `docs/images/10-dungeon-map.png` shows the older, narrower panel.
 
 ## Music packs
 - The muting missed the channels a track drives in the sound driver's chord mode, stopped during a song's load and
@@ -78,8 +86,7 @@ change music pack in game, Load in the menu (2026-12-26). Order asked for, first
   time into the song; remembered as the launcher's setting. Checked headless with test packs and a copy of a save.
   The owner switched between Off and three packs (2026-12-26): it switches fine; the place in the song is a little off
   (the recordings differ, and there may be a small delay), which the owner accepts. No need to work on it.
-  Not checked: saving the choice (desktop, Switch), the APK and Switch builds. `docs/images/03-field-menu.png` does
-  not show the row yet.
+  The choice persists on the Switch and Android (owner, 2026-12-26). Not checked: saving it on the desktop.
 
 ## Battle backgrounds
 - One picture per style of place, 21 in all (`tools/make_backdrops.py`; the map-to-picture table is in `climatrol/backdrop.c`). Checked headless with forced battles, setting the level on a town save: not in real random encounters, in a technique's effects, or on a device.
@@ -114,7 +121,6 @@ change music pack in game, Load in the menu (2026-12-26). Order asked for, first
 - A sound effect the game queues twice between two driver runs can be dropped at 4x. That is left as the game wrote it (`clim_sound_tick`).
 
 ## Not run in a window or on a device
-- The redrawn launcher has not been run on the Switch or Android.
 - The ROG Ally X install (AppImage in Steam) has not been launched from Game Mode.
 - The launcher's mouse input (hover, click, right click back, wheel, `Back (Esc)`) and the `>>` button.
 - File-dialog installs, zip unpack, the Android URI copy, and a failed `pthread_create` were not exercised.

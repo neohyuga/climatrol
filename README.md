@@ -29,7 +29,7 @@ Named for the Climatrol, the weather-control machine of the Algo star system.
 - Highlighted gear upgrades and short item and technique descriptions.
 - Fast forward, your own music, gamepads, keyboard and touch controls.
 
-![The field menu with Map, Bestiary, Stats and Save](docs/images/03-field-menu.png)
+![The field menu with Map, Bestiary, Stats, Music, Load and Save](docs/images/03-field-menu.png)
 
 See [all the features, with screenshots](docs/FEATURES.md).
 
