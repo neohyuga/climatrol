@@ -17,19 +17,15 @@ int clim_wide_output_width(void);
 /* CLIM_WIDE_LOG=1: one line every two seconds about which screen is wide. */
 void clim_wide_note(unsigned long long frame);
 
-/* 1 when this frame's extra columns should come from the planes.
- * Field (Level) screens only, and not while paused, a script is running, or a demo is on.
- * A window leaves the map in the bars; clim_wide_dim_margins() is 1 then and the frame darkens
- * those columns. A Building (0x10) stays a centred 320: its map RAM past the room still holds the last town. */
+/* 1 when this frame's extra columns should come from the planes: the 320 view is showing the field's map
+ * (see clim_wide_update). A window leaves the map in the bars, at full brightness. */
 int clim_wide_use_planes(void);
 
-/* 1 when the margins of a field widescreen frame should be dimmed (a window is open or queued, and the
- * dim is held across the short gap the game leaves between two windows). */
-int clim_wide_dim_margins(void);
-
-/* Once per frame, before it is drawn: decide whether the bars are on. Turning them off is immediate. Turning
- * them on waits CLIM_WIDE_SETTLE frames, so a one-frame gap (pause, script, demo) does not flash the bars.
- * A window does not turn them off; it dims them, and that dim is held across the same gap. */
+/* Once per frame, before it is drawn: decide whether the bars are on. They follow the picture, not only the
+ * game's screen number, which changes while the old picture is still fading out and before the new one is
+ * drawn. They are on while the name table matches the map in RAM: they come on only on a field (Level)
+ * screen, and stay on through the fade that leaves it. A pause, script or demo turns them off at once, and
+ * they wait CLIM_WIDE_SETTLE frames after it, so a one-frame gap does not flash them. */
 #define CLIM_WIDE_SETTLE 8
 void clim_wide_update(void);
 
@@ -50,14 +46,19 @@ static inline int clim_wide_planes_for(int mode, int vdp_w, unsigned screen,
     return 1;
 }
 
-/* 1 when those bars should be dimmed: the field is wide and a window is open or still queued. */
-static inline int clim_wide_dim_for(int mode, int vdp_w, unsigned screen,
-                                   unsigned paused, unsigned window_index,
-                                   unsigned window_active, unsigned demo,
-                                   unsigned opened) {
-    if (!clim_wide_planes_for(mode, vdp_w, screen, paused, window_index, window_active, demo, opened))
-        return 0;
-    return window_index || opened;
+/* 1 when nothing but the screen itself decides: widescreen on, a 320 picture, no pause, script or demo. */
+static inline int clim_wide_quiet_for(int mode, int vdp_w, unsigned paused,
+                                      unsigned window_active, unsigned demo) {
+    return clim_wide_planes_for(mode, vdp_w, 0x0Cu, paused, 0, window_active, demo, 0);
+}
+
+/* Whether the bars are on this frame. seen and same are the points of the 320 view compared with the map
+ * reader and those that agree (both 0 when not quiet). shown is last frame's answer. Nine in ten must
+ * agree: a shop or an empty plane does not, and a door opening still does. Only a Level (0x0C) screen turns
+ * them on; a Building's (0x10) map RAM beyond a room holds the last town. */
+static inline int clim_wide_shows_for(unsigned screen, int shown, int same, int seen) {
+    if (!seen || same * 10 < seen * 9) return 0;
+    return screen == 0x0Cu || shown;
 }
 
 /* RunObject's sprite culling (the hook and the two compares in loc_3E4, see HOOKS and IMM_OVERRIDES in

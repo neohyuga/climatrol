@@ -70,7 +70,6 @@ void frame_run(void) {
         int planes = clim_wide_use_planes();
         vdp_margin_entry = planes ? clim_widemap_entry : NULL;
         int xoff = (out_w - w) / 2;
-        int right = out_w - w - xoff;
         /* The game's sprites are placed from its camera and kept only a little past the 320 view,
          * so the margins show the sprites it submits and the map the widemap reader draws. */
         vdp_view_x0 = planes ? -xoff : 0;
@@ -86,20 +85,7 @@ void frame_run(void) {
                 vdp_compose_line(&line, row + xoff, w);
                 clim_backdrop_line(&line, y, row, out_w, xoff);
             }
-            /* The centre 320 is the game's own picture, menu and all. Only the bars dim, and only while a
-             * field window is up, so the map stays put instead of turning black. */
-            if (clim_wide_dim_margins()) {
-                for (int x = 0; x < out_w; x++) {
-                    if (x >= xoff && x < xoff + w) continue;
-                    uint32_t p = row[x];
-                    unsigned r = ((p >> 16) & 255u) * 2u / 5u;
-                    unsigned g = ((p >> 8) & 255u) * 2u / 5u;
-                    unsigned b = (p & 255u) * 2u / 5u;
-                    row[x] = (p & 0xFF000000u) | (r << 16) | (g << 8) | b;
-                }
-            }
         }
-        (void)right;
         clim_desc_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
         clim_slotinfo_draw(frame_pixels + xoff, VDP_MAX_W, w, h);
         clim_picture_draw(frame_pixels + xoff, VDP_MAX_W, w, h);

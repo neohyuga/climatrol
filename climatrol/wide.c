@@ -1,17 +1,17 @@
 #include "wide.h"
 #include "m68k.h"
 #include "vdp.h"
+#include "widemap.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 
-/* game_screen is a byte. The other four are big-endian words. */
+/* game_screen is a byte. The others are big-endian words. */
 #define SCREEN_ADDR  0xF600u
 #define PAUSED_ADDR  0xF63Au
 #define WINDOW_ADDR  0xDE10u
 #define ACTIVE_ADDR  0xCD10u
 #define DEMO_ADDR    0xF750u
-#define OPENED_ADDR  0xDE04u   /* Windows_opened_num */
 
 static int mode;
 static int log_on = -1;
@@ -27,39 +27,40 @@ static unsigned word_at(unsigned addr) {
     return (unsigned)m68k_ram[addr] << 8 | m68k_ram[addr + 1];
 }
 
-static int raw_planes(void) {
-    return clim_wide_planes_for(mode, vdp_width(), m68k_ram[SCREEN_ADDR],
-                                word_at(PAUSED_ADDR), word_at(WINDOW_ADDR),
-                                word_at(ACTIVE_ADDR), word_at(DEMO_ADDR), word_at(OPENED_ADDR));
-}
+static int quiet_frames, shown;
 
-static int clear_frames, stable, dim_hold;
-
-static int raw_dim(void) {
-    return clim_wide_dim_for(mode, vdp_width(), m68k_ram[SCREEN_ADDR],
-                             word_at(PAUSED_ADDR), word_at(WINDOW_ADDR),
-                             word_at(ACTIVE_ADDR), word_at(DEMO_ADDR), word_at(OPENED_ADDR));
+/* Is the map in RAM the one on the screen? Compare a plane's name table with the map reader at a grid of
+ * points of the 320 view. *seen counts the points where either has a tile, *same those where they agree.
+ * Plane B (the background) is asked first: the game draws its windows into plane A, so a large menu would
+ * look like another picture there. Plane A is used only when B is a fixed picture and cannot be compared. */
+static void compare_map(int *same, int *seen) {
+    *same = *seen = 0;
+    for (int plane = 1; plane >= 0 && !*seen; plane--)
+        for (int y = 4; y < vdp_height(); y += 16)
+            for (int x = 4; x < 320; x += 16) {
+                int px, py;
+                vdp_plane_xy(plane, x, y, &px, &py);
+                int map = clim_widemap_entry(plane, x, y, px, py);
+                if (map < 0) continue;
+                int drawn = vdp_plane_entry(plane, px, py);
+                if (!(map & 0x7FF) && !(drawn & 0x7FF)) continue;
+                ++*seen;
+                if (map == drawn) ++*same;
+            }
 }
 
 void clim_wide_update(void) {
-    if (raw_planes()) {
-        if (clear_frames < 1000) clear_frames++;
-    } else {
-        clear_frames = 0;
-    }
-    stable = clear_frames >= CLIM_WIDE_SETTLE;
-    /* A menu that closes for one frame, between two of the game's windows, would otherwise flash the bars
-     * at full brightness. Hold the dim for the same settle the bars already use. */
-    if (stable && raw_dim()) dim_hold = CLIM_WIDE_SETTLE;
-    else if (dim_hold > 0) dim_hold--;
+    int quiet = clim_wide_quiet_for(mode, vdp_width(), word_at(PAUSED_ADDR),
+                                    word_at(ACTIVE_ADDR), word_at(DEMO_ADDR));
+    if (!quiet) quiet_frames = 0;
+    else if (quiet_frames < CLIM_WIDE_SETTLE) quiet_frames++;
+    int same = 0, seen = 0;
+    if (quiet_frames >= CLIM_WIDE_SETTLE) compare_map(&same, &seen);
+    shown = clim_wide_shows_for(m68k_ram[SCREEN_ADDR], shown, same, seen);
 }
 
 int clim_wide_use_planes(void) {
-    return stable;
-}
-
-int clim_wide_dim_margins(void) {
-    return stable && dim_hold > 0;
+    return shown;
 }
 
 int clim_wide_output_width(void) {
