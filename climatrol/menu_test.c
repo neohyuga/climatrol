@@ -87,6 +87,13 @@ int main(void) {
     clim_menu_move(&m, +1);
     expect("convert music", clim_menu_activate(&m, &cfg, &f), CLIM_ACT_CONVERT_MUSIC);
     clim_menu_move(&m, +1);
+    expect("battle detail row", row_id(&m), CLIM_ROW_BATTLE_DETAIL);
+    expect("battle detail off by default", cfg.battle_detail, 0);
+    clim_menu_activate(&m, &cfg, &f);
+    expect("battle detail on", cfg.battle_detail, 1);
+    clim_menu_adjust(&m, &cfg, &f, +1);
+    expect("battle detail off again", cfg.battle_detail, 0);
+    clim_menu_move(&m, +1);
     expect("integer row", row_id(&m), CLIM_ROW_INTEGER);
     clim_menu_activate(&m, &cfg, &f);
     expect("integer on", cfg.win.integer_scale, 1);

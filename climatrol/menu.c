@@ -91,6 +91,7 @@ void clim_menu_open(ClimMenu *m, const ClimLauncherCfg *cfg, const ClimMenuFacts
         /* needs a folder dialog, which Android and the Switch lack */
         if (!f->no_dialogs && !f->android)
             add_row(m, CLIM_ROW_MUSIC_CONVERT, "Add music from a folder...", "", 1, 0);
+        add_row(m, CLIM_ROW_BATTLE_DETAIL, "Battle sprite detail", cfg->battle_detail ? "On" : "Off", 1, 0);
         add_row(m, CLIM_ROW_INTEGER, "Integer scale", cfg->win.integer_scale ? "On" : "Off", 1, 0);
         if (f->show_fullscreen)
             add_row(m, CLIM_ROW_FULL, "Fullscreen", cfg->win.fullscreen ? "On" : "Off", 1, 0);
@@ -148,6 +149,8 @@ static int apply_cycle(ClimMenu *m, ClimLauncherCfg *cfg, const ClimMenuFacts *f
     int id = focused(m);
     if (id == CLIM_ROW_WIDE)
         cfg->widescreen = cycle_list(k_wide, 3, cfg->widescreen, dir);
+    else if (id == CLIM_ROW_BATTLE_DETAIL)
+        cfg->battle_detail = cfg->battle_detail ? 0 : 1;
     else if (id == CLIM_ROW_INTEGER)
         cfg->win.integer_scale = cfg->win.integer_scale ? 0 : 1;
     else if (id == CLIM_ROW_FULL)
@@ -190,6 +193,7 @@ int clim_menu_activate(ClimMenu *m, ClimLauncherCfg *cfg, const ClimMenuFacts *f
     case CLIM_ROW_NO: return CLIM_ACT_COPY_NO;
     case CLIM_ROW_WIDE:
     case CLIM_ROW_MUSIC:
+    case CLIM_ROW_BATTLE_DETAIL:
     case CLIM_ROW_INTEGER:
     case CLIM_ROW_FULL:
     case CLIM_ROW_OPACITY:

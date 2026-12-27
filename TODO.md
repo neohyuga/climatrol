@@ -42,12 +42,10 @@ The order was proposed by Claude. v0.4.0 (`docs/handoff/handoff-stage21.md`) wai
 2. Done (2026-12-27): clouds overhead on Motavia, outside and in towns (`climatrol/clouds.c`). No off switch.
    The owner tested 1 and 2 on the ROG Ally X: they work, and the clouds are nicely subtle. Android and Switch: the
    owner will test later.
-3. Done as a prototype (2026-12-27): more colour detail in Rolf's battle sprite, seen from behind
-   (`climatrol/battler.c`, off unless `CLIM_ROLF_PROTOTYPE=1`). The owner tried the sword and FOI: a clear
-   improvement. Gun not tested (none could be equipped).
-4. (`docs/handoff/handoff-stage24.md`) Fix the field menu's MST window: its right border is off the screen.
-   Perhaps move it slightly left.
-5. (`docs/handoff/handoff-stage24.md`) The same colour detail for the other playable characters' battle sprites.
+3. Done (2026-12-27): more colour detail in Rolf's battle sprite, seen from behind (`climatrol/battler.c`).
+4. Done (2026-12-27): the field menu's MST window shows its whole frame, one cell further left.
+5. Done (2026-12-27): the same colour detail for all eight characters' battle sprites. Off by default: "Battle
+   sprite detail" in the launcher's Settings. Not checked: using an item, the hit flash on its own.
 6. Docs: the latest features, testing, and screenshots where they have changed. Last, so it shows the items above.
 
 ## ROG Ally X test (2026-12-26 or 27, owner)

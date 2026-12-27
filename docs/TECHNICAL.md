@@ -92,7 +92,8 @@ unless widescreen is on, as below.
 `--fullscreen`, `--windowed` and `--scale N` (1 to 8) override the file for
 that run. `--help` prints the options.
 
-`config.ini` also holds `widescreen` (`off`, `16:9`, or `21:9`), `rom_path`,
+`config.ini` also holds `widescreen` (`off`, `16:9`, or `21:9`), `battle_detail` (`1`
+shades the party's battle sprites in more colour; off unless set), `rom_path`,
 `save_dir`, `music_on` and `music_pack`. A missing file, an unknown key or a value this port does not accept
 keeps that field at its default. Widescreen defaults to 16:9 and music to off. An empty `rom_path` means
 `climatrol.bin` in the data directory. An empty `save_dir` means the data directory.

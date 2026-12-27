@@ -10,6 +10,7 @@
 #include "userdir.h"
 #include "wincfg.h"
 #include "wide.h"
+#include "battler.h"
 #include "speed.h"
 #include "map.h"
 #include "musicscreen.h"
@@ -63,6 +64,7 @@ static void load_cfg(void) {
     clim_launcher_cfg_load(&cfg);
     wcfg = cfg.win;
     clim_wide_set(cfg.widescreen);
+    clim_battler_set(cfg.battle_detail);
     clim_touch_set_opacity(wcfg.touch_opacity / 100.f);
 }
 
@@ -796,6 +798,7 @@ static int boot_game(const char *rom, const char *save_explicit) {
     fprintf(stderr, "save: %s\n", sram_path);
     wcfg = cfg.win;
     clim_wide_set(cfg.widescreen);
+    clim_battler_set(cfg.battle_detail);
     clim_touch_set_opacity(wcfg.touch_opacity / 100.f);
     clim_speed_set(1);
     if (!clim_load(rom, sram_path)) {

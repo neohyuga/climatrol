@@ -58,6 +58,10 @@ static void apply_key(ClimLauncherCfg *c, const char *key, const char *val) {
         if (wide >= 0) c->widescreen = wide;
         return;
     }
+    if (!strcmp(key, "battle_detail")) {
+        if (parse_int(val, &n) && (n == 0 || n == 1)) c->battle_detail = n;
+        return;
+    }
     if (!strcmp(key, "rom_path")) {
         if (path_ok(val)) snprintf(c->rom_path, sizeof c->rom_path, "%s", val);
         return;
@@ -118,11 +122,11 @@ int clim_launcher_cfg_save(const ClimLauncherCfg *c) {
     if (wrote < 0 || (size_t)wrote >= sizeof path) return 0;
     wrote = snprintf(body, sizeof body,
                      "width=%d\nheight=%d\nfullscreen=%d\ninteger_scale=%d\ntouch_opacity=%d\nswap_buttons=%d\n"
-                     "widescreen=%s\nrom_path=%s\nsave_dir=%s\nmusic_on=%d\nmusic_pack=%s\n",
+                     "widescreen=%s\nbattle_detail=%d\nrom_path=%s\nsave_dir=%s\nmusic_on=%d\nmusic_pack=%s\n",
                      c->win.width, c->win.height, c->win.fullscreen ? 1 : 0,
                      c->win.integer_scale ? 1 : 0, c->win.touch_opacity,
                      c->win.swap_buttons ? 1 : 0,
-                     wide, c->rom_path, c->save_dir, c->music_on ? 1 : 0, c->music_pack);
+                     wide, c->battle_detail ? 1 : 0, c->rom_path, c->save_dir, c->music_on ? 1 : 0, c->music_pack);
     if (wrote < 0 || (size_t)wrote >= sizeof body) return 0;
     return clim_write_atomic(path, body, (size_t)wrote);
 }

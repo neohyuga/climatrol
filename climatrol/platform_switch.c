@@ -23,6 +23,7 @@
 #include "touch.h"
 #include "userdir.h"
 #include "wide.h"
+#include "battler.h"
 
 #include <SDL.h>
 #include <switch.h>
@@ -330,6 +331,7 @@ static int boot_game(const char *rom) {
     fprintf(stderr, "save: %s\n", sram_path);
     wide_on = cfg.widescreen != CLIM_WIDE_OFF;
     clim_wide_set(cfg.widescreen);
+    clim_battler_set(cfg.battle_detail);
     clim_speed_set(1);
     if (!clim_load(rom, sram_path)) {
         const char *why = clim_load_error();
@@ -351,6 +353,7 @@ int main(int argc, char **argv) {
 
     clim_launcher_cfg_load(&cfg);
     clim_wide_set(cfg.widescreen);
+    clim_battler_set(cfg.battle_detail);
     clim_touch_set_opacity(cfg.win.touch_opacity / 100.f);
 
     padConfigureInput(1, HidNpadStyleSet_NpadStandard);

@@ -1,7 +1,7 @@
 /* Headless front end: runs N frames with scripted buttons, writes PPM screenshots.
  *
  *   climatrol_headless rom.bin [--sram file] [--frames N] [--shot DIR] [--every K]
- *                 [--wide off|16:9|21:9] [--speed 1|2|4] [--music DIR]
+ *                 [--wide off|16:9|21:9] [--speed 1|2|4] [--music DIR] [--battle-detail]
  *                 [--battle FRAME[:FORMATION]]      force a battle at that frame (pictures only)
  *                 [--ram FRAME:FILE ...]             write the 64 KB of work RAM at that frame
  *                 [--poke FRAME:ADDR:BYTE ...]       set a byte of work RAM (hex) at that frame
@@ -17,6 +17,7 @@
 #include "run.h"
 #include "sound.h"
 #include "wide.h"
+#include "battler.h"
 #include "speed.h"
 #include "m68k.h"
 
@@ -171,6 +172,7 @@ int main(int argc, char **argv) {
             }
             clim_wide_set(m);
         }
+        else if (!strcmp(argv[i], "--battle-detail")) clim_battler_set(1);
         else if (!strcmp(argv[i], "--map") && i + 1 < argc && nmapkey < 32) {
             char b[16]; long at;
             if (sscanf(argv[++i], "%15[a-z]@%ld", b, &at) == 2) {
@@ -187,7 +189,7 @@ int main(int argc, char **argv) {
         } else rom = argv[i];
     }
     if (!rom) {
-        fprintf(stderr, "usage: climatrol_headless rom.bin [--wide off|16:9|21:9] [--speed 1|2|4] [--music DIR] [options]\n");
+        fprintf(stderr, "usage: climatrol_headless rom.bin [--wide off|16:9|21:9] [--speed 1|2|4] [--music DIR] [--battle-detail] [options]\n");
         return 2;
     }
     clim_music_set_folder(music_dir);

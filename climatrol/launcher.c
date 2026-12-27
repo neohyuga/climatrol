@@ -15,6 +15,7 @@
 #include "touch.h"
 #include "userdir.h"
 #include "wide.h"
+#include "battler.h"
 
 #ifndef CLIM_SWITCH
 #include <SDL3/SDL_dialog.h>
@@ -1124,6 +1125,7 @@ int clim_launcher_run(ClimLauncherCfg *cfg, ClimLauncherHost *host, char *save_o
 
         if (acted == CLIM_ACT_APPLY) {
             clim_wide_set(cfg->widescreen);
+            clim_battler_set(cfg->battle_detail);
             clim_touch_set_opacity(cfg->win.touch_opacity / 100.f);
 #if !defined(__ANDROID__) && !defined(CLIM_SWITCH)
             SDL_SetWindowFullscreen(host->win, cfg->win.fullscreen);

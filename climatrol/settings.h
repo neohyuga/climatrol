@@ -10,6 +10,7 @@
 typedef struct {
     ClimWindow win;
     int widescreen;                 /* CLIM_WIDE_OFF, CLIM_WIDE_16_9, or CLIM_WIDE_21_9 */
+    int battle_detail;              /* 0 or 1: the party's battle sprites shaded (battler.h) */
     char rom_path[CLIM_CFG_PATH];   /* empty: the data directory's climatrol.bin */
     char save_dir[CLIM_CFG_PATH];   /* empty: the XDG data directory, or the app files directory */
     int music_on;                   /* 0 or 1. Off applies no pack, even if one is chosen. */

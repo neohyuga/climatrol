@@ -28,7 +28,8 @@ enum {
     CLIM_ROW_BUTTONS,
     CLIM_ROW_YES,
     CLIM_ROW_NO,
-    CLIM_ROW_MUSIC_CONVERT
+    CLIM_ROW_MUSIC_CONVERT,
+    CLIM_ROW_BATTLE_DETAIL
 };
 
 enum {
@@ -48,7 +49,7 @@ enum {
 
 #define CLIM_MENU_PACKS 8
 
-#define CLIM_MENU_ROWS 12
+#define CLIM_MENU_ROWS 16
 
 typedef struct {
     int id;
