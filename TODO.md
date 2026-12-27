@@ -35,11 +35,25 @@ Built 2026-12-26, tested by the owner (they work): archives. **Add music from a 
 Tested by the owner: location in save details, hours played, stats screen, dungeon map,
 change music pack in game, Load in the menu (2026-12-26). Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, chest contents on the map, music pack converter.
 
+## Asked for by the owner (2026-12-27), in order of priority
+The order was proposed by Claude. v0.4.0 (`docs/handoff/handoff-stage21.md`) waits until these are done.
+1. Widescreen polish (`docs/handoff/handoff-stage22.md`): going into or out of houses, shops and towns, the side areas
+   show glitches for a few milliseconds where they should be black. The dim side bars are inconsistent; perhaps
+   get rid of them.
+2. Clouds overhead on Motavia, like the pipes in the dungeons: transparent, in towns too.
+3. More colour detail in the player's battle sprites (seen from behind). The new pixels may look off, so a
+   prototype for Rolf first.
+4. Docs: the latest features, testing, and screenshots where they have changed. Last, so it shows the items above.
+
+## ROG Ally X test (2026-12-26 or 27, owner)
+- Works from Steam Game Mode: the launcher, widescreen and integer scale, loading from the title screen and the field
+  menu, 16:9, Stats, Bestiary, changing music, quitting with SELECT+START, battles and their backgrounds.
+
 ## Android test (2026-12-26, owner; device not recorded)
 - Works: the Curated pack (copied in with adb), switching music from the field menu (keeps the place in the song), Load from the field and a town.
 - Looks good: the launcher at 16:9 and 21:9, battle backgrounds at 21:9, the Stats screen, the Bestiary.
 - The music choice persists after a restart, and saves show their details.
-- Still to test: the dungeon map and chest list, and touch.
+- The dungeon map, the chest list and all touch controls work (tested later the same day).
 
 ## Switch test (2026-12-26, owner)
 - Works: the launcher, music packs (copied to mods/music), switching in the field menu, the choice persisting, battles and their backgrounds, Stats, Bestiary, save, load, save details, the dungeon map (zoom, floors, chest numbers, show/hide).
@@ -73,7 +87,7 @@ change music pack in game, Load in the menu (2026-12-26). Order asked for, first
 - Owner's choices (2026-12-26): a numbered list in the panel; unopened chests hidden until switched on; opened ones tell what was in them; small numbers on the map, the size of the stair tags.
 - Numbers run top to bottom, then left to right, and restart on each floor. They are not the game's chest numbers.
 - All 80 treasures on the dungeon maps were compared, headless, with what the game's own chest code hands out.
-- The owner tested the chest list on the Switch (2026-12-26); Android and touch are untried. The gamepad names in the hint line come from reading the input code.
+- The owner tested the chest list on the Switch (2026-12-26); it works on Android, with touch, too. The gamepad names in the hint line come from reading the input code.
 - `<save>.map` keeps the show/hide choice.
 
 ## Music packs
@@ -121,14 +135,8 @@ change music pack in game, Load in the menu (2026-12-26). Order asked for, first
 - A sound effect the game queues twice between two driver runs can be dropped at 4x. That is left as the game wrote it (`clim_sound_tick`).
 
 ## Not run in a window or on a device
-- The ROG Ally X install (AppImage in Steam) has not been launched from Game Mode.
 - The launcher's mouse input (hover, click, right click back, wheel, `Back (Esc)`) and the `>>` button.
 - File-dialog installs, zip unpack, the Android URI copy, and a failed `pthread_create` were not exercised.
 
 ## Saves
 - `tools/checkstock.py` in the retranslation repo does not run on Linux (it calls the assembler by a Windows path).
-
-## Switch
-- Profile the game's own time per frame. At 1020 MHz it averages 15.3 ms (worst 19.7) against a 16.7 ms budget, so the port needs the 1785 MHz boost (8.6 ms average) to hold 60 fps and keep the audio fed. Headless desktop is about 0.9 ms, so a profile on hardware or an aarch64 build may show something that is cheap on x86 (the recompiled 68000 blocks, the VDP line renderer, ymfm, the 53267 Hz to 48000 Hz resample). If the work falls near 10 ms at 1020 MHz, the boost can go (battery). Logs: `debug/perf-old.log` (1785 MHz) and `debug/perf.log` (1020 MHz, `noboost` file). An in-between clock (1224 or 1581 MHz) is untried.
-- The on-screen game pad is not built.
-- A forwarder NSP, so the game opens from the home screen, is not built.
