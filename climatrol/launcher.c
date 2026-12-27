@@ -403,7 +403,7 @@ static int choices_of(const ClimMenuRow *r, const char *out[3]) {
         out[n++] = "Off";
         out[n++] = "16:9";
         out[n++] = "21:9";
-    } else if (r->id == CLIM_ROW_INTEGER || r->id == CLIM_ROW_FULL) {
+    } else if (r->id == CLIM_ROW_BATTLE_DETAIL || r->id == CLIM_ROW_INTEGER || r->id == CLIM_ROW_FULL) {
         out[n++] = "On";
         out[n++] = "Off";
     } else if (r->id == CLIM_ROW_BUTTONS) {
