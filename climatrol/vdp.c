@@ -196,6 +196,7 @@ const uint16_t *vdp_plane_a_override;
 const uint8_t *vdp_sprite_hidden;
 const VdpSpriteArt *vdp_sprite_art;
 const uint8_t *const *vdp_tile_art;
+int vdp_sprite_want_tiles;
 const VdpCellArt *vdp_plane_a_art;
 const VdpCellArt *vdp_plane_b_art;
 const uint8_t *vdp_plane_a_flags;
@@ -394,7 +395,7 @@ static void render_sprites(int y, uint8_t *out, uint8_t *who, uint8_t *own, uint
                 uint16_t tile = (uint16_t)((attr & 0x07FF) + (tx >> 3) * vs + (ty >> 3));
                 uint16_t e = (uint16_t)((attr & 0xE000) | (tile & 0x07FF));   /* flips already applied */
                 uint8_t p = tile_pixel(e, tx & 7, ty & 7);
-                if (vdp_sprite_art || vdp_tile_art) {
+                if (vdp_sprite_art || vdp_tile_art || vdp_sprite_want_tiles) {
                     /* a mod's pictures are about: what the game can read (the collision flag) goes by its
                      * own pixels as ever; what is shown goes by the pictures, the first drawn in front */
                     if (p) {

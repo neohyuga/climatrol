@@ -121,6 +121,8 @@ extern const VdpSpriteArt *vdp_sprite_art;
  * tile is stored: 0 nothing, 1-15 a colour of the sprite's own palette line, 255 the tile's own). A sprite with
  * vdp_sprite_art set shows that instead. Display only, as vdp_sprite_art. */
 extern const uint8_t *const *vdp_tile_art;
+/* 1: fill VdpLine's sprite_tile with no pictures about (battler.c). */
+extern int vdp_sprite_want_tiles;
 /* Other pictures for cells of a plane (a mod's: the party standing in battle, a story panel). NULL, or
  * 32 x 64 entries by the name table's cell; where `px` is set the cell shows those 64 pixels (0 nothing,
  * 1-15 a colour, 255 the game's own pixel) with `attr` (the palette line << 4, $80 priority). Plane B's is
