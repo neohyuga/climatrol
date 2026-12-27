@@ -33,7 +33,7 @@ static int quiet_frames, shown;
  * points of the 320 view. *seen counts the points where either has a tile, *same those where they agree.
  * Plane B (the background) is asked first: the game draws its windows into plane A, so a large menu would
  * look like another picture there. Plane A is used only when B is a fixed picture and cannot be compared. */
-static void compare_map(int *same, int *seen) {
+void clim_wide_compare_map(int *same, int *seen) {
     *same = *seen = 0;
     for (int plane = 1; plane >= 0 && !*seen; plane--)
         for (int y = 4; y < vdp_height(); y += 16)
@@ -55,7 +55,7 @@ void clim_wide_update(void) {
     if (!quiet) quiet_frames = 0;
     else if (quiet_frames < CLIM_WIDE_SETTLE) quiet_frames++;
     int same = 0, seen = 0;
-    if (quiet_frames >= CLIM_WIDE_SETTLE) compare_map(&same, &seen);
+    if (quiet_frames >= CLIM_WIDE_SETTLE) clim_wide_compare_map(&same, &seen);
     shown = clim_wide_shows_for(m68k_ram[SCREEN_ADDR], shown, same, seen);
 }
 

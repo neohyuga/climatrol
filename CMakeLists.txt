@@ -56,7 +56,7 @@ endif()
 find_package(Threads REQUIRED)
 find_package(ZLIB REQUIRED)
 
-add_library(clim_hw STATIC climatrol/bus.c climatrol/vdp.c climatrol/sound.c climatrol/psg.c climatrol/frame.c climatrol/run.c climatrol/userdir.c climatrol/wide.c climatrol/widemap.c climatrol/speed.c climatrol/z80_impl.c
+add_library(clim_hw STATIC climatrol/bus.c climatrol/vdp.c climatrol/sound.c climatrol/psg.c climatrol/frame.c climatrol/run.c climatrol/userdir.c climatrol/wide.c climatrol/widemap.c climatrol/clouds.c climatrol/clouds_art.c climatrol/speed.c climatrol/z80_impl.c
   climatrol/music.c climatrol/patch.c ${CLIM_DELTA} climatrol/desc.c climatrol/picture.c climatrol/backdrop.c ${CLIM_BACKDROP_ART} climatrol/slotinfo.c climatrol/places.c climatrol/mapdata.c climatrol/map.c ${CLIM_MAP_AT} ${CLIM_DESC} climatrol/slots.c climatrol/bestiary.c climatrol/stats.c climatrol/statscreen.c climatrol/musicscreen.c climatrol/mods.c
   climatrol/ym2612.cpp ${YMFM_DIR}/ymfm_opn.cpp ${YMFM_DIR}/ymfm_adpcm.cpp ${YMFM_DIR}/ymfm_ssg.cpp ${YMFM_DIR}/ymfm_misc.cpp)
 target_include_directories(clim_hw PRIVATE ${YMFM_DIR} ${CHIPS_DIR})
@@ -91,6 +91,10 @@ target_compile_options(clim_padmap_test PRIVATE ${WARN})
 add_executable(clim_widemap_test climatrol/widemap_test.c climatrol/widemap.c)
 target_include_directories(clim_widemap_test PRIVATE climatrol)
 target_compile_options(clim_widemap_test PRIVATE ${WARN})
+
+add_executable(clim_clouds_test climatrol/clouds_test.c climatrol/clouds_art.c)
+target_include_directories(clim_clouds_test PRIVATE climatrol)
+target_compile_options(clim_clouds_test PRIVATE ${WARN})
 
 add_executable(clim_wide_test climatrol/wide_test.c)
 target_include_directories(clim_wide_test PRIVATE climatrol)

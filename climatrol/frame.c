@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include "backdrop.h"
+#include "clouds.h"
 
 #include "bus.h"
 #include "frame.h"
@@ -47,6 +48,7 @@ void frame_run(void) {
     if (!hidden) {
         clim_wide_update();
         clim_backdrop_frame();
+        clim_clouds_frame();
     }
     vdp.in_vblank = 0;
     if (hidden) {
@@ -58,6 +60,7 @@ void frame_run(void) {
             vdp_render_line(y, &line);
             vdp_compose_line(&line, &frame_pixels[y * VDP_MAX_W], w);
             clim_backdrop_line(&line, y, &frame_pixels[y * VDP_MAX_W], w, 0);
+            clim_clouds_line(&line, y, &frame_pixels[y * VDP_MAX_W], 0, w);
         }
         clim_desc_draw(frame_pixels, VDP_MAX_W, w, h);
         clim_slotinfo_draw(frame_pixels, VDP_MAX_W, w, h);
@@ -80,10 +83,13 @@ void frame_run(void) {
             uint32_t *row = &frame_pixels[y * VDP_MAX_W];
             uint32_t border = vdp_color(line.backdrop);
             for (int x = 0; x < out_w; x++) row[x] = border;
-            if (planes) vdp_compose_line(&line, row, out_w);
-            else {
+            if (planes) {
+                vdp_compose_line(&line, row, out_w);
+                clim_clouds_line(&line, y, row, -xoff, out_w);
+            } else {
                 vdp_compose_line(&line, row + xoff, w);
                 clim_backdrop_line(&line, y, row, out_w, xoff);
+                clim_clouds_line(&line, y, row + xoff, 0, w);
             }
         }
         clim_desc_draw(frame_pixels + xoff, VDP_MAX_W, w, h);

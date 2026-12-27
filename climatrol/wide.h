@@ -21,6 +21,9 @@ void clim_wide_note(unsigned long long frame);
  * (see clim_wide_update). A window leaves the map in the bars, at full brightness. */
 int clim_wide_use_planes(void);
 
+/* How well the screen matches the map in RAM: *seen points of the 320 view compared, *same agreeing. */
+void clim_wide_compare_map(int *same, int *seen);
+
 /* Once per frame, before it is drawn: decide whether the bars are on. They follow the picture, not only the
  * game's screen number, which changes while the old picture is still fading out and before the new one is
  * drawn. They are on while the name table matches the map in RAM: they come on only on a field (Level)
