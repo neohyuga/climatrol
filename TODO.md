@@ -37,11 +37,12 @@ change music pack in game, Load in the menu (2026-12-26). Order asked for, first
 
 ## Asked for by the owner (2026-12-27), in order of priority
 The order was proposed by Claude. v0.4.0 (`docs/handoff/handoff-stage21.md`) waits until these are done.
-1. Widescreen polish (`docs/handoff/handoff-stage22.md`): going into or out of houses, shops and towns, the side areas
-   show glitches for a few milliseconds where they should be black. The dim side bars are inconsistent; perhaps
-   get rid of them.
-2. Clouds overhead on Motavia, like the pipes in the dungeons: transparent, in towns too.
-3. More colour detail in the player's battle sprites (seen from behind). The new pixels may look off, so a
+1. Done (2026-12-27): widescreen polish. The sides no longer show the map beside a black screen going into or out of
+   a shop, and a menu no longer dims them.
+2. Done (2026-12-27): clouds overhead on Motavia, outside and in towns (`climatrol/clouds.c`). No off switch.
+   The owner tested 1 and 2 on the ROG Ally X: they work, and the clouds are nicely subtle. Android and Switch: the
+   owner will test later.
+3. (`docs/handoff/handoff-stage23.md`) More colour detail in the player's battle sprites (seen from behind). The new pixels may look off, so a
    prototype for Rolf first.
 4. Docs: the latest features, testing, and screenshots where they have changed. Last, so it shows the items above.
 
