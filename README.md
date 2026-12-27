@@ -26,6 +26,8 @@ Named for the Climatrol, the weather-control machine of the Algo star system.
 - A **Bestiary** of every enemy you have met, with its stats and animated pictures.
 - **ExcalZ's English retranslation** with FlamePurge's *Improvement*, including its rebalance.
 - **Battle backgrounds** for each kind of place, in place of the empty grid.
+- **Clouds** drifting over Motavia, outside and in its towns.
+- Optional **battle sprite detail**: more shading on the party as they fight.
 - Highlighted gear upgrades and short item and technique descriptions.
 - Fast forward, your own music, gamepads, keyboard and touch controls.
 
@@ -100,6 +102,7 @@ changed, or your work handled differently, please open an issue.
 
 - [Features](docs/FEATURES.md): the full tour.
 - [Building from source](docs/BUILDING.md): requirements, steps and packages.
+- [Testing](docs/TESTERS.md): what has been tried on which device, and how to report a problem.
 - [Technical notes](docs/TECHNICAL.md): the port, launcher, widescreen, Android and AppImage details.
 - [PSIV Recomp](docs/PSIV_RECOMP.md): the upstream README this project started from, and the repository layout.
 

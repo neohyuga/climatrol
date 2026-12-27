@@ -116,7 +116,7 @@ the game. It scales in whole pixels with the window, and a page widens to show l
 them from the left only when the screen is too narrow.
 
 Main has Start game, Widescreen, Settings, and Quit. Settings has the ROM, the save folder, Music (Off or an
-installed pack), Add music from a file and from a folder (`climatrol/convert.c`), integer scale, fullscreen on the desktop, touch opacity when a touchscreen is
+installed pack), Add music from a file and from a folder (`climatrol/convert.c`), battle sprite detail, integer scale, fullscreen on the desktop, touch opacity when a touchscreen is
 present, and the version and credits. Arrows move. Enter or C confirms. Esc or X goes back. A pad uses the
 same faces as the game: south goes back, east confirms. A tap selects a row. Back from Settings goes to
 Main. Back from Main quits on the desktop. On Android it saves and moves the app to the background.
@@ -174,6 +174,14 @@ the camera. While a widescreen field frame is shown, `clim_cull_x`,
 `IMM_OVERRIDES` in `tools/emit.py`) measure the object from the camera as a
 signed distance and widen the limits to the bars. With widescreen off they
 return the shipped numbers. Changing the tables needs `python tools/emit.py`.
+
+## Clouds and battle sprite detail
+
+Both are drawn by the port over the composed picture, only read the game's memory and keep no game art.
+`climatrol/clouds.c` makes its pattern from noise and tints the lines on Motavia and in its towns.
+`climatrol/battler.c` finds each party member's sprite pixels by their art tiles, sorts them into hair, armour,
+cloth and skin by palette colour (a table for each character), and shades each run as a rounded form. It is the
+`battle_detail` setting; `climatrol_headless --battle-detail` turns it on for a test.
 
 ## Fast forward
 

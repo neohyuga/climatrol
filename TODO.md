@@ -46,7 +46,8 @@ The order was proposed by Claude. v0.4.0 (`docs/handoff/handoff-stage21.md`) wai
 4. Done (2026-12-27): the field menu's MST window shows its whole frame, one cell further left.
 5. Done (2026-12-27): the same colour detail for all eight characters' battle sprites. Off by default: "Battle
    sprite detail" in the launcher's Settings. Not checked: using an item, the hit flash on its own.
-6. Docs: the latest features, testing, and screenshots where they have changed. Last, so it shows the items above.
+6. Done (2026-12-27): docs. Features, technical notes, `docs/TESTERS.md` (now Climatrol's own) and screenshots.
+   Next: v0.4.0 (`docs/handoff/handoff-stage21.md`).
 
 ## ROG Ally X test (2026-12-26 or 27, owner)
 - Works from Steam Game Mode: the launcher, widescreen and integer scale, loading from the title screen and the field

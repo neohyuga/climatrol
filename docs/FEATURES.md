@@ -11,10 +11,17 @@ tower over the battle grid. It works with a keyboard, a gamepad, a mouse or touc
 
 ## Widescreen, 16:9 or 21:9
 
-Towns, the world maps and dungeons show more of the map, and nothing is stretched. Battles, menus, cutscenes and
-the insides of buildings keep the original width.
+Towns, the world maps and dungeons show more of the map, and nothing is stretched. Menus, cutscenes and the insides
+of buildings keep the original width, and battles keep it too, with their background filling the sides.
+
+![A town on Motavia in 21:9, with clouds overhead](images/01-widescreen-town-21x9.png)
 
 ![A dungeon in 21:9](images/02-widescreen-dungeon-21x9.png)
+
+## Clouds over Motavia
+
+Thin clouds drift overhead on Motavia, outside and in its towns. They pass over the map and the people, under the
+game's windows, and dim with the light. They are made by the port, not taken from the game.
 
 ## Dungeon maps
 
@@ -85,6 +92,14 @@ towers, the dams, the labs, the satellite and the old places of Dezolis. It foll
 The last battle keeps the game's own picture.
 
 ![A battle on the plains of Motavia](images/09-battle.png)
+
+## Battle sprite detail
+
+**Settings** in the launcher, **Battle sprite detail**: all eight of the party get more shading in battle, with
+strands in their hair and light on armour, cloth and skin. It is worked out as the game runs from the colours
+already on screen. It is off unless you turn it on.
+
+![Both parties of four, each shown with the detail off and then on](images/12-battle-sprite-detail.png)
 
 ## Save slots that say more
 
