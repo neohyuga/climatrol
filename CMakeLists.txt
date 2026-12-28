@@ -147,8 +147,9 @@ target_compile_options(clim_cycle_test PRIVATE ${WARN})
 
 # The game: SDL3 window, input, pacing, saves.
 # Android's SDL activity loads libmain.so and calls SDL_main. Desktop stays an executable.
+# The version shown: the release tag ("v0.4.0"), "+N" for N commits after it, or the commit in a clone without tags.
 execute_process(
-  COMMAND git rev-parse --short=12 HEAD
+  COMMAND git describe --tags --match "v[0-9]*" --always
   WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
   OUTPUT_VARIABLE CLIM_GIT_REV
   OUTPUT_STRIP_TRAILING_WHITESPACE
@@ -157,6 +158,7 @@ execute_process(
 if(NOT CLIM_GIT_RC EQUAL 0 OR NOT CLIM_GIT_REV)
   set(CLIM_GIT_REV "dev")
 endif()
+string(REGEX REPLACE "-([0-9]+)-g[0-9a-f]+$" "+\\1" CLIM_GIT_REV "${CLIM_GIT_REV}")
 
 if(NINTENDO_SWITCH)
   # Homebrew .nro (devkitA64 + libnx + switch-sdl2): packaging/build-switch.sh builds the climatrol_switch target.

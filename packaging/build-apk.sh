@@ -53,7 +53,9 @@ for lic in "$ROOT/LICENSE" "$SDL_SRC/LICENSE.txt" "$ROOT/third_party/chips/LICEN
   fi
 done
 
-VERSION=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo local)
+# As CMakeLists.txt: the release tag, "+N" for N commits after it.
+VERSION=$(git -C "$ROOT" describe --tags --match 'v[0-9]*' --always 2>/dev/null || echo local)
+VERSION=$(printf %s "$VERSION" | sed -E 's/-([0-9]+)-g[0-9a-f]+$/+\1/')
 if [ -z "${VERSION_CODE:-}" ]; then
   VERSION_CODE=$(date -u +%y%m%d%H)
   LAST=$(cat "$OUT/last-version-code" 2>/dev/null || echo 0)
