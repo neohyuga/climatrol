@@ -57,6 +57,10 @@ void frame_run(void) {
         /* run the game's frame only */
     } else if (!out_w) {
         /* Widescreen off: the same 320-wide (or 256-wide) picture as before. */
+        /* A wide frame earlier leaves the view starting left of the screen: put it back. */
+        vdp_view_x0 = 0;
+        vdp_view_w = w;
+        vdp_margin_entry = NULL;
         for (int y = 0; y < h; y++) {
             vdp.line = y;
             vdp_render_line(y, &line);
