@@ -36,18 +36,19 @@ Tested by the owner: location in save details, hours played, stats screen, dunge
 change music pack in game, Load in the menu (2026-12-26). Order asked for, first to last: dungeon map, hours played, stats screen (those two together), change music pack in game, Load in the menu, chest contents on the map, music pack converter.
 
 ## Asked for by the owner (2026-12-27), in order of priority
-The order was proposed by Claude. v0.4.0 (`docs/handoff/handoff-stage21.md`) waits until these are done.
+The order was proposed by Claude. All six are done, and v0.4.0 is released.
 1. Done (2026-12-27): widescreen polish. The sides no longer show the map beside a black screen going into or out of
    a shop, and a menu no longer dims them.
 2. Done (2026-12-27): clouds overhead on Motavia, outside and in towns (`climatrol/clouds.c`). No off switch.
-   The owner tested 1 and 2 on the ROG Ally X: they work, and the clouds are nicely subtle. Android and Switch: the
-   owner will test later.
+   The owner tested 1 and 2 on the ROG Ally X: they work, and the clouds are nicely subtle. On Android and Switch
+   the owner tested the clouds, the widescreen fix and Battle sprite detail (2026-12-28): they work.
 3. Done (2026-12-27): more colour detail in Rolf's battle sprite, seen from behind (`climatrol/battler.c`).
 4. Done (2026-12-27): the field menu's MST window shows its whole frame, one cell further left.
 5. Done (2026-12-27): the same colour detail for all eight characters' battle sprites. Off by default: "Battle
    sprite detail" in the launcher's Settings. Not checked: using an item, the hit flash on its own.
 6. Done (2026-12-27): docs. Features, technical notes, `docs/TESTERS.md` (now Climatrol's own) and screenshots.
-   Next: v0.4.0 (`docs/handoff/handoff-stage21.md`).
+
+v0.4.0 released (2026-12-27): tag `v0.4.0` on `e23b5b8`, a pre-release on neohyuga/climatrol, source only.
 
 ## ROG Ally X test (2026-12-26 or 27, owner)
 - Works from Steam Game Mode: the launcher, widescreen and integer scale, loading from the title screen and the field
