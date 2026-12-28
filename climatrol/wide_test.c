@@ -22,7 +22,7 @@ int main(void) {
     expect("sega", clim_wide_planes_for(CLIM_WIDE_16_9, 320, 0x00, 0, 0, 0, 0, 0), 0);
     expect("paused", clim_wide_planes_for(CLIM_WIDE_16_9, 320, 0x0C, 1, 0, 0, 0, 0), 0);
     expect("window queued keeps the map", clim_wide_planes_for(CLIM_WIDE_16_9, 320, 0x0C, 0, 8, 0, 0, 0), 1);
-    expect("active", clim_wide_planes_for(CLIM_WIDE_16_9, 320, 0x0C, 0, 0, 1, 0, 0), 0);
+    expect("a text box keeps the map", clim_wide_planes_for(CLIM_WIDE_16_9, 320, 0x0C, 0, 0, 1, 0, 0), 1);
     expect("demo", clim_wide_planes_for(CLIM_WIDE_16_9, 320, 0x10, 0, 0, 0, 1, 0), 0);
     expect("windows up keeps the map", clim_wide_planes_for(CLIM_WIDE_16_9, 320, 0x0C, 0, 0, 0, 0, 1), 1);
     expect("h32", clim_wide_planes_for(CLIM_WIDE_16_9, 256, 0x0C, 0, 0, 0, 0, 0), 0);
@@ -34,7 +34,7 @@ int main(void) {
     expect("a few changed tiles", clim_wide_shows_for(0x0C, 1, 92, 100), 1);
     expect("another picture", clim_wide_shows_for(0x0C, 1, 50, 100), 0);
     expect("quiet", clim_wide_quiet_for(CLIM_WIDE_16_9, 320, 0, 0, 0), 1);
-    expect("not quiet in a script", clim_wide_quiet_for(CLIM_WIDE_16_9, 320, 0, 1, 0), 0);
+    expect("quiet with a text box", clim_wide_quiet_for(CLIM_WIDE_16_9, 320, 0, 1, 0), 1);
     expect("48px left of the camera", clim_cull_screen_x(1000 - 48, 1000, 0, 0), 0x80 - 48);
     {
         int xoff = (400 - 320) / 2;

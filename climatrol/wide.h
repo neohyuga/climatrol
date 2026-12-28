@@ -27,29 +27,32 @@ void clim_wide_compare_map(int *same, int *seen);
 /* Once per frame, before it is drawn: decide whether the bars are on. They follow the picture, not only the
  * game's screen number, which changes while the old picture is still fading out and before the new one is
  * drawn. They are on while the name table matches the map in RAM: they come on only on a field (Level)
- * screen, and stay on through the fade that leaves it. A pause, script or demo turns them off at once, and
- * they wait CLIM_WIDE_SETTLE frames after it, so a one-frame gap does not flash them. */
+ * screen, and stay on through the fade that leaves it. A pause or demo turns them off at once, and they wait
+ * CLIM_WIDE_SETTLE frames after it, so a one-frame gap does not flash them. A text box does not turn them
+ * off: the map behind it is the same map. */
 #define CLIM_WIDE_SETTLE 8
 void clim_wide_update(void);
 
 /* The same decision, with the values passed in, so a test can call it
  * without a running game. screen is game_screen. The other words are
  * paused_flag, window_queue (a request not yet handled), window_active_flag, demo_flag, and
- * Windows_opened_num (the windows now on the screen). A window does not turn the bars off. */
+ * Windows_opened_num (the windows now on the screen). A window or a running text script does not turn the
+ * bars off. */
 static inline int clim_wide_planes_for(int mode, int vdp_w, unsigned screen,
                                       unsigned paused, unsigned window_index,
                                       unsigned window_active, unsigned demo,
                                       unsigned opened) {
     (void)window_index;
+    (void)window_active;
     (void)opened;
     if (mode != CLIM_WIDE_16_9 && mode != CLIM_WIDE_21_9) return 0;
     if (vdp_w != 320) return 0;
     if (screen != 0x0Cu) return 0;   /* Level. A Building (0x10) is a small room: its map RAM beyond the room holds the last town. */
-    if (paused || window_active || demo) return 0;
+    if (paused || demo) return 0;
     return 1;
 }
 
-/* 1 when nothing but the screen itself decides: widescreen on, a 320 picture, no pause, script or demo. */
+/* 1 when nothing but the screen itself decides: widescreen on, a 320 picture, no pause or demo. */
 static inline int clim_wide_quiet_for(int mode, int vdp_w, unsigned paused,
                                       unsigned window_active, unsigned demo) {
     return clim_wide_planes_for(mode, vdp_w, 0x0Cu, paused, 0, window_active, demo, 0);
