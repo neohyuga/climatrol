@@ -50,6 +50,15 @@ The order was proposed by Claude. All six are done, and v0.4.0 is released.
 
 v0.4.0 released (2026-12-27): tag `v0.4.0` on `e23b5b8`, a pre-release on neohyuga/climatrol, source only.
 
+## Since v0.4.0 (2026-12-28)
+- Done: widescreen keeps the sides while a text box is printing. The title demo's story boxes blacked them until
+  the script ended. The owner tested it on Android (21:9) and a Linux PC (16:9). An NPC conversation on the field
+  was not checked headless.
+- Done: the launcher shows the release version, "+N" for N commits after its tag, in place of the commit hash.
+- Done: turning widescreen off on a field screen (L on the Switch, or Settings) left the picture off centre with
+  the right side cut. The bug was older than today. The owner saw it on the Switch and tested the fix there with L.
+- On the Ally X: `v0.4.0+4`, installed, not yet launched.
+
 ## ROG Ally X test (2026-12-26 or 27, owner)
 - Works from Steam Game Mode: the launcher, widescreen and integer scale, loading from the title screen and the field
   menu, 16:9, Stats, Bestiary, changing music, quitting with SELECT+START, battles and their backgrounds.
