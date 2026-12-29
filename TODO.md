@@ -52,8 +52,8 @@ v0.4.0 released (2026-12-27): tag `v0.4.0` on `e23b5b8`, a pre-release on neohyu
 
 ## Since v0.4.0 (2026-12-28)
 - Done: widescreen keeps the sides while a text box is printing. The title demo's story boxes blacked them until
-  the script ended. The owner tested it on Android (21:9) and a Linux PC (16:9). An NPC conversation on the field
-  was not checked headless.
+  the script ended. The owner tested it on Android (21:9) and a Linux PC (16:9). The owner had also tested NPC
+  conversations in widescreen (2026-12-29).
 - Done: the launcher shows the release version, "+N" for N commits after its tag, in place of the commit hash.
 - Done: turning widescreen off on a field screen (L on the Switch, or Settings) left the picture off centre with
   the right side cut. The bug was older than today. The owner saw it on the Switch and tested the fix there with L.
@@ -135,7 +135,7 @@ v0.4.0 released (2026-12-27): tag `v0.4.0` on `e23b5b8`, a pre-release on neohyu
 - An enemy put back into its group after dying (a path in the battle code, not tried) would be counted again.
 
 ## Save in the field menu
-- Checked headless: town, overworld (on foot and on the Jet Scooter), a multi-floor dungeon (Shure), Dezolis surface and a Dezolis town, from edited copies of a save. On the Switch, saving in a town and on the field passed. Dungeons and the Jet Scooter are untried on hardware, and the other dungeons and Algo maps are untried anywhere.
+- Checked headless: town, overworld (on foot and on the Jet Scooter), a multi-floor dungeon (Shure), Dezolis surface and a Dezolis town, from edited copies of a save. On the Switch, saving in a town and on the field passed. The owner has saved inside a dungeon on the Switch (2026-12-29). The Jet Scooter is untried on hardware, and the other dungeons and Algo maps are untried anywhere.
 - It writes the position only. The return points (Escapipe, Hinas, Telepipe) stay as the game set them.
 - On Dezolis, a save made before any Dezolis Data Memory save shows a Motavian clerk's portrait on Continue. Cosmetic.
 - After Continue the followers stand on the leader's tile until the party moves, as after any map load.
