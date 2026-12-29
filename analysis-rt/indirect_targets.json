@@ -1,10 +1,10 @@
 {
  "rounds": 6,
- "reached": 26082,
- "listed_code": 26477,
- "reached_listed": 26080,
+ "reached": 26088,
+ "listed_code": 26483,
+ "reached_listed": 26086,
  "unreferenced_runs": 47,
- "functions": 918,
+ "functions": 919,
  "sites": [
   {
    "addr": "$2A8",
@@ -6457,12 +6457,12 @@
   }
  ],
  "coverage": {
-  "code_bytes": 92792,
-  "code_insns": 26477,
-  "reached_bytes": 91714,
-  "reached_insns": 26080,
-  "function_map_bytes": 92588,
-  "function_map_insns": 26423,
+  "code_bytes": 92814,
+  "code_insns": 26483,
+  "reached_bytes": 91736,
+  "reached_insns": 26086,
+  "function_map_bytes": 92610,
+  "function_map_insns": 26429,
   "unreached_labels": [
    {
     "addr": "$3B56",

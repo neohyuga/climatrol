@@ -17,6 +17,7 @@
 enum {
     GAME_SCREEN = 0xF600, SCREEN_BATTLE = 0x14,
     LEVEL = 0xC640,
+    JET_SCOOTER = 0xC652,                         /* non-zero while the party rides it */
     FORMATION = 0xCB00, MOTHER_BRAIN = 0x103,     /* that fight has a picture of the game's own */
     FLOOR_TILE = 0x780,
     GRID_COLOR = 11, GRID_BLUE = 4, BACKDROP_BLUE = 1,
@@ -75,6 +76,8 @@ void clim_backdrop_frame(void) {
     if (RAM16(FORMATION) == MOTHER_BRAIN) return;
     for (size_t i = 0; i < sizeof places / sizeof places[0]; i++)
         if (level >= places[i].first && level <= places[i].last) art = &clim_backdrops[places[i].picture];
+    /* The Jet Scooter is ridden on Motavia's world map only; its battles are out on the water. */
+    if (level == 0 && RAM16(JET_SCOOTER)) art = &clim_backdrops[CLIM_BACKDROP_WATER];
     if (art && !floor_shown()) art = NULL;
 }
 

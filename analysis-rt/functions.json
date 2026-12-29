@@ -2707,7 +2707,9 @@
    "via": [
     "indirect"
    ],
-   "calls": [],
+   "calls": [
+    "$D5140"
+   ],
    "tails": []
   },
   {
@@ -11275,6 +11277,16 @@
    "entry": "$D50F8",
    "name": "PO_MakeGlyphs",
    "insns": 19,
+   "via": [
+    "call"
+   ],
+   "calls": [],
+   "tails": []
+  },
+  {
+   "entry": "$D5140",
+   "name": "Fix_ScooterSound",
+   "insns": 6,
    "via": [
     "call"
    ],

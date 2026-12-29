@@ -1,8 +1,8 @@
 # Climatrol indirect jumps (resolve.py)
 
-124 indirect sites, 0 `trap #2` callers; 26080/26477 listed instructions reachable from the vectors; 47 unreferenced code runs (397 instructions) compiled anyway; 918 functions; 6 discovery rounds.
+124 indirect sites, 0 `trap #2` callers; 26086/26483 listed instructions reachable from the vectors; 47 unreferenced code runs (397 instructions) compiled anyway; 919 functions; 6 discovery rounds.
 
-Function entry points by reason: call 543, indirect 282, unreferenced 47, data 42, imm 8, vector 4
+Function entry points by reason: call 544, indirect 282, unreferenced 47, data 42, imm 8, vector 4
 
 | confidence | sites |
 |---|---|
@@ -31,9 +31,9 @@ Function entry points by reason: call 543, indirect 282, unreferenced 47, data 4
 
 ## Coverage
 
-68000 code in the listing: 26477 instructions, 92792 bytes.
-Reached from the vectors: 26080 instructions, 91714 bytes (98.84%).
-In the function map (reached plus unreferenced runs compiled anyway): 26423 instructions, 92588 bytes (99.78%).
+68000 code in the listing: 26483 instructions, 92814 bytes.
+Reached from the vectors: 26086 instructions, 91736 bytes (98.84%).
+In the function map (reached plus unreferenced runs compiled anyway): 26429 instructions, 92610 bytes (99.78%).
 
 Code labels not reached: loc_3B56 ($3B56), loc_3B64 ($3B64), loc_3B68 ($3B68), loc_3B7C ($3B7C), loc_3BB0 ($3BB0), loc_3BB2 ($3BB2), DrawScriptToVDP_Stock ($961E), StateEntry_ActionIndex ($A438), loc_A44C ($A44C), StateEntry_OpenedActionIndex ($A45A), loc_A462 ($A462), loc_A474 ($A474), loc_A486 ($A486), Menu_StrngEntry ($AA6E), StrngEntry_ActionIndex ($AA78), loc_AA94 ($AA94), loc_AAB8 ($AAB8), loc_D2DC ($D2DC), loc_D2E4 ($D2E4), loc_EB32 ($EB32), loc_EB46 ($EB46), loc_EB52 ($EB52), loc_EB78 ($EB78), Script_ProcessCharNames ($112A2), cf_SetFMVol ($BA002), cf_SetLFOSpd ($BA060), cf_unused ($BA148), VWF_Draw_Stock ($CBDD0)
 

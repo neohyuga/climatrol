@@ -79,9 +79,8 @@ def fbm(x, y, seed=0, octaves=4):
 
 # --- Motavia: the green, terraformed plains --------------------------------------------------------------
 
-def motavia():
-    c = Canvas(smooth=True)
-    horizon = 96
+def _motavia_day(c, horizon):
+    """Motavia's sky: the gradient, the high cloud, and Dezolis."""
     sky = [(0, 0.3, 2.3), (0.3, 1.3, 3.6), (1.1, 2.4, 4.6), (2.1, 3.7, 5.4), (3.4, 5.1, 6.0), (4.6, 6.2, 6.4)]
     for y in range(horizon):
         t = min(y / (horizon - 8), 1.0) * (len(sky) - 1)
@@ -106,12 +105,19 @@ def motavia():
                 light += (fbm(x / 9, y / 5, 4) - 0.5) * 0.7
                 c.ramp(x, y, [(1, 2, 4), (2, 3, 5), (3, 5, 6), (5, 6, 7), (7, 7, 7)], light)
 
-    def ridge(base, height, scale, seed, x):
-        return base - int(fbm(x / scale, 0.5, seed, 5) ** 1.7 * height)
+
+def _ridge(base, height, scale, seed, x):
+    return base - int(fbm(x / scale, 0.5, seed, 5) ** 1.7 * height)
+
+
+def motavia():
+    c = Canvas(smooth=True)
+    horizon = 96
+    _motavia_day(c, horizon)
 
     for x in range(W):                              # far mountains, lost in the haze
-        top = ridge(94, 66, 70, 21, x)
-        slope = ridge(94, 66, 70, 21, x + 9) - ridge(94, 66, 70, 21, x - 9)
+        top = _ridge(94, 66, 70, 21, x)
+        slope = _ridge(94, 66, 70, 21, x + 9) - _ridge(94, 66, 70, 21, x - 9)
         for y in range(top, horizon):
             lit = 0.55 + max(-0.3, min(0.3, slope / 26)) + (fbm((x + y * 0.8) / 11, y / 23, 22, 3) - 0.5) * 0.9
             c.ramp(x, y, [(1, 2, 4), (2, 3, 5), (3, 4, 5), (4, 5, 6)], lit - (y - top) / 110 + (y - 80) / 40 * 0.4)
@@ -134,7 +140,7 @@ def motavia():
         dome(dx, rad)
 
     for x in range(W):                              # nearer wooded hills
-        top = ridge(97, 30, 44, 31, x)
+        top = _ridge(97, 30, 44, 31, x)
         top -= int(noise(x / 3, 2, 32) * 3)
         for y in range(top, horizon):
             v = fbm(x / 4, y / 3, 33, 3)
@@ -179,6 +185,62 @@ def motavia():
                                0.55 - j / ry * 0.45 - i / rx * 0.2)
             for i in range(-rx, rx + 2):
                 c.put(x + i, y + ry + 1, (0, 1, 0))
+    return c
+
+
+# --- Motavia from the Jet Scooter: open water and the far shore -------------------------------------------
+
+def water():
+    c = Canvas(smooth=True)
+    horizon = 96
+    _motavia_day(c, horizon)
+
+    for x in range(W):                              # the same far mountains, lower and farther off
+        top = _ridge(horizon, 48, 70, 61, x)
+        slope = _ridge(horizon, 48, 70, 61, x + 9) - _ridge(horizon, 48, 70, 61, x - 9)
+        for y in range(top, horizon):
+            lit = 0.55 + max(-0.3, min(0.3, slope / 26)) + (fbm((x + y * 0.8) / 11, y / 23, 62, 3) - 0.5) * 0.9
+            c.ramp(x, y, [(1, 2, 4), (2, 3, 5), (3, 4, 5), (4, 5, 6)], lit - (y - top) / 110 + (y - 82) / 40 * 0.4)
+
+    shore = 101                                     # the far shore: woods on a strip of sand
+    for x in range(W):
+        top = _ridge(shore - 3, 15, 38, 63, x) - int(noise(x / 3, 2, 64) * 3)
+        for y in range(top, shore - 1):
+            v = fbm(x / 4, y / 3, 65, 3)
+            c.ramp(x, y, [(0, 1, 2), (0, 2, 2), (1, 3, 3), (2, 4, 3)], v * 1.3 - (y - top) / 30)
+        c.put(x, shore - 1, (4, 4, 3) if noise(x / 7, 0, 66) > 0.4 else (3, 3, 2))
+
+    sea = [(0, 0.4, 2), (0, 0.9, 2.8), (0.3, 1.6, 3.6), (0.9, 2.6, 4.4), (2, 3.8, 5.1), (3.6, 5.2, 5.9)]
+    glint = (5.6, 6.5, 6.8)
+    for y in range(shore, H):
+        d = y - shore
+        z = 150.0 / (d + 9)
+        near = d / (H - shore)
+        for x in range(W):
+            wx = (x - CX) * z / 150
+            swell = fbm(wx * 1.3, z * 0.9, 67)
+            ripple = noise(wx * 11 + swell * 3, z * 13, 68)         # long flat waves, finer toward the shore
+            t = 0.84 - min(near * 2.3, 1.0) * 0.5 - near * 0.08 + (swell - 0.5) * 0.55 + (ripple - 0.5) * 0.5
+            c.ramp(x, y, sea, t)
+            if ripple > 0.76 and swell > 0.5:
+                c.put(x, y, tuple(a + (b - a) * 0.45 for a, b in zip(c.p[y][x], glint)))
+
+    for y in range(shore, shore + 14):              # the shore, mirrored and broken by the waves
+        d = y - shore
+        for x in range(W):
+            sx = x + int((noise(x / 9, y / 1.5, 69) - 0.5) * 6)
+            top = _ridge(shore - 3, 15, 38, 63, sx)
+            if d < (shore - 1 - top) * 0.9 and noise(x / 14, y / 1.2, 70) > 0.3:
+                c.p[y][x] = tuple(a + (b - a) * 0.6 * (1 - d / 18) for a, b in zip(c.p[y][x], (0, 1.3, 2.2)))
+
+    px = CX + 92                                    # Dezolis on the water: dashes of its light, under it
+    for y in range(shore + 2, H, 2):
+        d = y - shore
+        for x in range(px - 26, px + 27):
+            spread = 7 + d * 0.16
+            k = (1 - abs(x - px) / spread) * (1 - d / 150)
+            if k > 0 and noise(x / 5, y / 2, 71) > 0.55:
+                c.p[y][x] = tuple(a + (b - a) * min(k, 0.75) for a, b in zip(c.p[y][x], glint))
     return c
 
 
@@ -1209,7 +1271,7 @@ def _towers():
     )
 
 
-SCENES = ((("motavia", motavia), ("tower", tower), ("biolab", biolab)) + _towers()
+SCENES = ((("motavia", motavia), ("water", water), ("tower", tower), ("biolab", biolab)) + _towers()
           + tuple((f.__name__, f) for f in (dezolis, crevice, uzo, underwater, tube, skure, gaira, naval, menobe,
                                             ikuto, guaron)))
 

@@ -52,9 +52,11 @@ v0.4.0 released (2026-12-27): tag `v0.4.0` on `e23b5b8`, a pre-release on neohyu
 
 ## Asked for by the owner (2026-12-29)
 `docs/handoff/handoff-stage25.md`.
-1. Bug: on the Jet Scooter, the "battle won" song keeps playing after a battle, and after loading a save made on the
-   scooter the loading screen's song keeps playing. Not reproduced yet.
-2. A different battle background for battles on the Jet Scooter.
+1. Done (2026-12-29): on the Jet Scooter the old song kept playing after a battle or a load. The scooter's sound
+   overwrote the field music in the one-byte queue; it now waits for the music to start (`scooter_music`).
+   Checked headless; not yet heard on a device.
+2. Done (2026-12-29): battles on the Jet Scooter have an open-water background. Seen in headless shots at 4:3,
+   16:9 and 21:9.
 
 ## Since v0.4.0 (2026-12-28)
 - Done: widescreen keeps the sides while a text box is printing. The title demo's story boxes blacked them until
