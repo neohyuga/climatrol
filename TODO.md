@@ -50,6 +50,12 @@ The order was proposed by Claude. All six are done, and v0.4.0 is released.
 
 v0.4.0 released (2026-12-27): tag `v0.4.0` on `e23b5b8`, a pre-release on neohyuga/climatrol, source only.
 
+## Asked for by the owner (2026-12-29)
+`docs/handoff/handoff-stage25.md`.
+1. Bug: on the Jet Scooter, the "battle won" song keeps playing after a battle, and after loading a save made on the
+   scooter the loading screen's song keeps playing. Not reproduced yet.
+2. A different battle background for battles on the Jet Scooter.
+
 ## Since v0.4.0 (2026-12-28)
 - Done: widescreen keeps the sides while a text box is printing. The title demo's story boxes blacked them until
   the script ended. The owner tested it on Android (21:9) and a Linux PC (16:9). The owner had also tested NPC
@@ -135,7 +141,7 @@ v0.4.0 released (2026-12-27): tag `v0.4.0` on `e23b5b8`, a pre-release on neohyu
 - An enemy put back into its group after dying (a path in the battle code, not tried) would be counted again.
 
 ## Save in the field menu
-- Checked headless: town, overworld (on foot and on the Jet Scooter), a multi-floor dungeon (Shure), Dezolis surface and a Dezolis town, from edited copies of a save. On the Switch, saving in a town and on the field passed. The owner has saved inside a dungeon on the Switch (2026-12-29). The Jet Scooter is untried on hardware, and the other dungeons and Algo maps are untried anywhere.
+- Checked headless: town, overworld (on foot and on the Jet Scooter), a multi-floor dungeon (Shure), Dezolis surface and a Dezolis town, from edited copies of a save. On the Switch, saving in a town and on the field passed. The owner has saved inside a dungeon on the Switch (2026-12-29). The owner saved and loaded on the Jet Scooter (2026-12-29): it works, apart from the music (see above). The other dungeons and Algo maps are untried anywhere.
 - It writes the position only. The return points (Escapipe, Hinas, Telepipe) stay as the game set them.
 - On Dezolis, a save made before any Dezolis Data Memory save shows a Motavian clerk's portrait on Continue. Cosmetic.
 - After Continue the followers stand on the leader's tile until the party moves, as after any map load.
