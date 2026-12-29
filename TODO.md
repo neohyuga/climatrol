@@ -65,7 +65,7 @@ v0.4.0 released (2026-12-27): tag `v0.4.0` on `e23b5b8`, a pre-release on neohyu
 - Done: the launcher shows the release version, "+N" for N commits after its tag, in place of the commit hash.
 - Done: turning widescreen off on a field screen (L on the Switch, or Settings) left the picture off centre with
   the right side cut. The bug was older than today. The owner saw it on the Switch and tested the fix there with L.
-- `v0.4.0+4` is installed on the Ally X.
+- `v0.4.0+4` was installed on the Ally X; `v0.4.1+2` since 2026-12-29.
 
 ## ROG Ally X test (2026-12-26 or 27, owner)
 - Works from Steam Game Mode: the launcher, widescreen and integer scale, loading from the title screen and the field
